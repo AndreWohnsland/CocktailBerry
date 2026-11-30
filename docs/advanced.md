@@ -121,5 +121,5 @@ For this, a very easy way is to use [RaspAp](https://raspap.com/).
 ## Installing Docker
 
 Docker and compose are needed for the microservice and dashboard features.
-The provided scripts `sh scripts/install_docker.sh` and `sh scripts/install_compose.sh` will install both for you.
+The provided script `sh scripts/install_docker.sh` will install both for you.
 If you used the all-in-one script at the setup of your CocktailBerry, docker is most likely already installed.

@@ -219,9 +219,6 @@ echo "UI_LANGUAGE: $CB_LANGUAGE" > ~/CocktailBerry/custom_config.yaml
 # Do Docker related steps
 echo "~~ Setting things up for Docker and Compose ~~"
 bash scripts/install_docker.sh -n
-# shellcheck disable=SC2164
-cd ~/CocktailBerry
-bash scripts/install_compose.sh
 
 # Need to set up NFC reader before installing the python nfc libraries
 # shellcheck disable=SC2164
