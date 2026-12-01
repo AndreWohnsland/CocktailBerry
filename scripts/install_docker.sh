@@ -23,16 +23,18 @@ while getopts ':n' 'OPTKEY'; do
   esac
 done
 
-echo "Installing Docker"
-sudo apt-get update
-sudo apt install docker.io -y
+echo "Installing Docker and Compose"
+# Docker's installer sets up the official apt repo and installs the engine plus the compose plugin.
+# The Debian docker.io package and a compose binary in ~/.docker/cli-plugins (from older
+# CocktailBerry installs) conflict with or shadow the official packages, so they get removed.
+sudo apt-get remove -y docker.io docker-compose docker-buildx docker-doc podman-docker 2>/dev/null
+rm -f "${DOCKER_CONFIG:-$HOME/.docker}/cli-plugins/docker-compose"
+curl -fsSL https://get.docker.com | sudo sh
 docker --version || echo "Docker installation failed :("
+docker compose version || echo "Compose installation failed :("
 echo "Adds current user to docker permissions"
 sudo usermod -aG docker "$USER"
 
 if ${RELOAD_GRP}; then
   newgrp docker
 fi
-
-# This still seem not to work on rpi
-# sudo apt-get install docker-compose-plugin
