@@ -14,7 +14,7 @@ const ListRow = ({ label, muted = false, onClick, children }: ListRowProps) => {
     <button
       type='button'
       onClick={onClick}
-      className={`pressable flex items-center gap-2 w-full h-13 pl-3.5 pr-2 rounded-xl border border-border bg-surface text-left ${
+      className={`pressable flex items-center gap-2 w-full h-13 pl-3.5 pr-2 rounded-xl border border-primary bg-surface text-left ${
         muted ? 'text-muted' : 'text-content'
       }`}
     >

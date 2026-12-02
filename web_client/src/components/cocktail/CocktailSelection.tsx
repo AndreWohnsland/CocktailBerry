@@ -119,7 +119,11 @@ const CocktailSelection: React.FC<CocktailModalProps> = ({
     <>
       <CocktailSheet
         title={selectedCocktail.name}
-        chip={selectedCocktail.ingredients.length > 1 ? `${displayCocktail.alcohol}%` : undefined}
+        chip={
+          selectedCocktail.ingredients.length > 1
+            ? t('cocktails.alcoholContent', { percent: displayCocktail.alcohol })
+            : undefined
+        }
         image={selectedCocktail.image}
         onClose={handleCloseModal}
         onStep={changeCocktailBy}

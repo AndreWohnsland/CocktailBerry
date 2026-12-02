@@ -50,6 +50,7 @@
     "spendAmount": "Spend {{amount}} {{unit}} {{ingredient}}",
     "selectTeam": "Select Team",
     "randomCocktail": "Random Cocktail",
+    "alcoholContent": "{{percent}} % alcohol",
     "previous": "Previous cocktail",
     "next": "Next cocktail",
     "alcoholFree": "Alcohol-free",

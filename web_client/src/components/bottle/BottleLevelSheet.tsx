@@ -42,7 +42,7 @@ const BottleLevelSheet: React.FC<BottleLevelSheetProps> = ({
       }
     >
       <div className='flex flex-col gap-5'>
-        <p className='text-caption text-muted'>{t('bottles.adjustHeader', { maximum: volume })}</p>
+        <p className='text-caption text-muted text-center'>{t('bottles.adjustHeader', { maximum: volume })}</p>
         <div className='text-center'>
           <p className='text-[3.5rem] leading-none font-bold text-secondary-text'>{level} ml</p>
           <p className='mt-1 text-muted'>{t('bottles.levelOfVolume', { percent: fillPercent, volume })}</p>

@@ -378,7 +378,12 @@ input[type="time"]::-webkit-calendar-picker-indicator {
 /* Class added to body when modal is open */
 .ReactModal__Body--open {
   overflow: hidden;
-  padding-right: var(--scrollbar-width, 15px); /* Prevent layout shift when scrollbar disappears */
+}
+
+/* keeps the space of a classic scrollbar, so the page does not shift when a modal locks scrolling;
+   overlay scrollbars (phones) take no space and need none */
+html {
+  scrollbar-gutter: stable;
 }
 
 /* Custom Scrollbar Styling */

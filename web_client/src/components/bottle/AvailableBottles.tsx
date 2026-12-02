@@ -27,7 +27,7 @@ const IngredientSection = ({ title, ingredients, actionLabel, actionIcon, onActi
   );
   return (
     <section className='flex flex-col gap-2 min-w-0'>
-      <h2 className='text-caption font-bold tracking-widest uppercase text-muted'>
+      <h2 className='text-caption font-bold tracking-widest uppercase text-secondary-text'>
         {title} · {ingredients.length}
       </h2>
       <ul className='flex flex-col gap-1.5'>

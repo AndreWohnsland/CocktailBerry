@@ -15,7 +15,7 @@ interface ChipProps {
 const Chip = ({ tone = 'muted', children }: ChipProps) => {
   return (
     <span
-      className={`inline-flex items-center shrink-0 h-6 px-2.5 rounded-full border-[1.5px] text-caption font-bold whitespace-nowrap ${TONE_CLASS[tone]}`}
+      className={`inline-flex items-center shrink-0 h-6 px-2.5 rounded-full border text-caption font-bold whitespace-nowrap ${TONE_CLASS[tone]}`}
     >
       {children}
     </span>

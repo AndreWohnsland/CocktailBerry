@@ -28,6 +28,9 @@ Each step ends with `just web-lint`, `just web-format` and the Storybook tests p
 - Inputs are left-aligned and carry their unit inside the field.
 - Statistics rows are the bars; preparation progress is a ring around the photo.
 - Touch targets are at least 44 px; action buttons are 48 px.
+- Everything the user can tap has a 2 px outline in the primary colour: tiles, list rows, buttons, the search field.
+- Passive cards, input fields and rows that hold their own buttons keep a thin neutral border.
+- The secondary colour marks section headings, bottle slot numbers and amounts.
 
 ## Step 0: Storybook groundwork
 

@@ -264,7 +264,7 @@ const OptionWindow = () => {
           if (visibleTiles.length === 0) return null;
           return (
             <section key={section} className='flex flex-col gap-2'>
-              <h2 className='text-caption font-bold tracking-widest uppercase text-muted'>
+              <h2 className='text-caption font-bold tracking-widest uppercase text-secondary-text'>
                 {t(`role.tileGroups.${section}`)}
               </h2>
               {/* a column is wide enough for a two-word label on one line, a wrapped label would push its icon to the tile edge;

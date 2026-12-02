@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { AiOutlineCloseCircle } from 'react-icons/ai';
 import { FaCalculator, FaMartiniGlass } from 'react-icons/fa6';
 import { calculateOptimal, useCocktails } from '../../api/cocktails.ts';
 import { useConfig } from '../../providers/ConfigProvider';
@@ -8,7 +9,6 @@ import { confirmAndExecute } from '../../utils.tsx';
 import Accordion from '../common/Accordion';
 import Button from '../common/Button/index.tsx';
 import CheckBox from '../common/CheckBox';
-import CloseButton from '../common/CloseButton/index.tsx';
 import ItemCard from '../common/ItemCard';
 import NumberInput from '../common/NumberInput';
 
@@ -135,13 +135,17 @@ function RecipeCalculator() {
                   {ingredient.recipes
                     .sort((a, b) => a.name.localeCompare(b.name))
                     .map((recipe) => (
-                      <li key={recipe.id} className='flex items-center gap-2'>
-                        <CloseButton
-                          label={t('remove')}
-                          iconSize={25}
+                      <li key={recipe.id}>
+                        {/* the whole row removes the cocktail, so the rows can be lower than a lone icon button */}
+                        <button
+                          type='button'
+                          aria-label={`${t('remove')}: ${recipe.name}`}
                           onClick={() => handleRemoveCocktail(recipe.id)}
-                        />
-                        <span>{recipe.name}</span>
+                          className='flex items-center gap-2 w-full h-9 text-left pressable'
+                        >
+                          <AiOutlineCloseCircle aria-hidden className='shrink-0 text-danger-text' size={22} />
+                          {recipe.name}
+                        </button>
                       </li>
                     ))}
                 </ul>

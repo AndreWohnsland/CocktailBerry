@@ -1,6 +1,6 @@
-import { useEffect } from 'react';
+import { useEffect, useLayoutEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Navigate, Route, Routes, useNavigate } from 'react-router';
+import { Navigate, Route, Routes, useLocation, useNavigate, useNavigationType } from 'react-router';
 import { ToastContainer } from 'react-toastify';
 import { useIssues } from './api/options.ts';
 import AvailableBottles from './components/bottle/AvailableBottles.tsx';
@@ -49,6 +49,14 @@ function App() {
       navigate('/issues');
     }
   }, [issues, navigate]);
+
+  const { pathname } = useLocation();
+  const navigationType = useNavigationType();
+  // the window is the scroller and outlives the route: a new page starts at the top, browser back keeps its restored position
+  // biome-ignore lint/correctness/useExhaustiveDependencies: pathname is the trigger
+  useLayoutEffect(() => {
+    if (navigationType !== 'POP') window.scrollTo(0, 0);
+  }, [pathname, navigationType]);
 
   return (
     <div className='min-h-[calc(100dvh/var(--app-zoom,1))] flex flex-col w-full items-center'>
@@ -175,7 +183,7 @@ function App() {
               path='options/events'
               element={
                 <>
-                  <SubPageHeader title={t('options.events')} width='medium' />
+                  <SubPageHeader title={t('options.events')} width='narrow' />
                   <MasterPasswordProtected>
                     <EventWindow />
                   </MasterPasswordProtected>
@@ -197,7 +205,7 @@ function App() {
               path='options/news'
               element={
                 <>
-                  <SubPageHeader title={t('options.news')} width='medium' />
+                  <SubPageHeader title={t('options.news')} width='narrow' />
                   <MasterPasswordProtected>
                     <NewsWindow />
                   </MasterPasswordProtected>

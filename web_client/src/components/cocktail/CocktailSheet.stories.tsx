@@ -12,7 +12,7 @@ const meta = {
   },
   args: {
     title: 'Tequila Sunrise',
-    chip: '14%',
+    chip: '14 % alcohol',
     image: '/static/default/1.jpg',
     onClose: fn(),
     onStep: fn(),

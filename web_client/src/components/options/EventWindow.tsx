@@ -38,15 +38,13 @@ const EventWindow: React.FC = () => {
       : (eventData?.events ?? []).filter((event) => event.event_type === selectedEventType);
 
   return (
-    <div className='flex grow flex-col w-full max-w-5xl p-3 pt-4'>
-      <div className='w-full max-w-xl'>
-        <DropDown
-          label={t('options.eventType')}
-          value={selectedEventType}
-          allowedValues={eventTypeOptions.map((value) => ({ value, label: eventTypeLabel(value) }))}
-          handleInputChange={handleEventTypeChange}
-        />
-      </div>
+    <div className='flex grow flex-col w-full max-w-xl p-3 pt-4'>
+      <DropDown
+        label={t('options.eventType')}
+        value={selectedEventType}
+        allowedValues={eventTypeOptions.map((value) => ({ value, label: eventTypeLabel(value) }))}
+        handleInputChange={handleEventTypeChange}
+      />
       <div className='grow mt-2'>
         {filteredEvents.map((event, index) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: ordered from backend

@@ -14,7 +14,7 @@ const SearchBar = ({ search, setSearch, trailing, className }: SearchBarProps) =
 
   return (
     <div className={`flex gap-2 min-w-0 ${className ?? ''}`}>
-      <div className='grow min-w-0 h-control flex items-center gap-2 pl-3 rounded-xl border border-border-strong bg-background focus-within:border-secondary focus-within:outline-2 focus-within:outline-secondary'>
+      <div className='grow min-w-0 h-control flex items-center gap-2 pl-3 rounded-xl border-2 border-primary bg-background focus-within:border-secondary focus-within:outline-2 focus-within:outline-secondary'>
         <FaSearch aria-hidden className='shrink-0 text-muted' size={18} />
         <input
           type='text'
@@ -23,7 +23,7 @@ const SearchBar = ({ search, setSearch, trailing, className }: SearchBarProps) =
           placeholder={t('search')}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className='grow min-w-0 h-full bg-transparent text-content outline-none'
+          className='grow self-stretch min-w-0 -my-0.5 bg-transparent text-content outline-none'
         />
         {search && (
           <button

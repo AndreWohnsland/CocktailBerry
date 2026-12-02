@@ -90,7 +90,7 @@ const BottleComponent: React.FC<BottleProps> = ({
       >
         <label
           htmlFor={dropDownId}
-          className='size-full flex items-center justify-center rounded-full bg-surface text-label font-bold text-content-strong'
+          className='size-full flex items-center justify-center rounded-full bg-surface text-label font-bold text-secondary-text'
         >
           {bottle.number}
         </label>
@@ -119,7 +119,7 @@ const BottleComponent: React.FC<BottleProps> = ({
           />
         </div>
         {selectedIngredient && (
-          <span className='text-caption text-muted'>
+          <span className='text-caption text-secondary-text'>
             {fillLevel} / {selectedIngredient.bottle_volume} ml · {fillPercent} %
           </span>
         )}
@@ -139,7 +139,7 @@ const BottleComponent: React.FC<BottleProps> = ({
         type='button'
         aria-label={t('bottles.adjustLevel', { number: bottle.number })}
         onClick={() => setLevelDraft(fillLevel)}
-        className={`shrink-0 size-control flex items-center justify-center border border-border-strong rounded-lg text-content pressable ${selectedIngredient ? '' : 'invisible'}`}
+        className={`shrink-0 size-control flex items-center justify-center border-2 border-primary rounded-lg text-content pressable ${selectedIngredient ? '' : 'invisible'}`}
       >
         <FaPen aria-hidden size={16} />
       </button>

@@ -37,7 +37,7 @@ const MoreMenu = ({ items }: MoreMenuProps) => {
           <div aria-hidden className='fixed inset-0 z-20' onClick={() => setIsOpen(false)} />
           <div
             role='menu'
-            className='absolute right-0 top-full z-30 mt-1.5 min-w-56 p-1.5 flex flex-col rounded-xl border border-border-strong bg-surface shadow-lg'
+            className='absolute right-0 top-full z-30 mt-1.5 min-w-56 p-1.5 flex flex-col rounded-xl border-2 border-primary bg-surface shadow-lg'
           >
             {items.map(({ label, icon: Icon, onClick }) => (
               <button
