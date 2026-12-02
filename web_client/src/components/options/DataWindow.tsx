@@ -9,41 +9,32 @@ import { confirmAndExecute } from '../../utils';
 import Button from '../common/Button';
 import DropDown from '../common/DropDown';
 import ErrorComponent from '../common/ErrorComponent';
+import ItemCard from '../common/ItemCard';
 import LoadingData from '../common/LoadingData';
-import TextHeader from '../common/TextHeader';
+import RowBar from '../common/RowBar';
 
-const ConsumeBarChart: React.FC<{
+const ConsumeGroup: React.FC<{
   title: string;
+  icon: IconType;
   data: Record<string, number>;
   unit?: string;
-  icon?: IconType;
-}> = ({ title, data, unit, icon }) => {
+}> = ({ title, icon, data, unit = '' }) => {
   const sortedEntries = Object.entries(data).sort((a, b) => b[1] - a[1]);
   const maxValue = Math.max(...Object.values(data));
   const sumValues = Object.values(data).reduce((acc, curr) => acc + curr, 0);
-  const displayUnit = unit ?? '';
 
   return (
-    <div className='mb-6 w-full'>
-      <TextHeader text={`${title} (${sumValues}${displayUnit})`} icon={icon} space={4} />
-      <div className='space-y-2'>
+    <ItemCard
+      title={title}
+      icon={icon}
+      actions={<span className='font-bold text-secondary-text'>{`${sumValues}${unit}`}</span>}
+    >
+      <div className='flex flex-col gap-1.5'>
         {sortedEntries.map(([key, value]) => (
-          <div
-            key={key}
-            className={
-              'border-2 border-neutral bg-neutral text-on-neutral font-bold rounded-full text-center overflow-hidden flex items-center justify-center'
-            }
-            style={{ position: 'relative', zIndex: 1 }}
-          >
-            <div
-              className='bg-primary rounded-full'
-              style={{ width: `${(value / maxValue) * 100}%`, height: '100%', position: 'absolute', left: 0, top: 0 }}
-            ></div>
-            <span style={{ position: 'relative', zIndex: 2 }}>{`${key} (${value}${displayUnit})`}</span>
-          </div>
+          <RowBar key={key} name={key} value={`${value}${unit}`} sharePercent={(value / maxValue) * 100} />
         ))}
       </div>
-    </div>
+    </ItemCard>
   );
 };
 
@@ -88,39 +79,31 @@ const ConsumeWindow: React.FC = () => {
   }
 
   const selectedData = consumeData[selectedDataType];
+  const canReset = selectedDataType === 'AT RESET' && Object.keys(consumeData['AT RESET'].recipes ?? {}).length > 0;
 
   return (
-    <div className='flex grow flex-col w-full max-w-5xl'>
-      <div className='flex flex-col items-center justify-center shrink-0 mb-2'>
-        <div className='flex flex-row items-center w-full max-w-lg px-2'>
-          <p className='text-2xl font-bold text-secondary mr-4 text-center'>{t('data.data')}:</p>
-          <DropDown
-            value={selectedDataType}
-            allowedValues={Object.keys(consumeData).map((k) => ({ value: k, label: createSelectionUserText(k) }))}
-            handleInputChange={setSelectedDataType}
-          />
-        </div>
+    <div className='flex flex-col gap-4 w-full max-w-5xl p-3'>
+      <div className='flex items-end justify-between gap-2 w-full'>
+        <DropDown
+          className='max-w-sm'
+          label={t('data.data')}
+          value={selectedDataType}
+          allowedValues={Object.keys(consumeData).map((k) => ({ value: k, label: createSelectionUserText(k) }))}
+          handleInputChange={setSelectedDataType}
+        />
+        {/* always takes its place, so the dropdown keeps its width for every selection */}
+        <Button
+          style='danger'
+          icon={FaUndo}
+          label={t('data.reset')}
+          className={`shrink-0 min-h-control px-3 ${canReset ? '' : 'invisible'}`}
+          onClick={resetData}
+        />
       </div>
-
-      <div className='grow p-2 items-center justify-center flex flex-col w-full'>
-        {consumeData && (
-          <>
-            <ConsumeBarChart title={t('data.recipes')} data={selectedData.recipes} unit='x' icon={FaCocktail} />
-            <ConsumeBarChart title={t('data.ingredients')} data={selectedData.ingredients} icon={FaLemon} />
-            {selectedData.cost && <ConsumeBarChart title={t('data.cost')} data={selectedData.cost} icon={FaCoins} />}
-            {consumeData['AT RESET'].recipes &&
-              Object.keys(consumeData['AT RESET'].recipes).length > 0 &&
-              selectedDataType === 'AT RESET' && (
-                <Button
-                  style='danger'
-                  icon={FaUndo}
-                  label={t('data.reset')}
-                  className='w-full max-w-lg'
-                  onClick={resetData}
-                />
-              )}
-          </>
-        )}
+      <div className='grid items-start gap-4 md:grid-cols-2'>
+        <ConsumeGroup title={t('data.recipes')} icon={FaCocktail} data={selectedData.recipes} unit='x' />
+        <ConsumeGroup title={t('data.ingredients')} icon={FaLemon} data={selectedData.ingredients} unit=' ml' />
+        {selectedData.cost && <ConsumeGroup title={t('data.cost')} icon={FaCoins} data={selectedData.cost} />}
       </div>
     </div>
   );

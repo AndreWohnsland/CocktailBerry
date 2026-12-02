@@ -11,6 +11,7 @@ const meta: Meta<typeof CloseButton> = {
   tags: ['autodocs'],
   args: {
     onClick: () => console.log('Close button clicked'),
+    label: 'Remove',
     iconSize: 35,
   },
 };

@@ -1,28 +1,29 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { fn } from 'storybook/test';
-
+import { expect, fn, userEvent } from 'storybook/test';
+import { type ApiResponses, withApp } from '../../../../.storybook/withApp';
 import PreparationFinalize from '.';
 
 // NOTE: the Finish button is intentionally NOT part of this component — in the app it is
 // rendered by the surrounding ProgressModal's bottom button slot. These stories exercise the
 // measuring rows (scale sim) and the manual check rows; `onFinish` (a fn() spy here) fires via
-// auto-finish once every row is resolved — measure the ml rows and tap the check on the manual
+// auto-finish once every row is resolved — weigh the ml rows and tap Done on the manual
 // rows to see it trigger.
 
 /**
- * Simulates a scale: each `read` adds a few grams so the progress bar visibly fills,
- * and `tare` resets to zero. Lets reviewers exercise the full measure interaction in
+ * Simulates the scale endpoints: each read adds a few grams so the progress bar visibly fills,
+ * and a tare resets to zero. Lets reviewers exercise the full measure interaction in
  * Storybook without real hardware.
  */
-const makeScaleSim = (stepGrams = 4) => {
+const scaleSim = (stepGrams = 4): ApiResponses => {
   let grams = 0;
   return {
-    tare: async () => {
+    '/scale/tare': () => {
       grams = 0;
+      return { message: '', data: grams };
     },
-    read: async () => {
+    '/scale/read': () => {
       grams += stepGrams;
-      return grams;
+      return { message: '', data: grams };
     },
   };
 };
@@ -35,15 +36,15 @@ const meta: Meta<typeof PreparationFinalize> = {
   },
   tags: ['autodocs'],
   decorators: [
+    withApp({ responses: scaleSim() }),
     (Story) => (
-      <div style={{ width: 480, height: 360 }} className='border-2 border-neutral rounded-lg p-4 bg-background'>
+      <div className='w-[min(30rem,calc(100vw-2rem))]'>
         <Story />
       </div>
     ),
   ],
   args: {
     onFinish: fn(),
-    pollIntervalMs: 200,
   },
 };
 
@@ -56,7 +57,23 @@ export const TwoMeasurable: Story = {
       { name: 'Lime Juice', amount: 10, unit: 'ml', measurable: true },
       { name: 'Sugar Syrup', amount: 20, unit: 'ml', measurable: true },
     ],
-    ...makeScaleSim(),
+  },
+  play: async ({ canvas }) => {
+    const [weighLime] = await canvas.findAllByRole('button', { name: 'Weigh' });
+    await userEvent.click(weighLime);
+    await expect(await canvas.findByText('4 / 10 g')).toBeVisible();
+    await expect(await canvas.findByText('Added', undefined, { timeout: 2000 })).toBeVisible();
+  },
+};
+
+export const Phone: Story = {
+  globals: { viewport: { value: 'phone', isRotated: false } },
+  args: {
+    handAdds: [
+      { name: 'Lime Juice', amount: 20, unit: 'ml', measurable: true },
+      { name: 'Coconut Liqueur', amount: 31, unit: 'ml', measurable: true },
+      { name: 'Orange Slice', amount: 1, unit: 'piece', measurable: false },
+    ],
   },
 };
 
@@ -68,7 +85,6 @@ export const WithTextOnlyAdds: Story = {
       { name: 'Mint', amount: 6, unit: 'pieces', measurable: false },
       { name: 'Bitters', amount: 3, unit: 'dash', measurable: false },
     ],
-    ...makeScaleSim(),
   },
 };
 
@@ -98,6 +114,5 @@ export const MeasurableWithMessage: Story = {
       { name: 'Sugar Syrup', amount: 20, unit: 'ml', measurable: true },
     ],
     message: 'Payment successful.<br />New balance: 12.50€',
-    ...makeScaleSim(),
   },
 };

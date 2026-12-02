@@ -1,29 +1,27 @@
-// components/IngredientList.tsx
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FaPlus } from 'react-icons/fa';
 import { IoHandLeft } from 'react-icons/io5';
-import Modal from 'react-modal';
 import { deleteIngredient, postIngredient, updateIngredient, useIngredients } from '../../api/ingredients';
-import { useRestrictedMode } from '../../providers/RestrictedModeProvider';
 import type { Ingredient, IngredientInput } from '../../types/models';
 import { confirmAndExecute, executeAndShow } from '../../utils';
-import CheckBox from '../common/CheckBox';
-import CloseButton from '../common/CloseButton';
+import Button from '../common/Button';
 import ErrorComponent from '../common/ErrorComponent';
+import ItemCard from '../common/ItemCard';
+import ListRow from '../common/ListRow';
 import LoadingData from '../common/LoadingData';
 import ModalActions from '../common/ModalActions';
+import ModalFrame from '../common/ModalFrame';
 import NumberInput from '../common/NumberInput';
 import SearchBar from '../common/SearchBar';
+import Switch from '../common/Switch';
 import TextInput from '../common/TextInput';
-import TileButton from '../common/TileButton';
 
 const IngredientList: React.FC = () => {
   const { data: ingredients, isLoading, error, refetch } = useIngredients();
   const [selectedIngredient, setSelectedIngredient] = useState<IngredientInput | null>(null);
-  const [search, setSearch] = useState<string | null>(null);
+  const [search, setSearch] = useState('');
   const { t } = useTranslation();
-  const { restrictedModeActive } = useRestrictedMode();
 
   if (isLoading) return <LoadingData />;
   if (error) return <ErrorComponent text={error.message} />;
@@ -100,111 +98,98 @@ const IngredientList: React.FC = () => {
   };
 
   return (
-    <div className='p-2 pt-0 w-full max-w-3xl'>
-      <SearchBar search={search} tabBarVisible={!restrictedModeActive} setSearch={setSearch}></SearchBar>
-      <div className='grid grid-cols-2 md:grid-cols-3 gap-4'>
-        <div className='col-span-2 md:col-span-3 w-full'>
-          <TileButton
+    <div className='w-full max-w-5xl px-3 sm:px-4 pb-4'>
+      <SearchBar
+        search={search}
+        setSearch={setSearch}
+        className='py-2.5 sm:py-3'
+        trailing={
+          <Button
             label={t('new')}
-            textSize='lg'
-            style='secondary'
-            filled
             icon={FaPlus}
-            iconSize={25}
+            className='h-control min-h-0 shrink-0 px-4 sm:w-36 rounded-xl!'
             onClick={handleNewIngredientClick}
           />
-        </div>
+        }
+      />
+      <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2'>
         {displayedIngredients?.map((ingredient) => (
-          <TileButton
-            label={ingredient.name}
-            icon={ingredient.hand ? IoHandLeft : undefined}
-            onClick={() => handleIngredientClick(ingredient)}
-            key={ingredient.id}
-          />
+          <ListRow key={ingredient.id} label={ingredient.name} onClick={() => handleIngredientClick(ingredient)}>
+            {ingredient.hand && (
+              <IoHandLeft size={20} aria-label={t('ingredients.onlyAddByHand')} className='shrink-0' />
+            )}
+          </ListRow>
         ))}
       </div>
 
-      <Modal
+      <ModalFrame
         isOpen={!!selectedIngredient}
-        onRequestClose={closeModal}
-        className='modal'
-        overlayClassName='overlay z-20'
+        title={selectedIngredient?.name || t('ingredients.newIngredient')}
+        onClose={closeModal}
+        footer={
+          <ModalActions
+            onDelete={handleDelete}
+            onSave={handlePost}
+            isNew={!selectedIngredient?.id}
+            deleteDisabled={!selectedIngredient?.id}
+            saveDisabled={!isValidIngredient()}
+            deleteLabel={t('delete')}
+            saveLabel={t('apply')}
+            createLabel={t('create')}
+          />
+        }
       >
         {selectedIngredient && (
-          <div className='px-1 rounded w-full h-full flex flex-col'>
-            <div className='flex justify-between items-center mb-2'>
-              <p className='text-xl font-bold text-secondary'>
-                {selectedIngredient.name ?? t('ingredients.newIngredient')}
-              </p>
-              <CloseButton onClick={closeModal} />
-            </div>
-            <div className='grow' />
-            <form className='space-y-2 text-neutral grid-cols-2 grid h-xs:grid-cols-1'>
-              <div className='flex justify-center items-center'>
-                <TextInput
-                  prefix={`${t('ingredients.name')}:`}
-                  value={selectedIngredient.name}
-                  handleInputChange={(v) => updateField('name', v)}
-                />
-              </div>
-              <NumberInput
-                prefix={`${t('ingredients.alcohol')}:`}
-                value={selectedIngredient.alcohol}
-                handleInputChange={(v) => updateField('alcohol', v)}
+          <form className='grid grid-cols-2 gap-x-3 gap-y-4'>
+            <TextInput
+              label={t('ingredients.name')}
+              value={selectedIngredient.name}
+              handleInputChange={(v) => updateField('name', v)}
+              className='col-span-2'
+            />
+            <NumberInput
+              label={t('ingredients.alcohol')}
+              value={selectedIngredient.alcohol}
+              handleInputChange={(v) => updateField('alcohol', v)}
+              suffix='%'
+            />
+            <NumberInput
+              label={t('ingredients.bottleVolume')}
+              value={selectedIngredient.bottle_volume}
+              handleInputChange={(v) => updateField('bottle_volume', v)}
+              suffix='ml'
+            />
+            <NumberInput
+              label={t('ingredients.cost')}
+              value={selectedIngredient.cost}
+              handleInputChange={(v) => updateField('cost', v)}
+            />
+            <NumberInput
+              label={t('ingredients.pumpSpeed')}
+              value={selectedIngredient.pump_speed}
+              handleInputChange={(v) => updateField('pump_speed', v)}
+              suffix='%'
+            />
+            <TextInput
+              label={t('ingredients.unit')}
+              value={selectedIngredient.unit}
+              handleInputChange={(v) => updateField('unit', v)}
+            />
+            <ItemCard className='col-span-2'>
+              <Switch
+                value={selectedIngredient.hand}
+                label={t('ingredients.onlyAddByHand')}
+                handleInputChange={(v) => updateField('hand', v)}
               />
-              <NumberInput
-                prefix={`${t('ingredients.bottleVolume')}:`}
-                value={selectedIngredient.bottle_volume}
-                handleInputChange={(v) => updateField('bottle_volume', v)}
+              <Switch
+                value={selectedIngredient.disallow_pump_back}
+                label={t('ingredients.doNotRevert')}
+                handleInputChange={(v) => updateField('disallow_pump_back', v)}
               />
-              <NumberInput
-                prefix={`${t('ingredients.cost')}:`}
-                value={selectedIngredient.cost}
-                handleInputChange={(v) => updateField('cost', v)}
-              />
-              <NumberInput
-                prefix={`${t('ingredients.pumpSpeed')}:`}
-                value={selectedIngredient.pump_speed}
-                handleInputChange={(v) => updateField('pump_speed', v)}
-              />
-              <div className='flex justify-center items-center'>
-                <TextInput
-                  prefix={`${t('ingredients.unit')}:`}
-                  value={selectedIngredient.unit}
-                  handleInputChange={(v) => updateField('unit', v)}
-                />
-              </div>
-              <div className='flex justify-center items-center col-span-2 h-xs:col-span-1'>
-                <CheckBox
-                  value={selectedIngredient.hand}
-                  checkName={t('ingredients.onlyAddByHand')}
-                  handleInputChange={(v) => updateField('hand', v)}
-                />
-              </div>
-              <div className='flex justify-center items-center col-span-2 h-xs:col-span-1'>
-                <CheckBox
-                  value={selectedIngredient.disallow_pump_back}
-                  checkName={t('ingredients.doNotRevert')}
-                  handleInputChange={(v) => updateField('disallow_pump_back', v)}
-                />
-              </div>
-            </form>
-            <div className='grow' />
-            <div className='flex justify-between mt-2'>
-              <ModalActions
-                onDelete={handleDelete}
-                onSave={handlePost}
-                isNew={!selectedIngredient?.id}
-                deleteDisabled={!selectedIngredient?.id}
-                saveDisabled={!isValidIngredient()}
-                deleteLabel={t('delete')}
-                saveLabel={t('apply')}
-                createLabel={t('create')}
-              />
-            </div>
-          </div>
+            </ItemCard>
+          </form>
         )}
-      </Modal>
+      </ModalFrame>
     </div>
   );
 };

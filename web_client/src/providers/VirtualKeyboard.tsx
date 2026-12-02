@@ -80,6 +80,9 @@ const deriveHint = (el: HTMLInputElement | HTMLTextAreaElement): string => {
     const labelEl = document.getElementById(labelledBy);
     if (labelEl?.textContent) return labelEl.textContent.trim();
   }
+  // a wrapping label holds the label text first, then the input
+  const label = el.labels?.[0];
+  if (label) return (label.firstElementChild ?? label).textContent?.trim() ?? '';
   return '';
 };
 

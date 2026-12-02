@@ -7,11 +7,11 @@ import type { OptionTiles, Role, TabPermission } from '../../../types/models';
 import { confirmAndExecute, executeAndShow } from '../../../utils';
 import Button from '../../common/Button';
 import CheckBox from '../../common/CheckBox';
+import Chip from '../../common/Chip';
 import ErrorComponent from '../../common/ErrorComponent';
 import ItemCard from '../../common/ItemCard';
 import LoadingData from '../../common/LoadingData';
 import TextInput from '../../common/TextInput';
-import TileButton from '../../common/TileButton';
 import {
   ALL_TILE_KEYS,
   buildEmptyTiles,
@@ -106,50 +106,35 @@ const RolesTab: React.FC = () => {
           e.preventDefault();
           handleCreate();
         }}
-        className='border border-primary p-4 rounded-xl mb-4'
       >
-        <h3 className='text-lg text-secondary font-semibold mb-4'>{t('role.create')}</h3>
-        <TextInput
-          value={name}
-          large
-          handleInputChange={setName}
-          placeholder={t('role.namePlaceholder')}
-          className='mb-6'
-        />
-        <PermissionGrid permissions={permissions} onChange={setPermissions} />
-        <TilePermissionGrid tiles={tilePermissions} onChange={setTilePermissions} />
-        <TileButton
-          label={isCreating ? t('waiter.creating') : t('create')}
-          icon={FaPlus}
-          textSize='md'
-          filled
-          disabled={!name.trim() || isCreating}
-          onClick={handleCreate}
-          className='mt-8'
-        />
+        <ItemCard title={t('role.create')}>
+          <TextInput label={t('role.namePlaceholder')} value={name} handleInputChange={setName} />
+          <PermissionGrid permissions={permissions} onChange={setPermissions} />
+          <TilePermissionGrid tiles={tilePermissions} onChange={setTilePermissions} />
+          <Button
+            type='submit'
+            filled
+            icon={FaPlus}
+            label={isCreating ? t('waiter.creating') : t('create')}
+            disabled={!name.trim() || isCreating}
+          />
+        </ItemCard>
       </form>
 
-      <div className='grid grid-cols-1 gap-2'>
-        {roles?.length === 0 && <p className='text-neutral text-center'>{t('role.noRoles')}</p>}
+      <div className='flex flex-col gap-2'>
+        {roles?.length === 0 && <p className='text-muted'>{t('role.noRoles')}</p>}
         {roles?.map((role) => {
-          const isEditing = editingRole === role.id;
-
-          if (isEditing) {
+          if (editingRole === role.id) {
             return (
-              <div key={role.id} className='border border-secondary rounded-xl p-4'>
-                <div className='flex gap-2 items-center mb-3'>
-                  <TextInput
-                    value={editName}
-                    large
-                    handleInputChange={setEditName}
-                    placeholder={t('role.namePlaceholder')}
-                  />
-                  <Button filled label={t('save')} className='px-4' onClick={() => handleSaveEdit(role.id)} />
-                  <Button label={t('cancel')} className='px-4' onClick={handleCancelEdit} />
-                </div>
+              <ItemCard key={role.id} highlighted>
+                <TextInput label={t('role.namePlaceholder')} value={editName} handleInputChange={setEditName} />
                 <PermissionGrid permissions={editPermissions} onChange={setEditPermissions} />
                 <TilePermissionGrid tiles={editTiles} onChange={setEditTiles} />
-              </div>
+                <div className='grid grid-cols-2 gap-2'>
+                  <Button label={t('cancel')} onClick={handleCancelEdit} />
+                  <Button filled label={t('save')} onClick={() => handleSaveEdit(role.id)} />
+                </div>
+              </ItemCard>
             );
           }
 
@@ -162,36 +147,37 @@ const RolesTab: React.FC = () => {
               title={role.name}
               actions={
                 <>
-                  <Button icon={FaEdit} label={t('edit')} className='px-4' onClick={() => handleEdit(role)} />
+                  <Button
+                    icon={FaEdit}
+                    label=''
+                    aria-label={t('edit')}
+                    className='w-action'
+                    onClick={() => handleEdit(role)}
+                  />
                   <Button
                     style='danger'
-                    filled
                     icon={FaTrashAlt}
-                    label={t('delete')}
-                    className='px-4'
+                    label=''
+                    aria-label={t('delete')}
+                    className='w-action'
                     onClick={() => handleDelete(role)}
                   />
                 </>
               }
             >
               {activePermissions.length > 0 && (
-                <div className='flex flex-wrap gap-2 mt-2'>
+                <div className='flex flex-wrap gap-2'>
                   {activePermissions.map((key) => (
-                    <span
-                      key={key}
-                      className='text-sm px-2 py-0.5 rounded-full border-2 border-secondary text-secondary'
-                    >
+                    <Chip key={key} tone='secondary'>
                       {t(`waiter.permissions.${key}`)}
-                    </span>
+                    </Chip>
                   ))}
                 </div>
               )}
               {activeTiles.length > 0 && (
-                <div className='flex flex-wrap gap-2 mt-2'>
+                <div className='flex flex-wrap gap-2'>
                   {activeTiles.map((key) => (
-                    <span key={key} className='text-xs px-2 py-0.5 rounded-full border border-primary text-primary'>
-                      {t(TILE_TRANSLATION_KEYS[key])}
-                    </span>
+                    <Chip key={key}>{t(TILE_TRANSLATION_KEYS[key])}</Chip>
                   ))}
                 </div>
               )}
@@ -211,9 +197,9 @@ interface PermissionGridProps {
 const PermissionGrid: React.FC<PermissionGridProps> = ({ permissions, onChange }) => {
   const { t } = useTranslation();
   return (
-    <>
-      <p className='text-base text-neutral mb-2'>{t('role.tabPermissions')}</p>
-      <div className='grid grid-cols-1 sm:grid-cols-2 gap-2 mb-6'>
+    <div>
+      <p className='text-caption text-muted'>{t('role.tabPermissions')}</p>
+      <div className='grid grid-cols-1 sm:grid-cols-2 gap-x-2 *:min-h-control'>
         {PERMISSION_KEYS.map((key) => (
           <CheckBox
             key={key}
@@ -223,7 +209,7 @@ const PermissionGrid: React.FC<PermissionGridProps> = ({ permissions, onChange }
           />
         ))}
       </div>
-    </>
+    </div>
   );
 };
 
@@ -235,26 +221,24 @@ interface TilePermissionGridProps {
 const TilePermissionGrid: React.FC<TilePermissionGridProps> = ({ tiles, onChange }) => {
   const { t } = useTranslation();
   return (
-    <>
-      <p className='text-base text-neutral mb-2'>{t('role.tilePermissions')}</p>
-      <div className='flex flex-col gap-4 mb-4'>
-        {Object.entries(TILE_GROUPS).map(([group, keys]) => (
-          <div key={group}>
-            <p className='text-xs text-neutral uppercase mb-2'>{t(`role.tileGroups.${group}`)}</p>
-            <div className='grid grid-cols-1 sm:grid-cols-2 gap-2'>
-              {keys.map((key) => (
-                <CheckBox
-                  key={key}
-                  value={tiles[key]}
-                  checkName={t(TILE_TRANSLATION_KEYS[key])}
-                  handleInputChange={(val) => onChange({ ...tiles, [key]: val })}
-                />
-              ))}
-            </div>
+    <div className='flex flex-col gap-3'>
+      <p className='text-caption text-muted'>{t('role.tilePermissions')}</p>
+      {Object.entries(TILE_GROUPS).map(([group, keys]) => (
+        <div key={group}>
+          <p className='text-caption font-bold uppercase'>{t(`role.tileGroups.${group}`)}</p>
+          <div className='grid grid-cols-1 sm:grid-cols-2 gap-x-2 *:min-h-control'>
+            {keys.map((key) => (
+              <CheckBox
+                key={key}
+                value={tiles[key]}
+                checkName={t(TILE_TRANSLATION_KEYS[key])}
+                handleInputChange={(val) => onChange({ ...tiles, [key]: val })}
+              />
+            ))}
           </div>
-        ))}
-      </div>
-    </>
+        </div>
+      ))}
+    </div>
   );
 };
 

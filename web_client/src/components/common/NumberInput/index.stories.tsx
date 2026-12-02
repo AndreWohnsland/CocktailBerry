@@ -55,14 +55,6 @@ export const WithSuffix: Story = {
   },
 };
 
-export const Large: Story = {
-  args: {
-    value: 500,
-    large: true,
-    handleInputChange: () => {},
-  },
-};
-
 export const FillParent: Story = {
   args: {
     value: 250,

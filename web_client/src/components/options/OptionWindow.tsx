@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { IconType } from 'react-icons';
 import { AiOutlineLoading3Quarters } from 'react-icons/ai';
 import { BsBootstrapReboot, BsInfoCircleFill } from 'react-icons/bs';
 import {
@@ -48,6 +49,15 @@ import TileButton from '../common/TileButton';
 import AboutModal from './AboutModal';
 import RestoreBackupModal from './RestoreBackupModal';
 import UpdateModal from './UpdateModal';
+import { TILE_GROUPS, TILE_TRANSLATION_KEYS } from './waiter/constants';
+
+// The role editor groups the tiles the same way, so a waiter's permissions read like this page.
+const SECTIONS = ['hardware', 'configuration', 'data', 'maintenance', 'system'] as const;
+
+interface Tile {
+  icon: IconType;
+  onClick: () => void;
+}
 
 const OptionWindow = () => {
   const { theme, changeTheme, config, isTileBlacklisted, scale, changeScale } = useConfig();
@@ -183,6 +193,46 @@ const OptionWindow = () => {
     }
   };
 
+  const tiles: Partial<Record<OptionTileName, Tile>> = {
+    cleaning: { icon: MdWaterDrop, onClick: cleanClick },
+    initialize_bottles: hasTubeVolume ? { icon: MdOpacity, onClick: initializeBottlesClick } : undefined,
+    calibration: { icon: FaScaleUnbalanced, onClick: () => navigate('calibration') },
+    scale_calibration: config.SCALE_CONFIG?.enabled
+      ? { icon: FaCalculator, onClick: () => navigate('scale-calibration') }
+      : undefined,
+    configuration: { icon: FaGear, onClick: () => navigate('configuration') },
+    data: { icon: FaChartSimple, onClick: () => navigate('data') },
+    backup: { icon: FaDownload, onClick: () => executeAndShow(getBackupClick) },
+    restore: { icon: FaUpload, onClick: restoreBackupClick },
+    reboot: { icon: BsBootstrapReboot, onClick: rebootClick },
+    shutdown: {
+      icon: RiShutDownLine,
+      onClick: () => confirmAndExecute(t('options.shutdownTheSystem'), shutdownSystem),
+    },
+    logs: { icon: FaInfoCircle, onClick: () => navigate('logs') },
+    system_resource_usage: { icon: AiOutlineLoading3Quarters, onClick: () => navigate('resources') },
+    events: { icon: MdEventNote, onClick: () => navigate('events') },
+    update_system: {
+      icon: GrUpdate,
+      onClick: () => confirmAndExecute(t('options.updateTheSystem'), updateSystem),
+    },
+    update_software: { icon: FaCocktail, onClick: updateSoftwareClick },
+    wifi: { icon: FaWifi, onClick: () => navigate('wifi') },
+    access_point: { icon: MdWifiTethering, onClick: () => navigate('ap') },
+    internet_check: {
+      icon: MdOutlineSignalWifiStatusbarConnectedNoInternet4,
+      onClick: () => executeAndShow(checkInternetConnection),
+    },
+    addons: { icon: TiDocumentAdd, onClick: () => navigate('addons') },
+    adjust_time: { icon: FaRegClock, onClick: () => navigate('time') },
+    issues: { icon: FaExclamationTriangle, onClick: () => navigate('/issues') },
+    recipe_calculation: { icon: FaCalculator, onClick: () => navigate('/manage/recipes/calculation') },
+    news: { icon: FaNewspaper, onClick: () => navigate('news') },
+    sumup: config.PAYMENT_TYPE === 'SumUp' ? { icon: FaCreditCard, onClick: () => navigate('sumup') } : undefined,
+    waiters: config.WAITER_MODE ? { icon: FaUserTie, onClick: () => navigate('waiters') } : undefined,
+    about: { icon: BsInfoCircleFill, onClick: () => setIsAboutModalOpen(true) },
+  };
+
   return (
     <>
       <ProgressModal
@@ -191,163 +241,42 @@ const OptionWindow = () => {
         progress={0}
         displayName={progressName}
       />
-      <div className='flex flex-col items-center max-w-5xl w-full p-2 pt-0'>
-        <div className='dropdown-container flex flex-row items-center mb-4 w-full max-w-md'>
-          <p className='mr-2 text-neutral'>Theme:</p>
+      <div className='flex flex-col gap-4 w-full max-w-5xl p-3 topbar:p-5'>
+        <div className='grid grid-cols-2 gap-2 w-full max-w-md mx-auto'>
           <DropDown
+            label={t('options.theme')}
             value={theme}
             allowedValues={Object.fromEntries(themes.map((t) => [t, t.charAt(0).toUpperCase() + t.slice(1)]))}
             handleInputChange={(value) => themeSelect(value)}
-            className='p-2!'
           />
-        </div>
-        <div className='dropdown-container flex flex-row items-center mb-4 w-full max-w-md'>
-          <p className='mr-2 text-neutral'>{t('options.displayScale')}:</p>
           <DropDown
+            label={t('options.displayScale')}
             value={String(scale)}
             allowedValues={Object.fromEntries([70, 80, 90, 100, 110, 120, 130, 140, 150].map((s) => [s, `${s}%`]))}
             handleInputChange={(value) => changeScale(Number(value))}
-            className='p-2!'
           />
         </div>
-        <div className='grid gap-1 w-full grid-cols-1 md:grid-cols-2'>
-          {showTile('cleaning') && (
-            <TileButton label={t('options.cleaning')} filled icon={MdWaterDrop} iconSize={22} onClick={cleanClick} />
-          )}
-          {hasTubeVolume && showTile('initialize_bottles') && (
-            <TileButton
-              label={t('options.initializeBottles')}
-              filled
-              icon={MdOpacity}
-              iconSize={22}
-              onClick={initializeBottlesClick}
-            />
-          )}
-          {showTile('calibration') && (
-            <TileButton
-              label={t('options.calibration')}
-              filled
-              icon={FaScaleUnbalanced}
-              onClick={() => navigate('calibration')}
-            />
-          )}
-          {config.SCALE_CONFIG?.enabled && showTile('scale_calibration') && (
-            <TileButton
-              label={t('options.scaleCalibration')}
-              filled
-              icon={FaCalculator}
-              onClick={() => navigate('scale-calibration')}
-            />
-          )}
-          {showTile('configuration') && (
-            <TileButton
-              label={t('options.configuration')}
-              filled
-              icon={FaGear}
-              onClick={() => navigate('configuration')}
-            />
-          )}
-          {showTile('data') && (
-            <TileButton label={t('options.data')} icon={FaChartSimple} onClick={() => navigate('data')} />
-          )}
-          {showTile('backup') && (
-            <TileButton label={t('options.backup')} icon={FaDownload} onClick={() => executeAndShow(getBackupClick)} />
-          )}
-          {showTile('restore') && (
-            <TileButton label={t('options.restore')} icon={FaUpload} onClick={restoreBackupClick} />
-          )}
-          {showTile('reboot') && (
-            <TileButton label={t('options.reboot')} icon={BsBootstrapReboot} onClick={rebootClick} />
-          )}
-          {showTile('shutdown') && (
-            <TileButton
-              label={t('options.shutdown')}
-              icon={RiShutDownLine}
-              onClick={() => confirmAndExecute(t('options.shutdownTheSystem'), shutdownSystem)}
-            />
-          )}
-          {showTile('logs') && (
-            <TileButton label={t('options.logs')} icon={FaInfoCircle} onClick={() => navigate('logs')} />
-          )}
-          {showTile('system_resource_usage') && (
-            <TileButton
-              label={t('options.systemResourceUsage')}
-              icon={AiOutlineLoading3Quarters}
-              iconSize={22}
-              onClick={() => navigate('resources')}
-            />
-          )}
-          {showTile('events') && (
-            <TileButton
-              label={t('options.events')}
-              icon={MdEventNote}
-              iconSize={24}
-              onClick={() => navigate('events')}
-            />
-          )}
-          {showTile('update_system') && (
-            <TileButton
-              label={t('options.updateSystem')}
-              filled
-              icon={GrUpdate}
-              onClick={() => confirmAndExecute(t('options.updateTheSystem'), updateSystem)}
-            />
-          )}
-          {showTile('update_software') && (
-            <TileButton
-              label={t('options.updateCocktailBerry')}
-              filled
-              icon={FaCocktail}
-              className='md:col-span-2'
-              onClick={updateSoftwareClick}
-            />
-          )}
-          {showTile('wifi') && <TileButton label={t('options.wifi')} icon={FaWifi} onClick={() => navigate('wifi')} />}
-          {showTile('access_point') && (
-            <TileButton label={t('options.accessPoint')} icon={MdWifiTethering} onClick={() => navigate('ap')} />
-          )}
-          {showTile('internet_check') && (
-            <TileButton
-              label={t('options.internetCheck')}
-              icon={MdOutlineSignalWifiStatusbarConnectedNoInternet4}
-              onClick={() => executeAndShow(checkInternetConnection)}
-            />
-          )}
-          {showTile('addons') && (
-            <TileButton
-              label={t('options.addons')}
-              icon={TiDocumentAdd}
-              iconSize={24}
-              onClick={() => navigate('addons')}
-            />
-          )}
-          {showTile('adjust_time') && (
-            <TileButton label={t('options.adjustTime')} icon={FaRegClock} onClick={() => navigate('time')} />
-          )}
-          {showTile('issues') && (
-            <TileButton label={t('options.issues')} icon={FaExclamationTriangle} onClick={() => navigate('/issues')} />
-          )}
-          {showTile('recipe_calculation') && (
-            <TileButton
-              label={t('recipeCalculation.title')}
-              filled
-              icon={FaCalculator}
-              onClick={() => navigate('/manage/recipes/calculation')}
-            />
-          )}
-          {showTile('news') && (
-            <TileButton label={t('options.news')} icon={FaNewspaper} onClick={() => navigate('news')} />
-          )}
-          {config.PAYMENT_TYPE === 'SumUp' && showTile('sumup') && (
-            <TileButton label={t('options.sumup')} icon={FaCreditCard} onClick={() => navigate('sumup')} />
-          )}
-          {config.WAITER_MODE && showTile('waiters') && (
-            <TileButton label={t('options.waiters')} icon={FaUserTie} onClick={() => navigate('waiters')} />
-          )}
-          {showTile('about') && (
-            <TileButton label={t('options.about')} icon={BsInfoCircleFill} onClick={() => setIsAboutModalOpen(true)} />
-          )}
-        </div>
+        {SECTIONS.map((section) => {
+          const visibleTiles = TILE_GROUPS[section].flatMap((name) => {
+            const tile = tiles[name];
+            return tile && showTile(name) ? [{ name, ...tile }] : [];
+          });
+          if (visibleTiles.length === 0) return null;
+          return (
+            <section key={section} className='flex flex-col gap-2'>
+              <h2 className='text-caption font-bold tracking-widest uppercase text-muted'>
+                {t(`role.tileGroups.${section}`)}
+              </h2>
+              {/* a column is wide enough for a two-word label on one line, a wrapped label would push its icon to the tile edge;
+                  a flex row instead of a grid, so the tiles of an incomplete last row sit in the middle */}
+              <div className='flex flex-wrap justify-center gap-2 topbar:gap-3 *:w-[calc(50%-var(--spacing))] topbar:max-lg:*:w-[calc(50%-var(--spacing)*1.5)] lg:*:w-[calc((100%-var(--spacing)*6)/3)]'>
+                {visibleTiles.map(({ name, ...tile }) => (
+                  <TileButton key={name} label={t(TILE_TRANSLATION_KEYS[name])} {...tile} />
+                ))}
+              </div>
+            </section>
+          );
+        })}
       </div>
       <AboutModal isOpen={isAboutModalOpen} onClose={() => setIsAboutModalOpen(false)} aboutInfo={aboutInfo} />
       <UpdateModal isOpen={isUpdateModalOpen} onClose={() => setIsUpdateModalOpen(false)} info={updateInfo} />

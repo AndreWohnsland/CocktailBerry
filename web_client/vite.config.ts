@@ -1,7 +1,9 @@
 /// <reference types="vitest/config" />
 import { existsSync, readFileSync } from 'node:fs';
+import { storybookTest } from '@storybook/addon-vitest/vitest-plugin';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
+import { playwright } from '@vitest/browser-playwright';
 import { defineConfig } from 'vite';
 
 // The demo workflow moves web_client to the repo root, so pyproject sits next to this file there.
@@ -23,5 +25,24 @@ export default defineConfig(({ command }) => {
   return {
     plugins: [react(), tailwindcss()],
     define: { __WEB_VERSION__: JSON.stringify(version + suffix) },
+    test: {
+      projects: [
+        {
+          extends: true,
+          plugins: [storybookTest({ configDir: '.storybook' })],
+          // a dependency found only after the first story loaded makes Vite reload mid-run, which fails that run
+          optimizeDeps: { include: ['react-query/devtools'] },
+          test: {
+            name: 'storybook',
+            browser: {
+              enabled: true,
+              headless: true,
+              provider: playwright({ launchOptions: { channel: 'chrome' } }),
+              instances: [{ browser: 'chromium' }],
+            },
+          },
+        },
+      ],
+    },
   };
 });

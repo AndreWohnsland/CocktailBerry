@@ -10,19 +10,27 @@ import '../src/i18n';
 // use the same Tailwind-driven CSS variables as the app.
 import './docs.css';
 
-// Available themes from themes.css
-const themes = ['default', 'berry', 'bavaria', 'alien', 'tropical', 'purple', 'custom'];
+const themes = ['default', 'berry', 'bavaria', 'alien', 'purple', 'tropical'];
+const modes = ['dark', 'light'];
 
-// Decorator to apply theme classes to the document
+const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+
+// Same contract as ConfigProvider: the theme is a class, the mode a data-mode attribute, both on html and body.
 const withTheme: Decorator = (Story, context) => {
-  const theme = context.globals.theme || 'default';
-
-  // Apply theme class to both html and body, matching the app behavior
-  document.documentElement.className = theme;
-  document.body.className = theme;
-
+  const { theme, mode } = context.globals;
+  for (const element of [document.documentElement, document.body]) {
+    element.classList.remove(...themes);
+    element.classList.add(theme);
+    element.dataset.mode = mode;
+  }
   return Story();
 };
+
+const viewport = (name: string, width: number, height: number, type: 'mobile' | 'tablet' | 'desktop') => ({
+  name: `${name} (${width} × ${height})`,
+  styles: { width: `${width}px`, height: `${height}px` },
+  type,
+});
 
 const preview: Preview = {
   parameters: {
@@ -39,23 +47,40 @@ const preview: Preview = {
       // 'off' - skip a11y checks entirely
       test: 'todo',
     },
+
+    viewport: {
+      options: {
+        phone: viewport('Phone', 390, 844, 'mobile'),
+        phoneLandscape: viewport('Phone landscape', 844, 390, 'mobile'),
+        tablet: viewport('Tablet', 1024, 768, 'tablet'),
+        tabletPortrait: viewport('Tablet portrait', 768, 1024, 'tablet'),
+        desktop: viewport('Desktop', 1440, 900, 'desktop'),
+      },
+    },
   },
   globalTypes: {
     theme: {
       name: 'Theme',
       description: 'Global theme for components',
-      defaultValue: 'default',
       toolbar: {
         icon: 'paintbrush',
-        items: themes.map((theme) => ({
-          value: theme,
-          title: theme.charAt(0).toUpperCase() + theme.slice(1),
-        })),
+        items: themes.map((theme) => ({ value: theme, title: capitalize(theme) })),
+        showName: true,
+        dynamicTitle: true,
+      },
+    },
+    mode: {
+      name: 'Mode',
+      description: 'Light or dark mode',
+      toolbar: {
+        icon: 'mirror',
+        items: modes.map((mode) => ({ value: mode, title: capitalize(mode) })),
         showName: true,
         dynamicTitle: true,
       },
     },
   },
+  initialGlobals: { theme: 'default', mode: 'dark' },
 
   decorators: [withTheme],
 };

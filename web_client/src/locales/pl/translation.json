@@ -7,13 +7,19 @@
   "edit": "Edytuj",
   "submit": "Zatwierdź",
   "add": "Dodaj",
+  "remove": "Usuń",
   "back": "Wstecz",
+  "moreActions": "Więcej akcji",
   "start": "Start",
+  "decrease": "Zmniejsz",
+  "increase": "Zwiększ",
   "search": "Szukaj",
+  "clear": "Wyczyść",
   "yes": "Tak",
   "no": "Nie",
   "cancel": "Anuluj",
   "close": "Zamknij",
+  "scrollToTop": "Przewiń do góry",
   "date": "Data",
   "time": "Czas",
   "skeletons": {
@@ -30,7 +36,8 @@
     "recipes": "Przepisy",
     "bottles": "Butelki",
     "options": "Opcje",
-    "toggleMode": "Przełącz tryb jasny/ciemny"
+    "toggleMode": "Przełącz tryb jasny/ciemny",
+    "navigation": "Nawigacja główna"
   },
   "cocktails": {
     "goToBottles": "Przejdź do butelek",
@@ -40,16 +47,31 @@
     "singleIngredient": "Pojedynczy składnik",
     "selectIngredient": "Wybierz składnik",
     "spend": "Wydaj",
+    "spendAmount": "Wydaj {{amount}} {{unit}} {{ingredient}}",
     "selectTeam": "Wybierz zespół",
     "randomCocktail": "Losowy koktajl",
-    "randomVirginCocktail": "Losowy koktajl bezalkoholowy",
+    "previous": "Poprzedni koktajl",
+    "next": "Następny koktajl",
     "alcoholFree": "Bezalkoholowy",
     "beSurprised": "Daj się zaskoczyć!",
+    "virginOption": "Opcja bezalkoholowa",
+    "notAvailable": "Niedostępny",
+    "byHand": "dodaj ręcznie",
+    "priceFrom": "od {{price}}",
+    "strength": {
+      "label": "Moc",
+      "virgin": "Bez alkoholu",
+      "low": "Lekki",
+      "normal": "Normalny",
+      "high": "Mocny"
+    },
     "handAdd": {
       "intro": "Aby dokończyć koktajl, dodaj te składniki samodzielnie.",
       "finish": "Zakończ",
-      "withScale": "Zważ na wadze",
-      "manually": "Dodaj samodzielnie",
+      "weigh": "Zważ",
+      "stop": "Stop",
+      "done": "Gotowe",
+      "added": "Dodano",
       "allDone": "Wszystkie składniki zostały dodane. To okno wkrótce się zamknie."
     }
   },
@@ -61,8 +83,6 @@
   "payment": {
     "scanNFC": "Zeskanuj kartę NFC",
     "holdCard": "Przyłóż kartę NFC lub tag do czytnika, aby zakończyć płatność",
-    "scanToUnlock": "Zeskanuj kartę NFC, aby uzyskać dostęp",
-    "scanNFCToAccess": "Zeskanuj kartę NFC, aby uzyskać dostęp do koktajli",
     "userNotFound": "Ta karta NFC nie jest zarejestrowana. Zarejestruj ją lub skontaktuj się z właścicielem.",
     "serviceUnavailable": "Usługa płatności jest obecnie niedostępna. Skontaktuj się z właścicielem."
   },
@@ -89,14 +109,31 @@
     "selectIngredient": "Wybierz składnik",
     "enableAllRecipes": "Czy chcesz włączyć wszystkie przepisy?",
     "deleteRecipe": "Czy chcesz usunąć przepis?",
-    "deleteExistingImage": "Czy chcesz usunąć istniejący obraz użytkownika?"
+    "deleteExistingImage": "Czy chcesz usunąć istniejący obraz użytkownika?",
+    "disabled": "Wyłączony",
+    "amount": "Ilość",
+    "order": "Kolejność",
+    "removeIngredient": "Usuń składnik",
+    "image": "Obraz",
+    "chooseImage": "Wybierz obraz",
+    "uploadImage": "Prześlij obraz",
+    "deleteImage": "Usuń obraz",
+    "selectImageFirst": "Najpierw wybierz plik obrazu.",
+    "createBeforeImage": "Utwórz przepis przed przesłaniem obrazu."
   },
   "bottles": {
     "applyNew": "Potwierdź wybrane",
     "flushTubesQuestion": "Czy przepłukać również wężyki wymienionych butelek? Spowoduje to przepompowanie skonfigurowanej objętości wężyka przez każdą pompę, aby wypchnąć starą ciecz. Umieść pojemnik pod wylotami.",
     "available": "Dostępne",
+    "availableTitle": "Dostępne składniki",
     "possibleToAdd": "Możliwe do dodania",
-    "adjustHeader": "Dostosuj poziom napełnienia butelki, maksymalnie {{maximum}}"
+    "adjustHeader": "Ustaw, ile zostało. Butelka mieści {{maximum}} ml.",
+    "levelTitle": "Butelka {{number}} · {{ingredient}}",
+    "levelOfVolume": "{{percent}} % z {{volume}} ml",
+    "adjustLevel": "Dostosuj poziom butelki {{number}}",
+    "noIngredient": "Brak składnika",
+    "empty": "Pusta",
+    "full": "Pełna"
   },
   "options": {
     "about": "O CocktailBerry",
@@ -122,6 +159,7 @@
     "configuration": "Konfiguracja",
     "data": "Dane",
     "displayScale": "Skala wyświetlania",
+    "theme": "Motyw",
     "events": "Zdarzenia",
     "accessPoint": "Punkt dostępu",
     "internetCheck": "Połączenie internetowe",
@@ -135,6 +173,20 @@
     "logLevelInfo": "Info+",
     "logLevelWarning": "Ostrzeżenie+",
     "logLevelError": "Błąd",
+    "logFile": "Plik dziennika",
+    "logLevel": "Poziom",
+    "eventType": "Typ zdarzenia",
+    "eventTypes": {
+      "ALL": "Wszystkie",
+      "CLEANING": "Czyszczenie",
+      "COCKTAIL_PREPARATION": "Koktajl przygotowany",
+      "COCKTAIL_CANCELED": "Koktajl anulowany",
+      "SHUTDOWN": "Wyłączenie",
+      "REBOOT": "Ponowne uruchomienie",
+      "SOFTWARE_UPDATE": "Aktualizacja oprogramowania",
+      "OS_UPDATE": "Aktualizacja systemu",
+      "UNKNOWN": "Nieznane"
+    },
     "news": "Aktualności",
     "reboot": "Restart",
     "rebootTheSystem": "Czy chcesz zrestartować system?",
@@ -151,7 +203,6 @@
     "updateTheSystem": "Czy zaktualizować system? Działa w tle, może potrwać do 15 minut i po zakończeniu uruchomi maszynę ponownie. W tym czasie nie przygotowuj koktajlu.",
     "update": {
       "title": "Aktualizuj CocktailBerry",
-      "checking": "Sprawdzanie aktualizacji...",
       "upToDate": "CocktailBerry jest aktualny.",
       "selectHint": "Wybierz wersję, do której chcesz zaktualizować. Możesz przejść do wersji przed dużą aktualizacją, aby bezpiecznie migrować.",
       "major": "duża",
@@ -168,7 +219,6 @@
     "acknowledge": "Nie pokazuj ponownie"
   },
   "calibration": {
-    "pumpCalibrationProgram": "Kalibracja pompy",
     "pump": "Pompa",
     "amount": "Ilość",
     "targetAmount": "Docelowa ilość: {{amount}} ml",
@@ -187,7 +237,6 @@
     "progressTitle": "{{amount}} ml objętości, pompa #{{pump}}"
   },
   "scaleCalibration": {
-    "header": "Kalibracja wagi",
     "notAvailable": "Waga jest niedostępna. Najpierw włącz i skonfiguruj wagę.",
     "loading": "Ładowanie ...",
     "tareInstruction": "Usuń wszystko z wagi i naciśnij Taruj, aby wyzerować wskazanie.",
@@ -196,7 +245,7 @@
     "placeWeightInstruction": "Połóż na wadze znany ciężar i wpisz jego masę poniżej.",
     "knownWeight": "Znana masa (g)",
     "readWeight": "Odczytaj aktualną masę",
-    "currentReading": "Aktualny odczyt: {{weight}} g",
+    "currentReading": "Aktualny odczyt",
     "calibrate": "Kalibruj",
     "calibrationDone": "Kalibracja zakończona!",
     "newFactor": "Nowy współczynnik kalibracji: {{factor}}",
@@ -217,7 +266,6 @@
     "resetTheData": "Czy chcesz zresetować dane?"
   },
   "addons": {
-    "manageAddons": "Zarządzaj dodatkami",
     "localVersion": "Wersja lokalna: {{version}}",
     "minVersionNotMet": "Wymagana wersja: {{version}}",
     "cannotBeInstalled": "Nie można zainstalować",
@@ -227,7 +275,6 @@
     "update": "Aktualizuj ({{version}})"
   },
   "accessPoint": {
-    "title": "Punkt dostępu",
     "enabled": "Punkt dostępu aktywny",
     "ssid": "Nazwa sieci (SSID)",
     "password": "Hasło",
@@ -235,6 +282,7 @@
     "apply": "Zastosuj",
     "confirm": "Zastosować ustawienia punktu dostępu? Podłączone urządzenia mogą na chwilę stracić połączenie.",
     "qrHint": "Zeskanuj telefonem, aby połączyć",
+    "qrCode": "Kod QR Wi-Fi",
     "address": "CocktailBerry jest dostępny w punkcie dostępu pod adresem"
   },
   "wifi": {
@@ -242,8 +290,9 @@
     "selectSsid": "Wybierz SSID",
     "password": "Hasło",
     "connectToWifi": "Czy chcesz połączyć się z siecią WiFi {{selectedSsid}}?",
-    "switchToSelect": "Wybierz istniejącą sieć WiFi",
-    "switchToInput": "Przełącz na wpisywanie ręczne",
+    "pickFromList": "Wybierz z listy",
+    "typeName": "Wpisz nazwę",
+    "connect": "Połącz",
     "status": "Połączono z {{ssid}} ({{ip}})",
     "notConnected": "Brak połączenia z siecią WiFi",
     "hotspotActive": "Punkt dostępu jest aktywny",
@@ -279,7 +328,6 @@
     "reset": "Nie pokazuj ponownie"
   },
   "timeManager": {
-    "adjustTime": "Ustaw datę i czas",
     "adjustTimeConfirmation": "Czy chcesz ustawić czas systemowy na podane dane?"
   },
   "resources": {
@@ -291,6 +339,7 @@
     "title": "Kalkulator przepisów",
     "neededIngredients": "Potrzebne składniki",
     "neededIngredientsHeader": "Potrzebne składniki ({{count}})",
+    "selectCocktailsHint": "Wybierz koktajle, aby zobaczyć potrzebne składniki.",
     "selectAll": "Zaznacz wszystkie",
     "inNRecipes": "w {{n}} przepisach",
     "cocktailsHeader": "Koktajle ({{count}} wybrane)",
@@ -301,6 +350,7 @@
     "selectPossible": "Konfiguracja maszyny"
   },
   "userDisplay": {
+    "balance": "Saldo",
     "noUser": "Brak NFC",
     "userBalance": "{{balance}} PLN"
   },
@@ -311,7 +361,6 @@
     "decline": "Pełny dostęp"
   },
   "sumup": {
-    "manageSumup": "Zarządzaj czytnikami SumUp",
     "createReader": "Utwórz nowy czytnik",
     "readerName": "Nazwa czytnika",
     "readerNamePlaceholder": "Wprowadź nazwę czytnika",
@@ -326,7 +375,6 @@
     "readerCreated": "Czytnik '{{name}}' został utworzony"
   },
   "waiter": {
-    "title": "Zarządzanie obsługą",
     "noWaiter": "Brak obsługi",
     "unknown": "Nieznany ({{nfcId}})",
     "lockTitle": "Wymagane logowanie obsługi",
@@ -345,7 +393,8 @@
     "noWaiters": "Brak zarejestrowanej obsługi.",
     "noLogs": "Brak logów koktajli.",
     "statsSummary": "{{count}} koktajli, {{volume}} ml łącznie",
-    "permissionsLabel": "Uprawnienia",
+    "statsSummary_one": "{{count}} koktajl, {{volume}} ml łącznie",
+    "statsSummary_few": "{{count}} koktajle, {{volume}} ml łącznie",
     "roleLabel": "Role",
     "selectRole": "Wybierz rolę",
     "tabs": {

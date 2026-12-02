@@ -27,9 +27,6 @@ const meta = {
     waiter: {
       control: { type: 'object' },
     },
-    initialOpen: {
-      control: { type: 'boolean' },
-    },
   },
 } satisfies Meta<typeof WaiterDisplay>;
 
@@ -93,13 +90,6 @@ const unregisteredWaiter: CurrentWaiterState = {
 export const RegisteredWaiter: Story = {
   args: {
     waiter: registeredWaiter,
-  },
-};
-
-export const RegisteredWaiterExpanded: Story = {
-  args: {
-    waiter: registeredWaiter,
-    initialOpen: true,
   },
 };
 

@@ -55,3 +55,16 @@ export const CustomMin: Story = {
     return <MinMaxInput {...args} value={value} onChange={setValue} />;
   },
 };
+
+export const EmptyFullLabels: Story = {
+  args: {
+    max: 700,
+    delta: 50,
+    minLabel: 'Empty',
+    maxLabel: 'Full',
+  },
+  render: (args) => {
+    const [value, setValue] = useState(300);
+    return <MinMaxInput {...args} value={value} onChange={setValue} />;
+  },
+};

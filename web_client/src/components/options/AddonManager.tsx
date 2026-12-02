@@ -5,10 +5,10 @@ import { addAddon, deleteAddon, updateAddon, useAddonData } from '../../api/opti
 import type { AddonData } from '../../types/models';
 import { confirmAndExecute, executeAndShow } from '../../utils';
 import Button from '../common/Button';
+import Chip from '../common/Chip';
 import ErrorComponent from '../common/ErrorComponent';
 import ItemCard from '../common/ItemCard';
 import LoadingData from '../common/LoadingData';
-import TextHeader from '../common/TextHeader';
 
 const AddonManager: React.FC = () => {
   const { data: addons, isLoading, error, refetch } = useAddonData();
@@ -56,63 +56,52 @@ const AddonManager: React.FC = () => {
     });
   };
 
-  const createAddonButton = (addon: AddonData) => {
+  // An addon gets either the one action it allows or the reason why it has none.
+  const addonState = (addon: AddonData): { action?: React.ReactNode; note?: string } => {
     if (addon.is_installable && addon.official && !addon.installed) {
-      return (
-        <Button
-          filled
-          icon={FaPlus}
-          label={`${t('add')} (${addon.version})`}
-          className='px-4'
-          onClick={() => handleInstall(addon)}
-        />
-      );
-    } else if (!addon.satisfy_min_version && !addon.installed) {
-      return (
-        <div className='button-neutral !border !font-normal p-2 px-4'>
-          {t('addons.minVersionNotMet', { version: addon.minimal_version })}
-        </div>
-      );
-    } else if (!addon.is_installable && !addon.installed) {
-      return <div className='button-neutral !border !font-normal p-2 px-4'>{t('addons.cannotBeInstalled')}</div>;
-    } else if (!addon.official) {
-      return <div className='button-neutral !border !font-normal p-2 px-4'>{t('addons.notOfficial')}</div>;
-    } else {
-      return (
-        <Button
-          style='danger'
-          filled
-          icon={FaTrashAlt}
-          label={t('delete')}
-          className='px-4'
-          onClick={() => handleDelete(addon)}
-        />
-      );
+      return {
+        action: (
+          <Button filled icon={FaPlus} label={`${t('add')} (${addon.version})`} onClick={() => handleInstall(addon)} />
+        ),
+      };
     }
+    if (!addon.satisfy_min_version && !addon.installed) {
+      return { note: t('addons.minVersionNotMet', { version: addon.minimal_version }) };
+    }
+    if (!addon.is_installable && !addon.installed) return { note: t('addons.cannotBeInstalled') };
+    if (!addon.official) return { note: t('addons.notOfficial') };
+    return {
+      action: <Button style='danger' icon={FaTrashAlt} label={t('delete')} onClick={() => handleDelete(addon)} />,
+    };
   };
+
   return (
-    <div className='p-4 w-full max-w-3xl'>
-      <TextHeader text={t('addons.manageAddons')} />
-      <div className='grid grid-cols-1 gap-2'>
-        {sortedAddons?.map((addon) => (
+    <div className='grid grid-cols-1 sm:grid-cols-2 items-start gap-2 w-full max-w-5xl p-3 pt-4'>
+      {sortedAddons?.map((addon) => {
+        const { action, note } = addonState(addon);
+        return (
           <ItemCard
             key={addon.name}
             title={addon.name}
             subtitle={addon.local_version ? t('addons.localVersion', { version: addon.local_version }) : undefined}
             description={addon.description}
-            actions={createAddonButton(addon)}
+            actions={note && <Chip>{note}</Chip>}
           >
-            {addon.can_update && (
-              <Button
-                filled
-                label={t('addons.update', { version: addon.version })}
-                className='px-4 mt-6 w-full'
-                onClick={() => handleUpdate(addon)}
-              />
+            {(action || addon.can_update) && (
+              <div className='grid grid-flow-col auto-cols-fr gap-2'>
+                {addon.can_update && (
+                  <Button
+                    filled
+                    label={t('addons.update', { version: addon.version })}
+                    onClick={() => handleUpdate(addon)}
+                  />
+                )}
+                {action}
+              </div>
             )}
           </ItemCard>
-        ))}
-      </div>
+        );
+      })}
     </div>
   );
 };

@@ -27,7 +27,7 @@ export const Default: Story = {
   args: {
     title: 'My Addon',
     description: 'An addon that does something useful.',
-    actions: <Button style='danger' filled icon={FaTrashAlt} label='Delete' onClick={fn()} className='px-4' />,
+    actions: <Button style='danger' icon={FaTrashAlt} label='Delete' onClick={fn()} className='px-4' />,
   },
 };
 
@@ -36,7 +36,7 @@ export const Highlighted: Story = {
     title: 'Active Reader',
     subtitle: 'Currently in use',
     highlighted: true,
-    actions: <Button style='danger' filled icon={FaTrashAlt} label='Delete' onClick={fn()} className='px-4' />,
+    actions: <Button style='danger' icon={FaTrashAlt} label='Delete' onClick={fn()} className='px-4' />,
   },
 };
 
@@ -46,7 +46,7 @@ export const WithMultipleActions: Story = {
     actions: (
       <>
         <Button filled icon={FaCheck} label='Use' onClick={fn()} className='px-4' />
-        <Button style='danger' filled icon={FaTrashAlt} label='Delete' onClick={fn()} className='px-4' />
+        <Button style='danger' icon={FaTrashAlt} label='Delete' onClick={fn()} className='px-4' />
       </>
     ),
   },
@@ -60,9 +60,15 @@ export const WithChildren: Story = {
   },
   render: (args) => (
     <ItemCard {...args}>
-      <div className='mt-4'>
-        <Button filled label='Update to v1.3.0' className='w-full' onClick={fn()} />
-      </div>
+      <Button filled label='Update to v1.3.0' className='w-full' onClick={fn()} />
+    </ItemCard>
+  ),
+};
+
+export const WithoutTitle: Story = {
+  render: () => (
+    <ItemCard>
+      <p>A plain surface for a form group or a note.</p>
     </ItemCard>
   ),
 };

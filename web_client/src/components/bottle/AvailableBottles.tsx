@@ -1,7 +1,8 @@
 import type React from 'react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FaMinusCircle, FaPlusCircle } from 'react-icons/fa';
+import type { IconType } from 'react-icons';
+import { FaMinus, FaPlus } from 'react-icons/fa';
 import { useNavigate } from 'react-router';
 import { postAvailableIngredients, useAvailableIngredients } from '../../api/bottles';
 import { useIngredients } from '../../api/ingredients';
@@ -10,39 +11,64 @@ import { executeAndShow } from '../../utils';
 import Button from '../common/Button';
 import ErrorComponent from '../common/ErrorComponent';
 import LoadingData from '../common/LoadingData';
-import TextHeader from '../common/TextHeader';
-import ListView from './ListView';
+import ActionBar from '../layout/ActionBar';
+
+interface IngredientSectionProps {
+  title: string;
+  ingredients: Ingredient[];
+  actionLabel: string;
+  actionIcon: IconType;
+  onAction: (ingredient: Ingredient) => void;
+}
+
+const IngredientSection = ({ title, ingredients, actionLabel, actionIcon, onAction }: IngredientSectionProps) => {
+  const handFirstThenByName = [...ingredients].sort((a, b) =>
+    a.hand === b.hand ? a.name.localeCompare(b.name) : a.hand ? -1 : 1,
+  );
+  return (
+    <section className='flex flex-col gap-2 min-w-0'>
+      <h2 className='text-caption font-bold tracking-widest uppercase text-muted'>
+        {title} · {ingredients.length}
+      </h2>
+      <ul className='flex flex-col gap-1.5'>
+        {handFirstThenByName.map((ingredient) => (
+          <li
+            key={ingredient.id}
+            className='flex items-center justify-between gap-2 min-h-14 py-1 pl-3.5 pr-1.5 rounded-xl border border-border bg-surface'
+          >
+            <span className='min-w-0 text-label font-bold wrap-anywhere'>{ingredient.name}</span>
+            <Button
+              icon={actionIcon}
+              label={actionLabel}
+              aria-label={`${actionLabel}: ${ingredient.name}`}
+              className='shrink-0 w-36 min-h-control'
+              onClick={() => onAction(ingredient)}
+            />
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+};
 
 const AvailableBottles: React.FC = () => {
   const { data: ingredients, error: ingredientsError, isLoading: ingredientsLoading } = useIngredients();
   const { data: available, error: availableError, isLoading: availableLoading } = useAvailableIngredients();
-  const [freeIngredients, setFreeIngredients] = useState<Ingredient[]>([]);
-  const [availableIngredients, setAvailableIngredients] = useState<Ingredient[]>([]);
-  const [selectedAvailable, setSelectedAvailable] = useState<Ingredient[]>([]);
-  const [selectedFree, setSelectedFree] = useState<Ingredient[]>([]);
+  const [availableIds, setAvailableIds] = useState<number[]>([]);
   const navigate = useNavigate();
   const { t } = useTranslation();
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setFreeIngredients((ingredients ?? []).filter((ingredient) => !(available ?? []).includes(ingredient.id)));
-    setAvailableIngredients((ingredients ?? []).filter((ingredient) => (available ?? []).includes(ingredient.id)));
-  }, [ingredients, available]);
+    setAvailableIds(available ?? []);
+  }, [available]);
 
   if (ingredientsLoading || availableLoading) return <LoadingData />;
   if (ingredientsError || availableError)
     return <ErrorComponent text={ingredientsError?.message ?? availableError?.message} />;
 
-  const moveSelected = (
-    setFrom: React.Dispatch<React.SetStateAction<Ingredient[]>>,
-    setTo: React.Dispatch<React.SetStateAction<Ingredient[]>>,
-    selected: Ingredient[],
-    setSelected: React.Dispatch<React.SetStateAction<Ingredient[]>>,
-  ) => {
-    setTo((prev) => [...prev, ...selected]);
-    setFrom((prev) => prev.filter((ingredient) => !selected.includes(ingredient)));
-    setSelected([]);
-  };
+  const isAvailable = (ingredient: Ingredient) => availableIds.includes(ingredient.id);
+  const availableIngredients = (ingredients ?? []).filter(isAvailable);
 
   const updateAvailable = async () => {
     const success = await executeAndShow(() =>
@@ -52,44 +78,27 @@ const AvailableBottles: React.FC = () => {
   };
 
   return (
-    <div className='max-w-7xl w-full px-1'>
-      <div className='flex flex-col sm:flex-row justify-start items-start w-full h-full sm:h-[70vh]'>
-        <div className='w-full sm:w-1/2 h-[50vh] sm:h-full'>
-          <TextHeader text={t('bottles.available')} subheader space={2} />
-          <ListView
-            ingredientList={availableIngredients}
-            setSelected={setSelectedAvailable}
-            selected={selectedAvailable}
-          />
-        </div>
-        <div className='flex flex-row sm:flex-col justify-center items-center mx-0 sm:mx-2 mt-9 w-full h-full sm:w-16'>
-          <button
-            type='button'
-            className='button-primary-filled p-2 my-2 mr-2 sm:mb-2 sm:mx-2 sm:my-0 h-1/2 w-1/2 sm:w-full items-center justify-center flex'
-            onClick={() => moveSelected(setFreeIngredients, setAvailableIngredients, selectedFree, setSelectedFree)}
-          >
-            <FaPlusCircle size={40} />
-          </button>
-          <button
-            type='button'
-            className='button-primary p-2 my-2 sm:mx-2 sm:my-0 h-1/2 w-1/2 sm:w-full items-center justify-center flex'
-            onClick={() =>
-              moveSelected(setAvailableIngredients, setFreeIngredients, selectedAvailable, setSelectedAvailable)
-            }
-          >
-            <FaMinusCircle size={40} />
-          </button>
-        </div>
-        <div className='w-full sm:w-1/2 h-[50vh] sm:h-full'>
-          <TextHeader text={t('bottles.possibleToAdd')} subheader space={2} />
-          <ListView ingredientList={freeIngredients} setSelected={setSelectedFree} selected={selectedFree} />
-        </div>
+    <>
+      <div className='grid items-start gap-4 sm:grid-cols-2 max-w-5xl w-full p-3'>
+        <IngredientSection
+          title={t('bottles.available')}
+          ingredients={availableIngredients}
+          actionLabel={t('remove')}
+          actionIcon={FaMinus}
+          onAction={(ingredient) => setAvailableIds((ids) => ids.filter((id) => id !== ingredient.id))}
+        />
+        <IngredientSection
+          title={t('bottles.possibleToAdd')}
+          ingredients={(ingredients ?? []).filter((ingredient) => !isAvailable(ingredient))}
+          actionLabel={t('add')}
+          actionIcon={FaPlus}
+          onAction={(ingredient) => setAvailableIds((ids) => [...ids, ingredient.id])}
+        />
       </div>
-      <div className='w-full flex justify-between mt-12'>
-        <Button label={t('back')} className='w-1/2 mr-2' onClick={() => navigate(-1)} />
-        <Button label={t('apply')} filled className='w-1/2' onClick={updateAvailable} />
-      </div>
-    </div>
+      <ActionBar className='max-w-5xl'>
+        <Button label={t('apply')} filled onClick={updateAvailable} />
+      </ActionBar>
+    </>
   );
 };
 

@@ -1,19 +1,19 @@
 import type React from 'react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FaEdit, FaPlus, FaSave, FaTimes, FaTrashAlt } from 'react-icons/fa';
+import { FaEdit, FaPlus, FaTrashAlt } from 'react-icons/fa';
 import { useRoles } from '../../../api/roles';
 import { createWaiter, deleteWaiter, updateWaiter, useWaiters, useWaiterWebSocket } from '../../../api/waiters';
 import { useConfig } from '../../../providers/ConfigProvider';
 import type { Waiter } from '../../../types/models';
 import { confirmAndExecute, executeAndShow } from '../../../utils';
 import Button from '../../common/Button';
+import Chip from '../../common/Chip';
 import DropDown from '../../common/DropDown';
 import ErrorComponent from '../../common/ErrorComponent';
 import ItemCard from '../../common/ItemCard';
 import LoadingData from '../../common/LoadingData';
 import TextInput from '../../common/TextInput';
-import TileButton from '../../common/TileButton';
 
 const ManagementTab: React.FC = () => {
   const { config } = useConfig();
@@ -112,18 +112,16 @@ const ManagementTab: React.FC = () => {
   return (
     <>
       {currentWaiter?.nfc_id && (
-        <div className='mb-4'>
-          <ItemCard
-            title={t('waiter.lastScanned')}
-            subtitle={currentWaiter.waiter?.name ?? undefined}
-            description={currentWaiter.nfc_id}
-            actions={<Button label={t('waiter.useScanned')} onClick={handleUseScannedNfc} />}
-          />
-        </div>
+        <ItemCard
+          title={t('waiter.lastScanned')}
+          subtitle={currentWaiter.waiter?.name ?? undefined}
+          description={currentWaiter.nfc_id}
+          actions={<Button label={t('waiter.useScanned')} className='px-4' onClick={handleUseScannedNfc} />}
+        />
       )}
 
       {noRoles && (
-        <div className='mb-4 p-3 border border-danger rounded-xl text-danger'>{t('role.createFirstHint')}</div>
+        <p className='p-3 border border-danger-text rounded-xl text-danger-text'>{t('role.createFirstHint')}</p>
       )}
 
       <form
@@ -131,66 +129,50 @@ const ManagementTab: React.FC = () => {
           e.preventDefault();
           handleCreate();
         }}
-        className='border border-primary p-4 rounded-xl mb-4'
       >
-        <h3 className='text-lg text-secondary font-semibold mb-4'>{t('waiter.registerWaiter')}</h3>
-        <div className='grid grid-cols-1 md:grid-cols-2 gap-4 mb-4'>
-          <div className='flex gap-2'>
-            <TextInput value={nfcId} large handleInputChange={setNfcId} placeholder={t('waiter.nfcIdPlaceholder')} />
+        <ItemCard title={t('waiter.registerWaiter')}>
+          <div className='grid grid-cols-1 sm:grid-cols-2 gap-3'>
+            <TextInput label={t('waiter.nfcIdPlaceholder')} value={nfcId} handleInputChange={setNfcId} />
+            <TextInput label={t('waiter.namePlaceholder')} value={name} handleInputChange={setName} />
           </div>
-          <TextInput value={name} large handleInputChange={setName} placeholder={t('waiter.namePlaceholder')} />
-        </div>
-        <p className='text-sm text-neutral mb-2'>{t('waiter.roleLabel')}</p>
-        <DropDown
-          value={createRoleId}
-          allowedValues={roleOptions}
-          handleInputChange={setCreateRoleId}
-          placeholder={t('waiter.selectRole')}
-          className='mb-4'
-        />
-        <TileButton
-          label={isCreating ? t('waiter.creating') : t('create')}
-          icon={FaPlus}
-          textSize='md'
-          filled
-          disabled={!isFormValid || isCreating || noRoles}
-          onClick={handleCreate}
-        />
+          <DropDown
+            label={t('waiter.roleLabel')}
+            value={createRoleId}
+            allowedValues={roleOptions}
+            handleInputChange={setCreateRoleId}
+            placeholder={t('waiter.selectRole')}
+          />
+          <Button
+            type='submit'
+            filled
+            icon={FaPlus}
+            label={isCreating ? t('waiter.creating') : t('create')}
+            disabled={!isFormValid || isCreating || noRoles}
+          />
+        </ItemCard>
       </form>
 
-      <div className='grid grid-cols-1 gap-2'>
-        {waiters?.length === 0 && <p className='text-neutral text-center'>{t('waiter.noWaiters')}</p>}
+      <div className='grid grid-cols-1 sm:grid-cols-2 items-start gap-2'>
+        {waiters?.length === 0 && <p className='col-span-full text-muted'>{t('waiter.noWaiters')}</p>}
         {waiters?.map((waiter) => {
           const isActive = currentWaiter?.nfc_id === waiter.nfc_id;
-          const isEditing = editingWaiter === waiter.nfc_id;
 
-          if (isEditing) {
+          if (editingWaiter === waiter.nfc_id) {
             return (
-              <div key={waiter.nfc_id} className='border border-secondary rounded-xl p-4'>
-                <div className='flex gap-2 items-center mb-3'>
-                  <TextInput
-                    value={editName}
-                    large
-                    handleInputChange={setEditName}
-                    placeholder={t('waiter.namePlaceholder')}
-                  />
-                  <Button
-                    filled
-                    icon={FaSave}
-                    label=''
-                    className='px-4'
-                    onClick={() => handleSaveEdit(waiter.nfc_id)}
-                  />
-                  <Button icon={FaTimes} label='' className='px-4' onClick={handleCancelEdit} />
-                </div>
-                <p className='text-sm text-neutral mb-2'>{t('waiter.roleLabel')}</p>
+              <ItemCard key={waiter.nfc_id} highlighted>
+                <TextInput label={t('waiter.namePlaceholder')} value={editName} handleInputChange={setEditName} />
                 <DropDown
+                  label={t('waiter.roleLabel')}
                   value={editRoleId}
                   allowedValues={roleOptions}
                   handleInputChange={setEditRoleId}
                   placeholder={t('waiter.selectRole')}
                 />
-              </div>
+                <div className='grid grid-cols-2 gap-2'>
+                  <Button label={t('cancel')} onClick={handleCancelEdit} />
+                  <Button filled label={t('save')} onClick={() => handleSaveEdit(waiter.nfc_id)} />
+                </div>
+              </ItemCard>
             );
           }
 
@@ -198,27 +180,31 @@ const ManagementTab: React.FC = () => {
             <ItemCard
               key={waiter.nfc_id}
               title={waiter.name}
-              subtitle={isActive ? t('waiter.active') : undefined}
-              description={waiter.nfc_id}
+              subtitle={waiter.nfc_id}
               highlighted={isActive}
               actions={
-                <div className='flex flex-row gap-2'>
-                  <Button icon={FaEdit} label='' className='px-4' onClick={() => handleEdit(waiter)} />
+                <>
+                  <Button
+                    icon={FaEdit}
+                    label=''
+                    aria-label={t('edit')}
+                    className='w-action'
+                    onClick={() => handleEdit(waiter)}
+                  />
                   <Button
                     style='danger'
-                    filled
                     icon={FaTrashAlt}
                     label=''
-                    className='px-4'
+                    aria-label={t('delete')}
+                    className='w-action'
                     onClick={() => handleDelete(waiter)}
                   />
-                </div>
+                </>
               }
             >
-              <div className='flex flex-wrap gap-2 mt-2'>
-                <span className='text-sm px-2 py-0.5 rounded-full border-2 border-secondary text-secondary'>
-                  {waiter.role.name}
-                </span>
+              <div className='flex flex-wrap gap-2'>
+                <Chip tone='secondary'>{waiter.role.name}</Chip>
+                {isActive && <Chip tone='highlight'>{t('waiter.active')}</Chip>}
               </div>
             </ItemCard>
           );

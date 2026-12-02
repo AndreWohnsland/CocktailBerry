@@ -8,10 +8,9 @@ interface TextHeaderProps {
   subheader?: boolean;
   icon?: IconType;
   space?: keyof typeof SPACE_CLASS;
-  huge?: boolean;
 }
 
-const TextHeader = ({ text, subheader, icon: Icon, space, huge }: TextHeaderProps) => {
+const TextHeader = ({ text, subheader, icon: Icon, space }: TextHeaderProps) => {
   const spaceClass = SPACE_CLASS[space ?? (subheader ? 4 : 8)];
   const content = (
     <>
@@ -19,11 +18,11 @@ const TextHeader = ({ text, subheader, icon: Icon, space, huge }: TextHeaderProp
       {text}
     </>
   );
-  const base = `text-secondary font-bold ${spaceClass} text-center flex items-center justify-center`;
+  const base = `text-secondary-text font-bold ${spaceClass} text-center flex items-center justify-center`;
   return subheader ? (
     <h2 className={`${base} text-xl`}>{content}</h2>
   ) : (
-    <h1 className={`${base} ${huge ? 'text-4xl' : 'text-2xl'}`}>{content}</h1>
+    <h1 className={`${base} text-2xl`}>{content}</h1>
   );
 };
 

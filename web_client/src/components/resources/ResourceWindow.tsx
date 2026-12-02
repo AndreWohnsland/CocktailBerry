@@ -2,6 +2,7 @@ import type React from 'react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useResourceInfo, useResourceStats } from '../../api/options';
+import DropDown from '../common/DropDown';
 import ErrorComponent from '../common/ErrorComponent';
 import LoadingData from '../common/LoadingData';
 import ResourceStatsChart from '../common/ResourceStatsChart';
@@ -33,29 +34,24 @@ const ResourceWindow: React.FC = () => {
   if (isLoading) return <LoadingData />;
   if (error) return <ErrorComponent text={error.message} />;
 
-  const handleSessionChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
-    setSelectedSession(Number(event.target.value));
-  };
-
   if (!data || data.length === 0) {
     return <div>{t('data.noData')}</div>;
   }
 
   return (
-    <div className='flex flex-col w-full max-w-5xl'>
-      <div className='flex flex-col items-center justify-center shrink-0 mb-4'>
-        <div className='flex flex-row items-center w-full max-w-lg px-2'>
-          <p className='text-2xl font-bold text-secondary mr-4 text-center'>{t('resources.startTime')}:</p>
-          <select value={selectedSession ?? ''} onChange={handleSessionChange} className='select-base'>
-            {data.map((session: { session_id: number; start_time: string }) => (
-              <option key={session.session_id} value={session.session_id}>
-                {session.start_time} ({session.session_id})
-              </option>
-            ))}
-          </select>
-        </div>
+    <div className='flex flex-col gap-4 w-full max-w-5xl p-3 pt-4'>
+      <div className='w-full max-w-xl'>
+        <DropDown
+          label={t('resources.startTime')}
+          value={String(selectedSession ?? '')}
+          allowedValues={data.map((session) => ({
+            value: String(session.session_id),
+            label: `${session.start_time} (${session.session_id})`,
+          }))}
+          handleInputChange={(value) => setSelectedSession(Number(value))}
+        />
       </div>
-      <div className='grow p-2 items-center justify-center flex flex-col w-full'>
+      <div className='grid grid-cols-1 sm:grid-cols-2 gap-4'>
         {statsLoading && <LoadingData />}
         {statsError && <ErrorComponent text={statsError.message} />}
         {stats && (

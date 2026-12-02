@@ -4,10 +4,10 @@ import { useQueryClient } from 'react-query';
 import { updateAccessPoint, useAccessPoint } from '../../api/options';
 import { confirmAndExecute } from '../../utils';
 import Button from '../common/Button';
-import CheckBox from '../common/CheckBox';
 import ErrorComponent from '../common/ErrorComponent';
+import ItemCard from '../common/ItemCard';
 import LoadingData from '../common/LoadingData';
-import TextHeader from '../common/TextHeader';
+import Switch from '../common/Switch';
 import TextInput from '../common/TextInput';
 
 const AP_ADDRESS = 'http://10.42.0.1';
@@ -47,37 +47,35 @@ const AccessPointManager = () => {
   if (error) return <ErrorComponent text={error.message} />;
 
   return (
-    <div className='p-4 w-full max-w-3xl'>
-      <TextHeader text={t('accessPoint.title')} />
-      <form onSubmit={handleSubmit} className='grid grid-cols-1 md:grid-cols-2 gap-2 text-neutral'>
-        <div className='col-span-1 md:col-span-2 mb-2 flex justify-center'>
-          <CheckBox value={enabled} checkName={t('accessPoint.enabled')} handleInputChange={setEnabled} />
-        </div>
-        <TextInput label={t('accessPoint.ssid')} value={ssid} large handleInputChange={setSsid} />
-        <div>
-          <TextInput label={t('accessPoint.password')} value={password} large handleInputChange={setPassword} />
-          <p className='text-sm text-center opacity-70'>
-            {t('accessPoint.passwordHint', { min: PASSWORD_LENGTH[0], max: PASSWORD_LENGTH[1] })}
-          </p>
-        </div>
-        <Button
-          type='submit'
-          filled
-          label={t('accessPoint.apply')}
-          disabled={!dataValid}
-          className='col-span-1 md:col-span-2 mt-4'
-        />
-      </form>
+    <form onSubmit={handleSubmit} className='flex flex-col gap-4 w-full max-w-xl p-3 pt-4'>
+      <ItemCard>
+        <Switch value={enabled} label={t('accessPoint.enabled')} handleInputChange={setEnabled} />
+      </ItemCard>
+      <TextInput label={t('accessPoint.ssid')} value={ssid} handleInputChange={setSsid} />
+      <div className='flex flex-col gap-1.5'>
+        <TextInput label={t('accessPoint.password')} value={password} handleInputChange={setPassword} />
+        <p className='text-caption text-muted'>
+          {t('accessPoint.passwordHint', { min: PASSWORD_LENGTH[0], max: PASSWORD_LENGTH[1] })}
+        </p>
+      </div>
       {status?.qr_code && (
-        <div className='flex flex-col items-center gap-2 mt-6 text-neutral text-center'>
-          <img src={`data:image/png;base64,${status.qr_code}`} alt='WiFi QR code' className='w-64 h-64' />
-          <p>{t('accessPoint.qrHint')}</p>
-          <p>
-            {t('accessPoint.address')} {AP_ADDRESS}
-          </p>
-        </div>
+        <ItemCard>
+          <div className='flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left'>
+            <img
+              src={`data:image/png;base64,${status.qr_code}`}
+              alt={t('accessPoint.qrCode')}
+              className='size-48 shrink-0 rounded-lg [image-rendering:pixelated]'
+            />
+            <div className='flex flex-col gap-1'>
+              <p>{t('accessPoint.qrHint')}</p>
+              <p className='text-caption text-muted'>{t('accessPoint.address')}</p>
+              <p className='text-label font-bold'>{AP_ADDRESS}</p>
+            </div>
+          </div>
+        </ItemCard>
       )}
-    </div>
+      <Button type='submit' filled label={t('accessPoint.apply')} disabled={!dataValid} />
+    </form>
   );
 };
 

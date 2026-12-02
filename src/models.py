@@ -333,8 +333,15 @@ class Cocktail:
         self.adjusted_alcohol = round(concentration / scaled_amount, 1)
         # scale all to desired amount
         scaling = amount / scaled_amount
-        for ing in self.adjusted_ingredients:
-            ing.amount = round(ing.amount * scaling)
+        exact = [ing.amount * scaling for ing in self.adjusted_ingredients]
+        scaled = [math.floor(x) for x in exact]
+        # rounding each part on its own can miss the amount by some ml,
+        # so the ml lost by flooring go to the parts with the largest remainder
+        by_remainder = sorted(range(len(exact)), key=lambda i: exact[i] - scaled[i], reverse=True)
+        for i in by_remainder[: amount - sum(scaled)]:
+            scaled[i] += 1
+        for ing, ing_amount in zip(self.adjusted_ingredients, scaled, strict=True):
+            ing.amount = ing_amount
         self.adjusted_amount = amount
         self.adjusted_ingredients.sort()
 

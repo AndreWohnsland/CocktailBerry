@@ -9,25 +9,53 @@
   --color-background: var(--background-color);
   --color-danger: var(--danger-color);
 
-  /* On-fill text color for a colored block; defaults to the surface, override
-     per Theme/Mode only where contrast needs it (see themes.css / ADR 0003). */
+  --color-content: var(--content-color);
+  --color-content-strong: var(--content-strong-color);
+  --color-muted: var(--muted-color);
+  --color-secondary-text: var(--secondary-text-color);
+  --color-danger-text: var(--danger-text-color);
+
+  --color-surface: var(--surface-color);
+  --color-track: var(--track-color);
+  --color-border: var(--border-color);
+  --color-border-strong: var(--border-strong-color);
+  --color-scrim: var(--scrim-color);
+
   --color-on-primary: var(--on-primary-color);
   --color-on-secondary: var(--on-secondary-color);
   --color-on-neutral: var(--on-neutral-color);
   --color-on-danger: var(--on-danger-color);
+
+  /* Fluid between 390px and 1440px viewport width. */
+  --text-display: clamp(1.625rem, 1.625rem + 8 * (100vw - 390px) / 1050, 2.125rem);
+  --text-title: clamp(1.25rem, 1.25rem + 4 * (100vw - 390px) / 1050, 1.5rem);
+  --text-label: clamp(1rem, 1rem + 3 * (100vw - 390px) / 1050, 1.1875rem);
+  --text-body: clamp(1rem, 1rem + 2 * (100vw - 390px) / 1050, 1.125rem);
+  --text-caption: clamp(0.8125rem, 0.8125rem + 2 * (100vw - 390px) / 1050, 0.9375rem);
+
+  --spacing-control: var(--control-height);
+  --spacing-action: var(--action-height);
 }
 
-@custom-variant h-xs (@media (min-height: 400px));
-@custom-variant h-sm (@media (min-height: 640px));
 @custom-variant h-md (@media (min-height: 768px));
-@custom-variant h-lg (@media (min-height: 1024px));
+
+/* The app shell shows its top bar from tablet width on and on short landscape phones,
+   the bottom tab bar everywhere else. */
+@custom-variant topbar {
+  @media (min-width: 40rem), (max-height: 499.98px) {
+    @slot;
+  }
+}
+
+/* Short landscape phones: the height below which the shell drops the bottom tab bar. */
+@custom-variant short (@media (max-height: 499.98px));
 
 @source inline("{bg,text,border,ring,shadow}-{primary,secondary,neutral,background,danger,on-primary,on-secondary,on-neutral,on-danger}");
 
 /*
   v3 default border-color was gray-200; v4 defaults to currentColor. Override
-  to --primary-color so a bare `border` utility (no color companion) inherits
-  the active theme's primary instead of a gray fallback.
+  to --border-color so a bare `border` utility (no color companion) draws the
+  active theme's divider color.
 */
 @layer base {
   *,
@@ -35,7 +63,12 @@
   ::before,
   ::backdrop,
   ::file-selector-button {
-    border-color: var(--primary-color);
+    border-color: var(--border-color);
+  }
+  /* the keyboard focus ring in the theme's own colour, so it never reads as a foreign state */
+  :focus-visible {
+    outline: 2px solid var(--secondary-color);
+    outline-offset: 2px;
   }
 }
 
@@ -51,18 +84,21 @@
 }
 
 @utility button-base {
-  @apply border-2 rounded-lg font-bold pressable;
+  @apply border-2 rounded-lg font-bold pressable min-h-action;
 }
 
 :root {
+  --control-height: 2.75rem;
+  --action-height: 3rem;
+
   --toastify-color-light: var(--background-color) !important;
-  --toastify-text-color-light: var(--text-color) !important;
+  --toastify-text-color-light: var(--content-color) !important;
   --toastify-color-info: var(--primary-color) !important;
   --toastify-color-progress-light: var(--primary-color) !important;
 }
 
 .Toastify__close-button {
-  color: var(--text-color) !important;
+  color: var(--content-color) !important;
 }
 
 body {
@@ -70,6 +106,7 @@ body {
   font-family:
     -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Oxygen", "Ubuntu", "Cantarell", "Fira Sans", "Droid Sans",
     "Helvetica Neue", sans-serif;
+  font-size: var(--text-body);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -78,18 +115,19 @@ html,
 body {
   margin: 0;
   background-color: var(--background-color);
-  color: var(--text-color);
+  color: var(--content-color);
 }
 
+/* All button looks are utilities, so size and shape utilities on the element override them the same way in every look. */
 @utility button-primary {
-  @apply button-base border-primary text-primary bg-background;
+  @apply button-base border-primary text-content bg-background;
 }
 
 .button-primary:active {
-  @apply text-secondary border-secondary;
+  @apply text-secondary-text border-secondary;
 }
 
-.button-primary-filled {
+@utility button-primary-filled {
   @apply button-base border-primary bg-primary text-on-primary;
 }
 
@@ -97,32 +135,16 @@ body {
   @apply border-secondary bg-secondary text-on-secondary;
 }
 
-.button-secondary {
-  @apply button-base border-secondary text-secondary bg-background;
-}
-
-.button-secondary-filled {
+@utility button-secondary-filled {
   @apply button-base border-secondary bg-secondary text-on-secondary;
 }
 
-.button-neutral {
-  @apply button-base border-neutral bg-background text-neutral;
-}
-
-.button-neutral-filled {
+@utility button-neutral-filled {
   @apply button-base border-neutral bg-neutral text-on-neutral;
 }
 
-.button-danger {
-  @apply button-base border-danger text-danger;
-}
-
-.button-danger-filled {
-  @apply button-base border-danger bg-danger text-on-danger;
-}
-
-.passive {
-  opacity: 0.5;
+@utility button-danger {
+  @apply button-base border-danger-text text-danger-text;
 }
 
 .disabled {
@@ -133,39 +155,42 @@ body {
 }
 
 .select-base {
-  @apply bg-background border border-primary text-primary font-bold rounded-lg text-center p-1 w-full;
+  @apply bg-background border border-border-strong text-content font-bold rounded-lg px-3 py-1 w-full min-h-control;
 }
 
 .select-base:focus {
   @apply border-secondary;
   outline: 1px solid var(--secondary-color);
+  outline-offset: 0;
 }
 
 .input-base {
-  @apply text-primary border-primary rounded-lg bg-background border text-center p-1 w-full;
-}
-
-.input-base-large {
-  @apply text-primary border-primary rounded-lg bg-background border text-center p-2 w-full;
-}
-
-.input-base[type="number"],
-.input-base-large[type="number"] {
-  @apply pr-0; /* Add padding to the left */
+  @apply text-content border-border-strong rounded-lg bg-background border px-3 py-1 w-full min-h-control;
 }
 
 .input-base:focus,
-.input-base-large:focus {
+.input-base:focus-within {
   @apply border-secondary;
   outline: 2px solid var(--secondary-color);
+  outline-offset: 0;
 }
 
-input[type="checkbox"] {
-  @apply w-6 h-6 border-primary border rounded-xs bg-background text-primary appearance-none checked:border-secondary;
+/* An input-base box around an input and its unit, so fields with and without a unit share one width. */
+.input-shell {
+  @apply flex items-center gap-1.5 py-0 whitespace-nowrap;
+}
+
+/* the input covers the box border too, so its touch height is the full control height */
+.input-shell > input {
+  @apply self-stretch -my-px w-full min-w-0 bg-transparent outline-none;
+}
+
+input[type="checkbox"]:not([role="switch"]) {
+  @apply w-6 h-6 border-border-strong border rounded-xs bg-background appearance-none checked:border-secondary;
   position: relative;
 }
 
-input[type="checkbox"]:checked::after {
+input[type="checkbox"]:not([role="switch"]):checked::after {
   content: "";
   display: block;
   position: absolute;
@@ -178,23 +203,10 @@ input[type="checkbox"]:checked::after {
   transform: translate(-50%, -60%) rotate(45deg);
 }
 
-input[type="file"]::file-selector-button {
-  @apply button-primary px-2 mr-2 border;
-}
-
-input[type="file"]::-webkit-file-upload-button {
-  @apply button-primary px-2 mr-2 border;
-}
-
-input[type="file"]::-ms-browse {
-  @apply button-primary px-2 mr-2 border;
-}
-
 input[type="color"] {
-  @apply rounded-lg h-10;
-  border: 1px solid var(--primary-color);
+  @apply rounded-lg h-control;
+  border: 1px solid var(--border-strong-color);
   background-color: var(--background-color);
-  color: var(--primary-color);
   appearance: none;
   padding: 0;
   cursor: pointer;
@@ -216,8 +228,8 @@ input[type="color"]::-moz-focus-inner {
 /* Override the picker dropdown itself (requires experimental flags in some browsers) */
 input[type="color"]::file-selector-button {
   background: var(--background-color);
-  color: var(--primary-color);
-  border: 1px solid var(--primary-color);
+  color: var(--content-color);
+  border: 1px solid var(--border-strong-color);
 }
 
 input[type="date"]::-webkit-calendar-picker-indicator,
@@ -226,61 +238,124 @@ input[type="time"]::-webkit-calendar-picker-indicator {
   background-color: var(--primary-color);
 }
 
+/* One animatable percentage drives the level bar, the row bar and the progress ring. */
+@property --fill {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+
+@utility level-bar {
+  --level-bar-color: var(--primary-color);
+  background:
+    linear-gradient(
+      to right,
+      transparent calc(25% - 1px),
+      var(--background-color) calc(25% - 1px) calc(25% + 1px),
+      transparent calc(25% + 1px) calc(50% - 1px),
+      var(--background-color) calc(50% - 1px) calc(50% + 1px),
+      transparent calc(50% + 1px) calc(75% - 1px),
+      var(--background-color) calc(75% - 1px) calc(75% + 1px),
+      transparent calc(75% + 1px)
+    ),
+    linear-gradient(to right, var(--level-bar-color) var(--fill), var(--track-color) var(--fill));
+  transition: --fill 300ms linear;
+}
+
+@utility row-bar {
+  background: linear-gradient(
+    to right,
+    color-mix(in srgb, var(--primary-color) 35%, var(--background-color)) var(--fill),
+    var(--track-color) var(--fill)
+  );
+}
+
+@utility progress-ring {
+  --progress-ring-color: var(--primary-color);
+  background: conic-gradient(var(--progress-ring-color) var(--fill), var(--track-color) 0);
+  transition: --fill 300ms linear;
+}
+
+/* Rests on the phone tab bar where the section layout shows one. */
 .sticky-bottom {
   position: sticky;
-  bottom: 0;
-  z-index: 10;
+  /* one pixel lower and above the tab bar, so its top border does not split the two bars */
+  bottom: max(0px, calc(var(--tab-bar-height, 0px) - 1px));
+  z-index: 11;
 }
 
-.sticky-top {
-  position: sticky;
-  z-index: 10;
-}
-
+/* Modal sizes, phone / from 640px:
+     .modal         full screen / large dialog that fills the height
+     .modal.card    full screen / dialog as high as its content
+     .modal.dialog  bottom sheet as high as its content / narrow dialog
+   `framed` is a modifier for content that brings its own padding and scrolls itself (ModalFrame, CocktailSheet).
+   Grid stretches the content so callers that lay out with h-full keep filling a content-sized modal. */
 .modal {
   position: absolute;
-  top: 50%;
-  left: 50%;
-  right: auto;
-  bottom: auto;
-  color: var(--text-color);
+  inset: auto 0 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  /* Percentages of the overlay, not viewport units: those ignore the display scale (zoom on body). */
+  height: 100%;
+  max-height: 100%;
+  color: var(--content-color);
   background: var(--background-color);
-  padding: 10px;
-  border-radius: 8px;
+  padding: 10px 10px max(10px, env(safe-area-inset-bottom));
   outline: none;
-  height: 99%;
-  max-height: 600px;
-  width: 99%;
-  max-width: 1000px;
-  overflow-x: auto;
+  overflow: auto;
   /* Enter only: rise 8px into place while the overlay fades in. */
-  transform: translate(-50%, calc(-50% + 8px));
+  transform: translateY(8px);
   transition: transform 150ms ease-out;
 }
 
 .modal.ReactModal__Content--after-open {
-  transform: translate(-50%, -50%);
+  transform: none;
 }
 
-@media (max-width: 640px) {
+.modal.dialog {
+  height: auto;
+  border-top: 1px solid var(--border-color);
+  border-radius: 20px 20px 0 0;
+}
+
+.modal.framed {
+  grid-template-rows: minmax(0, 1fr);
+  padding: 0;
+  overflow: hidden;
+}
+
+@media (min-width: 640px) {
   .modal {
-    max-height: 800px;
+    inset: 0;
+    margin: auto;
+    width: calc(100% - 2rem);
+    max-width: 1000px;
+    height: calc(100% - 2rem);
+    /* on a tall screen the large dialog stops growing, more height only adds empty space */
+    max-height: min(calc(100% - 2rem), 44rem);
+    border: 1px solid var(--border-color);
+    border-radius: 20px;
   }
-}
 
-.modal.medium {
-  max-height: 400px;
-  max-width: 600px;
-}
+  .modal:not(.framed) {
+    padding: 10px;
+  }
 
-.modal.slim {
-  max-height: 300px;
-  max-width: 600px;
-}
+  .modal.card {
+    height: fit-content;
+    max-width: 680px;
+  }
 
-@media (max-width: 640px) {
-  .modal.slim.h-fit {
-    max-height: 600px;
+  /* Editor forms lay out in two columns. */
+  .modal.card.framed {
+    max-width: 880px;
+  }
+
+  .modal.dialog {
+    height: fit-content;
+    min-height: min(18.75rem, 100% - 2rem);
+    max-width: 600px;
+    border-radius: 20px;
   }
 }
 
@@ -290,7 +365,7 @@ input[type="time"]::-webkit-calendar-picker-indicator {
   left: 0;
   right: 0;
   bottom: 0;
-  background-color: rgba(0, 0, 0, 0.75);
+  background-color: var(--scrim-color);
   overflow: hidden;
   opacity: 0;
   transition: opacity 150ms ease-out;

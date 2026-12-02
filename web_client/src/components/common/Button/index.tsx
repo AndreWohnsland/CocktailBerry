@@ -1,18 +1,20 @@
 import type { IconType } from 'react-icons';
 
-interface ButtonProps {
+interface ButtonBaseProps {
   label: string | number;
-  style?: 'primary' | 'secondary' | 'neutral' | 'danger';
-  filled?: boolean;
   textSize?: 'sm' | 'md' | 'lg';
   icon?: IconType;
   iconSize?: number;
   className?: string;
-  passive?: boolean;
   disabled?: boolean;
   onClick?: () => void;
+  'aria-label'?: string;
   type?: 'button' | 'submit' | 'reset';
 }
+
+// Three looks: outline, filled for the main action, danger outline for destructive ones.
+type ButtonProps = ButtonBaseProps & ({ style?: 'primary'; filled?: boolean } | { style: 'danger'; filled?: never });
+
 const Button = ({
   label,
   style = 'primary',
@@ -20,27 +22,20 @@ const Button = ({
   icon: Icon,
   iconSize = 20,
   textSize = 'sm',
-  passive = false,
   disabled = false,
   filled = false,
   type = 'button',
   ...props
 }: ButtonProps) => {
   const textMapping = {
-    sm: 'text-base',
-    md: 'text-lg',
-    lg: 'text-xl',
+    sm: 'text-body',
+    md: 'text-label',
+    lg: 'text-title',
   };
   const textSizeClass = textMapping[textSize];
-  const extraClasses = [
-    `button-${style}${filled ? '-filled' : ''}`,
-    passive && 'passive',
-    disabled && 'disabled',
-    textSizeClass,
-    className,
-  ]
-    .filter(Boolean)
-    .join(' ');
+  // literal class names: Tailwind only generates the utilities it finds as full strings in the source
+  const lookClass = style === 'danger' ? 'button-danger' : filled ? 'button-primary-filled' : 'button-primary';
+  const extraClasses = [lookClass, disabled && 'disabled', textSizeClass, className].filter(Boolean).join(' ');
   return (
     <button
       type={type}
@@ -48,7 +43,7 @@ const Button = ({
       disabled={disabled}
       {...props}
     >
-      {Icon && <Icon className={`${label ? 'mr-2' : ''}`} size={iconSize} />}
+      {Icon && <Icon className={`shrink-0 ${label ? 'mr-2' : ''}`} size={iconSize} />}
       {label}
     </button>
   );

@@ -72,14 +72,6 @@ export const PasswordInput: Story = {
   },
 };
 
-export const LargeInput: Story = {
-  args: {
-    value: 'Large input',
-    large: true,
-    handleInputChange: () => {},
-  },
-};
-
 export const WithLabel: Story = {
   args: {
     value: 'Text with label',

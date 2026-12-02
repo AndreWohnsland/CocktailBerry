@@ -1,5 +1,6 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import Modal from 'react-modal';
 import { QueryClient, QueryClientProvider } from 'react-query';
 import { ReactQueryDevtools } from 'react-query/devtools';
 import { BrowserRouter } from 'react-router';
@@ -21,6 +22,8 @@ const root = document.getElementById('root');
 if (!root) {
   throw new Error('Failed to find the root element');
 }
+
+Modal.setAppElement(root);
 
 createRoot(root).render(
   <StrictMode>

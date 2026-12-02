@@ -7,13 +7,19 @@
   "edit": "Edit",
   "submit": "Submit",
   "add": "Add",
+  "remove": "Remove",
   "back": "Back",
+  "moreActions": "More actions",
   "start": "Start",
+  "decrease": "Decrease",
+  "increase": "Increase",
   "search": "Search",
+  "clear": "Clear",
   "yes": "Yes",
   "no": "No",
   "cancel": "Cancel",
   "close": "Close",
+  "scrollToTop": "Scroll to top",
   "date": "Date",
   "time": "Time",
   "skeletons": {
@@ -30,7 +36,8 @@
     "recipes": "Recipes",
     "bottles": "Bottles",
     "options": "Options",
-    "toggleMode": "Toggle light/dark mode"
+    "toggleMode": "Toggle light/dark mode",
+    "navigation": "Main navigation"
   },
   "cocktails": {
     "goToBottles": "Go to Bottles",
@@ -40,16 +47,31 @@
     "singleIngredient": "Single Ingredient",
     "selectIngredient": "Select Ingredient",
     "spend": "Spend",
+    "spendAmount": "Spend {{amount}} {{unit}} {{ingredient}}",
     "selectTeam": "Select Team",
     "randomCocktail": "Random Cocktail",
-    "randomVirginCocktail": "Random Alcohol-free Cocktail",
+    "previous": "Previous cocktail",
+    "next": "Next cocktail",
     "alcoholFree": "Alcohol-free",
     "beSurprised": "Be Surprised!",
+    "virginOption": "Also alcohol-free",
+    "notAvailable": "Not available",
+    "byHand": "add by hand",
+    "priceFrom": "from {{price}}",
+    "strength": {
+      "label": "Strength",
+      "virgin": "Virgin",
+      "low": "Light",
+      "normal": "Normal",
+      "high": "Strong"
+    },
     "handAdd": {
       "intro": "To finish the cocktail, add these ingredients yourself.",
       "finish": "Finish",
-      "withScale": "Weigh on the scale",
-      "manually": "Add yourself",
+      "weigh": "Weigh",
+      "stop": "Stop",
+      "done": "Done",
+      "added": "Added",
       "allDone": "All ingredients have been added. This window will close shortly."
     }
   },
@@ -61,8 +83,6 @@
   "payment": {
     "scanNFC": "Please Scan Your NFC Card",
     "holdCard": "Hold your NFC card or tag near the reader to complete the payment",
-    "scanToUnlock": "Scan NFC Card to Access",
-    "scanNFCToAccess": "Please scan your NFC card to access cocktails",
     "userNotFound": "This NFC or card is not registered. Please register it or contact the owner.",
     "serviceUnavailable": "Payment service is currently unavailable. Please contact the owner."
   },
@@ -89,14 +109,31 @@
     "selectIngredient": "Select Ingredient",
     "enableAllRecipes": "Do you want to enable all Recipes?",
     "deleteRecipe": "Do you want to delete the Recipe?",
-    "deleteExistingImage": "Do you want to delete the existing user image?"
+    "deleteExistingImage": "Do you want to delete the existing user image?",
+    "disabled": "Disabled",
+    "amount": "Amount",
+    "order": "Order",
+    "removeIngredient": "Remove ingredient",
+    "image": "Image",
+    "chooseImage": "Choose image",
+    "uploadImage": "Upload image",
+    "deleteImage": "Delete image",
+    "selectImageFirst": "Please select an image file first.",
+    "createBeforeImage": "Create the recipe before uploading an image."
   },
   "bottles": {
     "applyNew": "Apply New",
     "flushTubesQuestion": "Also flush the tubes of the renewed bottles? This pumps the configured tube volume through each pump to push out the old liquid. Place a container under the outlets.",
     "available": "Available",
+    "availableTitle": "Available Ingredients",
     "possibleToAdd": "Possible to Add",
-    "adjustHeader": "Adjust the fill level of the bottle, maximum is {{maximum}}"
+    "adjustHeader": "Set how much is left. The bottle holds {{maximum}} ml.",
+    "levelTitle": "Bottle {{number}} · {{ingredient}}",
+    "levelOfVolume": "{{percent}} % of {{volume}} ml",
+    "adjustLevel": "Adjust level of bottle {{number}}",
+    "noIngredient": "No ingredient",
+    "empty": "Empty",
+    "full": "Full"
   },
   "options": {
     "about": "About CocktailBerry",
@@ -122,6 +159,7 @@
     "configuration": "Configuration",
     "data": "Data",
     "displayScale": "Display Scale",
+    "theme": "Theme",
     "events": "Events",
     "accessPoint": "Access Point",
     "internetCheck": "Internet Check",
@@ -135,6 +173,20 @@
     "logLevelInfo": "Info+",
     "logLevelWarning": "Warning+",
     "logLevelError": "Error",
+    "logFile": "Log file",
+    "logLevel": "Level",
+    "eventType": "Event type",
+    "eventTypes": {
+      "ALL": "All",
+      "CLEANING": "Cleaning",
+      "COCKTAIL_PREPARATION": "Cocktail prepared",
+      "COCKTAIL_CANCELED": "Cocktail canceled",
+      "SHUTDOWN": "Shutdown",
+      "REBOOT": "Reboot",
+      "SOFTWARE_UPDATE": "Software update",
+      "OS_UPDATE": "System update",
+      "UNKNOWN": "Unknown"
+    },
     "news": "News",
     "reboot": "Reboot",
     "rebootTheSystem": "Do you want to reboot the System?",
@@ -151,7 +203,6 @@
     "updateTheSystem": "Do you want to update the System? It runs in the background, can take up to 15 minutes and reboots the machine when done. Do not start a cocktail in the meantime.",
     "update": {
       "title": "Update CocktailBerry",
-      "checking": "Checking for updates...",
       "upToDate": "CocktailBerry is up to date.",
       "selectHint": "Select the version to update to. You can step to a version before a major update to migrate safely.",
       "major": "major",
@@ -168,7 +219,6 @@
     "acknowledge": "Do not Show"
   },
   "calibration": {
-    "pumpCalibrationProgram": "Pump Calibration",
     "pump": "Pump",
     "amount": "Amount",
     "targetAmount": "Target Amount: {{amount}} ml",
@@ -187,7 +237,6 @@
     "progressTitle": "{{amount}} ml volume, pump #{{pump}}"
   },
   "scaleCalibration": {
-    "header": "Scale Calibration",
     "notAvailable": "Scale is not available. Please enable and configure a scale first.",
     "loading": "Loading ...",
     "tareInstruction": "Remove everything from the scale and press Tare to zero it.",
@@ -196,7 +245,7 @@
     "placeWeightInstruction": "Place a known weight on the scale and enter its weight below.",
     "knownWeight": "Known Weight (g)",
     "readWeight": "Read Current Weight",
-    "currentReading": "Current reading: {{weight}} g",
+    "currentReading": "Current reading",
     "calibrate": "Calibrate",
     "calibrationDone": "Calibration Done!",
     "newFactor": "New calibration factor: {{factor}}",
@@ -217,7 +266,6 @@
     "resetTheData": "Do you want to reset the data?"
   },
   "addons": {
-    "manageAddons": "Manage Addons",
     "localVersion": "Local Version: {{version}}",
     "minVersionNotMet": "Needs Version: {{version}}",
     "cannotBeInstalled": "Cannot be Installed",
@@ -227,7 +275,6 @@
     "update": "Update ({{version}})"
   },
   "accessPoint": {
-    "title": "Access Point",
     "enabled": "Access point active",
     "ssid": "Network name (SSID)",
     "password": "Password",
@@ -235,6 +282,7 @@
     "apply": "Apply",
     "confirm": "Apply the access point settings? Connected devices may lose the connection shortly.",
     "qrHint": "Scan with your phone to connect",
+    "qrCode": "Wi-Fi QR code",
     "address": "CocktailBerry is reachable within the access point at"
   },
   "wifi": {
@@ -242,8 +290,9 @@
     "selectSsid": "Select SSID",
     "password": "Password",
     "connectToWifi": "Do you want to use the data to connect to WiFi {{selectedSsid}}?",
-    "switchToSelect": "Select existing WiFi",
-    "switchToInput": "Switch to text input",
+    "pickFromList": "Pick from list",
+    "typeName": "Type the name",
+    "connect": "Connect",
     "status": "Connected to {{ssid}} ({{ip}})",
     "notConnected": "Not connected to a WiFi network",
     "hotspotActive": "Access point is active",
@@ -279,7 +328,6 @@
     "reset": "Do not show again"
   },
   "timeManager": {
-    "adjustTime": "Adjust Time and Date",
     "adjustTimeConfirmation": "Do you want to adjust system time to given data?"
   },
   "resources": {
@@ -291,6 +339,7 @@
     "title": "Recipe Calculator",
     "neededIngredients": "Needed Ingredients",
     "neededIngredientsHeader": "Needed Ingredients ({{count}})",
+    "selectCocktailsHint": "Select cocktails to see the ingredients they need.",
     "selectAll": "Select All",
     "inNRecipes": "in {{n}} recipes",
     "cocktailsHeader": "Cocktails ({{count}} selected)",
@@ -301,6 +350,7 @@
     "selectPossible": "Machine Setup"
   },
   "userDisplay": {
+    "balance": "Balance",
     "noUser": "No NFC",
     "userBalance": "{{balance}} €"
   },
@@ -311,7 +361,6 @@
     "decline": "Use Full Access"
   },
   "sumup": {
-    "manageSumup": "Manage SumUp Readers",
     "createReader": "Create New Reader",
     "readerName": "Reader Name",
     "readerNamePlaceholder": "Enter Reader Name",
@@ -326,7 +375,6 @@
     "readerCreated": "Reader '{{name}}' was created successfully"
   },
   "waiter": {
-    "title": "Service Personnel Management",
     "noWaiter": "No Service Personnel",
     "unknown": "Unknown ({{nfcId}})",
     "lockTitle": "Service Personnel Scan Required",
@@ -345,7 +393,7 @@
     "noWaiters": "No waiters registered. Scan an NFC tag and register a service personnel to get started.",
     "noLogs": "No cocktail logs recorded yet.",
     "statsSummary": "{{count}} cocktails, {{volume}} ml total",
-    "permissionsLabel": "Permissions",
+    "statsSummary_one": "{{count}} cocktail, {{volume}} ml total",
     "roleLabel": "Role",
     "selectRole": "Select a role",
     "tabs": {

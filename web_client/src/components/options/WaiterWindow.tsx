@@ -2,7 +2,6 @@ import type React from 'react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import TabSelector from '../common/TabSelector';
-import TextHeader from '../common/TextHeader';
 import ManagementTab from './waiter/ManagementTab';
 import RolesTab from './waiter/RolesTab';
 import StatisticsTab from './waiter/StatisticsTab';
@@ -21,10 +20,8 @@ const WaiterWindow: React.FC = () => {
   };
 
   return (
-    <div className='p-4 w-full max-w-3xl h-full'>
-      <TextHeader text={t('waiter.title')} />
+    <div className='flex flex-col gap-4 w-full max-w-5xl p-3 pt-2'>
       <TabSelector tabs={labels} selectedTab={selectedLabel} onSelectTab={handleSelect} />
-      <div className='my-4' />
       {selectedKey === 'management' && <ManagementTab />}
       {selectedKey === 'statistics' && <StatisticsTab />}
       {selectedKey === 'roles' && <RolesTab />}

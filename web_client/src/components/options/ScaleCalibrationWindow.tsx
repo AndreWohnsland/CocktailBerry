@@ -1,9 +1,11 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { calibrateScale, readScale, tareScale, useScaleStatus } from '../../api/scale';
 import { executeAndShow } from '../../utils';
+import Button from '../common/Button';
+import Field from '../common/Field';
+import ItemCard from '../common/ItemCard';
 import NumberInput from '../common/NumberInput';
-import TextHeader from '../common/TextHeader';
 
 type CalibrationStep = 'tare' | 'weigh' | 'result';
 
@@ -14,6 +16,7 @@ const ScaleCalibrationWindow = () => {
   const [calibrationFactor, setCalibrationFactor] = useState<number | null>(null);
   const [zeroOffset, setZeroOffset] = useState<number>(0);
   const { data: scaleStatus, isLoading } = useScaleStatus();
+  const knownWeightId = useId();
   const { t } = useTranslation();
 
   const hasScale = scaleStatus?.data ?? false;
@@ -49,96 +52,61 @@ const ScaleCalibrationWindow = () => {
   };
 
   if (isLoading) {
-    return <div className='flex justify-center items-center h-full'>{t('scaleCalibration.loading')}</div>;
+    return <div className='p-4 text-muted'>{t('scaleCalibration.loading')}</div>;
   }
 
   if (!hasScale) {
     return (
-      <div className='flex flex-col justify-center items-center p-4 w-full h-full max-w-md'>
-        <TextHeader text={t('scaleCalibration.header')} />
-        <div className='text-center text-lg font-semibold text-error mt-8'>{t('scaleCalibration.notAvailable')}</div>
+      <div className='w-full max-w-xl p-3 pt-4'>
+        <ItemCard description={t('scaleCalibration.notAvailable')} />
       </div>
     );
   }
 
   return (
-    <div className='flex flex-col justify-between items-center p-4 w-full h-full max-w-md max-h-[40rem]'>
-      <TextHeader text={t('scaleCalibration.header')} />
+    <div className='flex flex-col gap-4 w-full max-w-xl p-3 pt-4'>
+      <ItemCard title={`1. ${t('scaleCalibration.tare')}`} highlighted={step === 'tare'}>
+        {step === 'tare' && (
+          <>
+            <p>{t('scaleCalibration.tareInstruction')}</p>
+            <Button filled label={t('scaleCalibration.tare')} onClick={handleTare} />
+          </>
+        )}
+      </ItemCard>
 
-      <div className='grow py-2'></div>
-
-      {step === 'tare' && (
-        <>
-          <div className='w-full max-w-sm space-y-6 text-center'>
-            <p className='text-lg text-neutral'>{t('scaleCalibration.tareInstruction')}</p>
-          </div>
-          <div className='grow py-2'></div>
-          <button type='button' className='button-primary-filled text-lg p-4 w-full' onClick={handleTare}>
-            {t('scaleCalibration.tare')}
-          </button>
-        </>
-      )}
-
-      {step === 'weigh' && (
-        <>
-          <div className='w-full max-w-sm space-y-6'>
-            <p className='text-center text-lg text-neutral'>{t('scaleCalibration.placeWeightInstruction')}</p>
-            <div className='space-y-2'>
-              <label className='block text-center text-lg font-semibold text-neutral' htmlFor='known-weight'>
-                {t('scaleCalibration.knownWeight')}
-              </label>
-              <NumberInput
-                id='known-weight'
-                value={knownWeight}
-                handleInputChange={(v) => setKnownWeight(v)}
-                suffix='g'
+      <ItemCard title={`2. ${t('scaleCalibration.calibrate')}`} highlighted={step === 'weigh'}>
+        {step === 'weigh' && (
+          <>
+            <p>{t('scaleCalibration.placeWeightInstruction')}</p>
+            <div className='flex flex-col items-center'>
+              <span className='text-caption text-muted'>{t('scaleCalibration.currentReading')}</span>
+              <span className='text-5xl font-bold text-secondary-text'>{currentReading || '-.-'} g</span>
+            </div>
+            <Field label={t('scaleCalibration.knownWeight')} htmlFor={knownWeightId}>
+              <NumberInput id={knownWeightId} value={knownWeight} handleInputChange={setKnownWeight} suffix='g' />
+            </Field>
+            <div className='grid grid-cols-2 gap-2'>
+              <Button label={t('scaleCalibration.readWeight')} onClick={handleReadWeight} />
+              <Button label={t('scaleCalibration.backToTare')} onClick={handleReset} />
+              <Button
+                filled
+                label={t('scaleCalibration.calibrate')}
+                className='col-span-2'
+                onClick={() => executeAndShow(handleCalibrate)}
               />
             </div>
-            <div className='text-center text-lg font-semibold text-neutral'>
-              {t('scaleCalibration.currentReading', { weight: currentReading || '-.-' })}
-            </div>
-          </div>
-          <div className='grow py-2'></div>
-          <div className='w-full space-y-3'>
-            <div className='flex gap-3'>
-              <button type='button' className='button-primary text-lg p-4 flex-1' onClick={handleReadWeight}>
-                {t('scaleCalibration.readWeight')}
-              </button>
-              <button type='button' className='button-primary text-lg p-4 flex-1' onClick={handleReset}>
-                {t('scaleCalibration.backToTare')}
-              </button>
-            </div>
-            <button
-              type='button'
-              className='button-primary-filled text-lg p-4 w-full'
-              onClick={() => executeAndShow(handleCalibrate)}
-            >
-              {t('scaleCalibration.calibrate')}
-            </button>
-          </div>
-        </>
-      )}
+          </>
+        )}
+      </ItemCard>
 
       {step === 'result' && (
-        <>
-          <div className='w-full max-w-sm space-y-6 text-center'>
-            <p className='text-2xl font-bold text-success'>{t('scaleCalibration.calibrationDone')}</p>
-            {calibrationFactor !== null && (
-              <p className='text-lg text-neutral'>
-                {t('scaleCalibration.newFactor', { factor: calibrationFactor.toFixed(4) })}
-              </p>
-            )}
-            {zeroOffset !== null && (
-              <p className='text-lg text-neutral'>
-                {t('scaleCalibration.newZeroOffset', { offset: zeroOffset.toFixed(2) })}
-              </p>
-            )}
-          </div>
-          <div className='grow py-2'></div>
-          <button type='button' className='button-primary text-lg p-4 w-full' onClick={handleReset}>
-            {t('scaleCalibration.recalibrate')}
-          </button>
-        </>
+        <ItemCard title={t('scaleCalibration.calibrationDone')}>
+          {calibrationFactor !== null && (
+            <p>{t('scaleCalibration.newFactor', { factor: calibrationFactor.toFixed(4) })}</p>
+          )}
+          <p>{t('scaleCalibration.newZeroOffset', { offset: zeroOffset.toFixed(2) })}</p>
+          <Button label={t('scaleCalibration.recalibrate')} onClick={handleReset} />
+        </ItemCard>
       )}
     </div>
   );

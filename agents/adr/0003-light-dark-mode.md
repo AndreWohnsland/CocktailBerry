@@ -28,7 +28,8 @@ the exact values are tuned per surface.
 - **Colors are authored explicitly per Theme × Mode, not derived.** Each Theme has a
   `.theme { … }` (dark = today's values, preserved) and a `.theme[data-mode="light"] { … }`
   block defining the six core tokens: `--background-color`, `--text-color`, and the four role
-  colors `--primary/secondary/neutral/danger-color`. (An earlier draft derived the light
+  colors `--primary/secondary/neutral/danger-color`. (ADR 0005 replaces `--text-color` with
+  derived text tokens.) (An earlier draft derived the light
   values with `color-mix`/`oklch`; it gave too little control and odd threshold clipping, so
   we author them — it's a one-time cost and the values are tunable.)
 - **No separate foreground variants.** A role color is authored per Mode to read on that

@@ -15,7 +15,7 @@ const meta = {
     style: {
       control: {
         type: 'select',
-        options: ['primary', 'secondary', 'neutral', 'danger'],
+        options: ['primary', 'danger'],
       },
     },
     textSize: { control: { type: 'select', options: ['sm', 'md', 'lg'] } },
@@ -67,36 +67,6 @@ export const PrimaryFilledWithIcon: Story = {
   },
 };
 
-export const Secondary: Story = {
-  args: {
-    style: 'secondary',
-    label: 'Button',
-  },
-};
-
-export const SecondaryFilled: Story = {
-  args: {
-    style: 'secondary',
-    filled: true,
-    label: 'Button',
-  },
-};
-
-export const Neutral: Story = {
-  args: {
-    style: 'neutral',
-    label: 'Button',
-  },
-};
-
-export const NeutralFilled: Story = {
-  args: {
-    style: 'neutral',
-    filled: true,
-    label: 'Button',
-  },
-};
-
 export const Large: Story = {
   args: {
     textSize: 'lg',
@@ -125,44 +95,10 @@ export const Danger: Story = {
   },
 };
 
-export const DangerFilled: Story = {
-  args: {
-    style: 'danger',
-    filled: true,
-    label: 'Delete',
-  },
-};
-
-export const Passive: Story = {
-  args: {
-    label: 'Passive',
-    passive: true,
-    filled: true,
-  },
-};
-
-export const PassiveDanger: Story = {
-  args: {
-    style: 'danger',
-    filled: true,
-    label: 'Delete',
-    passive: true,
-  },
-};
-
 export const Disabled: Story = {
   args: {
     label: 'Disabled',
     disabled: true,
     filled: true,
-  },
-};
-
-export const DangerFilledDisabled: Story = {
-  args: {
-    style: 'danger',
-    filled: true,
-    label: 'Delete',
-    disabled: true,
   },
 };

@@ -20,7 +20,7 @@ const RestrictedModePrompt: React.FC = () => {
   return (
     <Modal
       isOpen={!hasPrompted}
-      className='modal slim h-fit'
+      className='modal dialog'
       overlayClassName='overlay z-50'
       contentLabel={t('restrictedMode.title')}
     >
@@ -28,7 +28,7 @@ const RestrictedModePrompt: React.FC = () => {
         <TextHeader text={t('restrictedMode.title')} />
         <p className='mb-8 text-center'>{t('restrictedMode.message')}</p>
         <div className='flex gap-4 justify-between'>
-          <Button style='neutral' label={t('restrictedMode.decline')} className='min-w-36' onClick={handleDecline} />
+          <Button label={t('restrictedMode.decline')} className='min-w-36' onClick={handleDecline} />
           <Button filled label={t('restrictedMode.accept')} className='min-w-36' onClick={handleAccept} />
         </div>
       </div>

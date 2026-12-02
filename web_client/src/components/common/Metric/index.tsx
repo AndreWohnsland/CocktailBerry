@@ -1,4 +1,5 @@
 import type React from 'react';
+import { FaExclamationTriangle } from 'react-icons/fa';
 
 export interface MetricProps {
   name: string;
@@ -7,11 +8,6 @@ export interface MetricProps {
   fractionDigits?: number;
   threshold?: number;
 }
-
-const chipStyle = (value: number, threshold: number) => {
-  const color = value <= threshold ? 'neutral' : 'danger';
-  return `border-2 text-on-${color} font-semibold rounded-lg text-center p-2 flex flex-col border-${color} bg-${color}`;
-};
 
 const resolveFractionDigits = (value: number, fractionDigits?: number) => {
   if (fractionDigits !== undefined) return fractionDigits;
@@ -30,10 +26,18 @@ const Metric: React.FC<MetricProps> = ({
   fractionDigits,
   threshold = Number.POSITIVE_INFINITY,
 }) => {
+  const exceeded = value > threshold;
   return (
-    <div className={chipStyle(value, threshold)}>
-      <span className='capitalize text-sm opacity-80'>{name}</span>
-      <span className='text-xl font-bold'>{formatMetricValue(value, unit, fractionDigits)}</span>
+    <div
+      className={`flex flex-col items-center p-2 rounded-lg border-2 text-center ${
+        exceeded ? 'border-danger-text text-danger-text' : 'border-transparent bg-track text-content-strong'
+      }`}
+    >
+      <span className='capitalize text-caption text-muted'>{name}</span>
+      <span className='flex items-center gap-1.5 text-label font-bold'>
+        {exceeded && <FaExclamationTriangle size={14} aria-hidden='true' />}
+        {formatMetricValue(value, unit, fractionDigits)}
+      </span>
     </div>
   );
 };

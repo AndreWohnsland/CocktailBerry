@@ -12,11 +12,12 @@ const meta: Meta<typeof ServingSizeButtons> = {
   tags: ['autodocs'],
   decorators: [
     (Story) => (
-      <div style={{ width: 500 }}>
+      <div style={{ width: 358 }}>
         <Story />
       </div>
     ),
   ],
+  args: { onSelect: fn() },
 };
 
 export default meta;
@@ -24,30 +25,29 @@ type Story = StoryObj<typeof ServingSizeButtons>;
 
 export const Default: Story = {
   args: {
-    servingSizes: [200, 250, 300],
-    onSelect: fn(),
+    servings: [{ amount: 200 }, { amount: 250 }, { amount: 300 }],
   },
 };
 
-export const WithPriceLabel: Story = {
+export const WithPrices: Story = {
   args: {
-    servingSizes: [200, 250, 300],
-    onSelect: fn(),
-    getLabel: (amount: number) => `${amount}: ${(amount * 0.05).toFixed(1)}€`,
+    servings: [
+      { amount: 200, price: '3.00 €' },
+      { amount: 250, price: '4.50 €' },
+      { amount: 300, price: '6.00 €' },
+    ],
   },
 };
 
-export const SingleSize: Story = {
+export const SingleLabelled: Story = {
   args: {
-    servingSizes: [250],
-    onSelect: fn(),
+    servings: [{ amount: 0, label: 'Be Surprised!' }],
   },
 };
 
 export const Disabled: Story = {
   args: {
-    servingSizes: [200, 250, 300],
-    onSelect: fn(),
+    servings: [{ amount: 200 }, { amount: 250 }, { amount: 300 }],
     disabled: true,
   },
 };

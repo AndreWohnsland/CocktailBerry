@@ -1,8 +1,8 @@
 import type React from 'react';
 import { Line, LineChart, ResponsiveContainer, XAxis, YAxis } from 'recharts';
 import defaultColor from '../../../defaults/defaultColor';
+import ItemCard from '../ItemCard';
 import Metric from '../Metric';
-import TextHeader from '../TextHeader';
 
 export interface ResourceStatsChartProps {
   title: string;
@@ -48,33 +48,32 @@ const ResourceStatsChart: React.FC<ResourceStatsChartProps> = ({
   threshold = 90,
 }) => {
   const primaryColor = getThemeColor('primary', defaultColor.primary);
-  const secondaryColor = getThemeColor('secondary', defaultColor.secondary);
+  const axisColor = getThemeColor('muted', defaultColor.neutral);
   const chartData = aggregateData(raw, MAX_POINTS).map((value, index) => ({ index, value }));
   return (
-    <div className='mb-6 w-full'>
-      <TextHeader text={title} subheader />
+    <ItemCard title={title}>
       <div className='grid grid-cols-3 gap-2'>
         <Metric name='Min' value={min} unit={unit} threshold={threshold} />
         <Metric name='Max' value={max} unit={unit} threshold={threshold} />
         <Metric name='Mean' value={mean} unit={unit} threshold={threshold} />
       </div>
       {raw.length > 0 && (
-        <div className='w-full h-64 mt-6 mb-2'>
+        <div className='w-full h-64 text-caption'>
           <ResponsiveContainer>
             <LineChart data={chartData}>
               <XAxis dataKey='index' hide />
               <YAxis
                 domain={['auto', 'auto']}
                 tickFormatter={(val: number) => `${val.toFixed(0)}${unit}`}
-                stroke={secondaryColor}
-                strokeWidth={3}
+                stroke={axisColor}
+                width={48}
               />
               <Line type='monotone' dataKey='value' stroke={primaryColor} dot={false} strokeWidth={3} />
             </LineChart>
           </ResponsiveContainer>
         </div>
       )}
-    </div>
+    </ItemCard>
   );
 };
 

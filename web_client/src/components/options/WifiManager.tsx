@@ -7,10 +7,12 @@ import { POLL_REQUEST_TIMEOUT_MS, usePolling } from '../../hooks/usePolling';
 import type { WifiStatus } from '../../types/models';
 import { askYesNo, errorToast } from '../../utils';
 import Button from '../common/Button';
+import Chip from '../common/Chip';
 import DropDown from '../common/DropDown';
 import ErrorComponent from '../common/ErrorComponent';
+import ItemCard from '../common/ItemCard';
 import LoadingData from '../common/LoadingData';
-import TextHeader from '../common/TextHeader';
+import SegmentedControl from '../common/SegmentedControl';
 import TextInput from '../common/TextInput';
 import WaitModal from '../common/WaitModal';
 
@@ -63,9 +65,9 @@ const WifiManager: React.FC = () => {
     return selectedSsid !== '' && password !== '';
   };
 
-  const toggleInputMode = () => {
-    setIsInputMode(!isInputMode);
-    if (isInputMode && ssids && ssids.length > 0) {
+  const changeInputMode = (inputMode: boolean) => {
+    setIsInputMode(inputMode);
+    if (!inputMode && ssids && ssids.length > 0) {
       setSelectedSsid(ssids[0]);
     }
   };
@@ -86,51 +88,38 @@ const WifiManager: React.FC = () => {
   else if (error) content = <ErrorComponent text={error.message} />;
   else
     content = (
-      <div className='p-4 w-full max-w-3xl'>
-        <TextHeader text={t('wifi.setupWifi')} />
+      <div className='flex flex-col gap-4 w-full max-w-xl p-3 pt-4'>
         {status && (
-          <div className='text-center text-neutral mb-4'>
-            <p>
-              {status.ssid ? t('wifi.status', { ssid: status.ssid, ip: status.ip ?? '?' }) : t('wifi.notConnected')}
-            </p>
-            <p className='text-sm opacity-70'>
-              {status.hotspot_active ? t('wifi.hotspotActive') : t('wifi.hotspotInactive')}
-            </p>
-          </div>
+          <ItemCard
+            title={status.ssid ? t('wifi.status', { ssid: status.ssid, ip: status.ip ?? '?' }) : t('wifi.notConnected')}
+            actions={<Chip>{status.hotspot_active ? t('wifi.hotspotActive') : t('wifi.hotspotInactive')}</Chip>}
+          />
         )}
-        <form onSubmit={handleSubmit} className='grid grid-cols-1 md:grid-cols-2 gap-2'>
-          <Button
-            style='secondary'
-            label={isInputMode ? t('wifi.switchToSelect') : t('wifi.switchToInput')}
-            className='col-span-1 md:col-span-2 my-4'
-            onClick={toggleInputMode}
-          />
-          {isInputMode ? (
-            <TextInput label='SSID' value={selectedSsid} large handleInputChange={setSelectedSsid} />
-          ) : (
-            <DropDown
-              label='SSID'
-              value={selectedSsid}
-              allowedValues={ssids ?? []}
-              placeholder={t('wifi.selectSsid')}
-              className='p-2!'
-              handleInputChange={setSelectedSsid}
+        <form onSubmit={handleSubmit} className='flex flex-col gap-4'>
+          <ItemCard title={t('wifi.setupWifi')}>
+            <SegmentedControl
+              label={t('wifi.setupWifi')}
+              options={[
+                { value: 'select', label: t('wifi.pickFromList') },
+                { value: 'input', label: t('wifi.typeName') },
+              ]}
+              value={isInputMode ? 'input' : 'select'}
+              onChange={(mode) => changeInputMode(mode === 'input')}
             />
-          )}
-          <TextInput
-            label={t('wifi.password')}
-            type='password'
-            value={password}
-            large
-            handleInputChange={setPassword}
-          />
-          <Button
-            type='submit'
-            filled
-            label={t('submit')}
-            disabled={!dataValid()}
-            className='col-span-1 md:col-span-2 mt-4'
-          />
+            {isInputMode ? (
+              <TextInput label='SSID' value={selectedSsid} handleInputChange={setSelectedSsid} />
+            ) : (
+              <DropDown
+                label='SSID'
+                value={selectedSsid}
+                allowedValues={ssids ?? []}
+                placeholder={t('wifi.selectSsid')}
+                handleInputChange={setSelectedSsid}
+              />
+            )}
+            <TextInput label={t('wifi.password')} type='password' value={password} handleInputChange={setPassword} />
+          </ItemCard>
+          <Button type='submit' filled label={t('wifi.connect')} disabled={!dataValid()} />
         </form>
       </div>
     );

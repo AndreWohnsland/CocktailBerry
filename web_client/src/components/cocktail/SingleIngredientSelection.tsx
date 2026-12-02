@@ -1,37 +1,44 @@
 import type React from 'react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { API_URL } from '../../api/common';
 import { prepareIngredient, useIngredients } from '../../api/ingredients';
-import type { Ingredient } from '../../types/models';
 import { errorToast } from '../../utils';
 import Button from '../common/Button';
-import CloseButton from '../common/CloseButton';
-import DropDown from '../common/DropDown';
+import ModalFrame from '../common/ModalFrame';
 import ProgressModal from '../common/ProgressModal';
 import StepperControl from '../common/StepperControl';
 
+const AMOUNT_STEP = 10;
+
 interface SingleIngredientSelectionProps {
+  isOpen: boolean;
   onClose: () => void;
 }
 
-const SingleIngredientSelection: React.FC<SingleIngredientSelectionProps> = ({ onClose }) => {
+const SingleIngredientSelection: React.FC<SingleIngredientSelectionProps> = ({ isOpen, onClose }) => {
   const { data: allIngredients = [] } = useIngredients(false, true);
   const [selectedId, setSelectedId] = useState<number | null>(null);
-  const [amount, setAmount] = useState<number>(10);
+  const [amount, setAmount] = useState(AMOUNT_STEP);
   const [isProgressModalOpen, setIsProgressModalOpen] = useState(false);
   const { t } = useTranslation();
 
-  const handleDecrement = () => {
-    setAmount((prev) => Math.max(10, prev - 10));
+  const connected = allIngredients
+    .filter((ingredient) => ingredient.bottle != null)
+    .sort((a, b) => a.name.localeCompare(b.name));
+  const selected = connected.find((ingredient) => ingredient.id === selectedId);
+  const unit = selected?.unit ?? 'ml';
+
+  // the next opening starts without a selection
+  const close = () => {
+    setSelectedId(null);
+    setAmount(AMOUNT_STEP);
+    onClose();
   };
 
-  const handleIncrement = () => {
-    setAmount((prev) => prev + 10);
-  };
-
-  const handleSpend = async () => {
-    if (!selectedId) return;
-    prepareIngredient(selectedId, amount)
+  const handleSpend = () => {
+    if (!selected) return;
+    prepareIngredient(selected.id, amount)
       .then(() => {
         setIsProgressModalOpen(true);
       })
@@ -42,55 +49,76 @@ const SingleIngredientSelection: React.FC<SingleIngredientSelectionProps> = ({ o
 
   return (
     <>
-      <div className='w-full h-full flex flex-col justify-center items-center'>
-        <div className='flex justify-end w-full'>
-          <CloseButton onClick={onClose} />
-        </div>
-
-        <div className='max-w-md w-full h-full flex flex-col p-2'>
-          <div className='grow'></div>
-          <div className='flex flex-col items-center'>
-            <DropDown
-              className='w-full p-3! mb-8'
-              value={selectedId?.toString() ?? ''}
-              placeholder={t('cocktails.selectIngredient')}
-              allowedValues={allIngredients
-                .filter((ingredient: Ingredient) => ingredient.bottle !== null)
-                .sort((a, b) => a.name.localeCompare(b.name))
-                .map((ingredient: Ingredient) => ({
-                  value: ingredient.id.toString(),
-                  label: ingredient.name,
-                }))}
-              handleInputChange={(v) => setSelectedId(Number(v))}
-            />
-
+      <ModalFrame
+        isOpen={isOpen}
+        compact
+        title={t('cocktails.singleIngredient')}
+        onClose={close}
+        footer={
+          <Button
+            filled
+            label={
+              selected
+                ? t('cocktails.spendAmount', { amount, unit, ingredient: selected.name })
+                : t('cocktails.selectIngredient')
+            }
+            textSize='lg'
+            disabled={!selected}
+            className='w-full'
+            onClick={handleSpend}
+          />
+        }
+      >
+        <div className='flex flex-col gap-5'>
+          <fieldset aria-label={t('cocktails.selectIngredient')} className='grid grid-cols-2 sm:grid-cols-3 gap-2'>
+            {connected.map((ingredient) => {
+              const isSelected = ingredient.id === selectedId;
+              return (
+                <button
+                  type='button'
+                  key={ingredient.id}
+                  aria-pressed={isSelected}
+                  onClick={() => setSelectedId(ingredient.id)}
+                  className={`flex items-center gap-2 min-w-0 min-h-13 py-1 pl-2 pr-3 rounded-xl border text-left font-bold pressable ${
+                    isSelected
+                      ? 'bg-secondary border-secondary text-on-secondary'
+                      : 'bg-surface border-border text-content'
+                  }`}
+                >
+                  <span
+                    aria-hidden
+                    className={`flex items-center justify-center shrink-0 size-7 rounded-full text-caption ${
+                      isSelected ? 'bg-background text-secondary-text' : 'bg-track text-muted'
+                    }`}
+                  >
+                    {ingredient.bottle}
+                  </span>
+                  <span className='min-w-0 leading-tight wrap-anywhere'>{ingredient.name}</span>
+                </button>
+              );
+            })}
+          </fieldset>
+          <div className='p-2.5 rounded-2xl bg-surface border border-border'>
             <StepperControl
               value={amount}
-              onDecrement={handleDecrement}
-              onIncrement={handleIncrement}
+              unit={unit}
+              label={t('recipes.amount')}
+              onDecrement={() => setAmount((prev) => Math.max(AMOUNT_STEP, prev - AMOUNT_STEP))}
+              onIncrement={() => setAmount((prev) => prev + AMOUNT_STEP)}
               size='lg'
-              className='mb-8'
-            />
-
-            <Button
-              filled={!!selectedId}
-              style={selectedId ? 'primary' : 'neutral'}
-              label={t('cocktails.spend')}
-              textSize='lg'
-              disabled={!selectedId}
-              className='w-full'
-              onClick={handleSpend}
+              className='justify-between'
             />
           </div>
-          <div className='grow'></div>
         </div>
-      </div>
+      </ModalFrame>
       <ProgressModal
         isOpen={isProgressModalOpen}
         onRequestClose={() => setIsProgressModalOpen(false)}
         progress={0}
-        displayName={allIngredients.find((ingredient) => ingredient.id === selectedId)?.name ?? ''}
-        triggerOnClose={onClose}
+        displayName={selected?.name ?? ''}
+        imageSrc={`${API_URL}/static/default/ingredient.jpg`}
+        detail={`${amount} ${unit}`}
+        triggerOnClose={close}
       />
     </>
   );

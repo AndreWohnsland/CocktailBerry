@@ -7,13 +7,19 @@
   "edit": "Bearbeiten",
   "submit": "Absenden",
   "add": "Hinzufügen",
+  "remove": "Entfernen",
   "back": "Zurück",
+  "moreActions": "Weitere Aktionen",
   "start": "Starten",
+  "decrease": "Verringern",
+  "increase": "Erhöhen",
   "search": "Suchen",
+  "clear": "Leeren",
   "yes": "Ja",
   "no": "Nein",
   "cancel": "Abbrechen",
   "close": "Schließen",
+  "scrollToTop": "Nach oben scrollen",
   "date": "Datum",
   "time": "Zeit",
   "skeletons": {
@@ -30,7 +36,8 @@
     "recipes": "Rezepte",
     "bottles": "Flaschen",
     "options": "Optionen",
-    "toggleMode": "Hellen/dunklen Modus umschalten"
+    "toggleMode": "Hellen/dunklen Modus umschalten",
+    "navigation": "Hauptnavigation"
   },
   "cocktails": {
     "goToBottles": "Zu den Flaschen",
@@ -40,16 +47,31 @@
     "singleIngredient": "Einzelne Zutat",
     "selectIngredient": "Zutat auswählen",
     "spend": "Ausgeben",
+    "spendAmount": "{{amount}} {{unit}} {{ingredient}} ausgeben",
     "selectTeam": "Team Auswählen",
     "randomCocktail": "Zufalls-Cocktail",
-    "randomVirginCocktail": "Alkoholfreier Zufalls-Cocktail",
+    "previous": "Vorheriger Cocktail",
+    "next": "Nächster Cocktail",
     "alcoholFree": "Alkoholfrei",
     "beSurprised": "Lass dich überraschen!",
+    "virginOption": "Auch alkoholfrei",
+    "notAvailable": "Nicht verfügbar",
+    "byHand": "von Hand",
+    "priceFrom": "ab {{price}}",
+    "strength": {
+      "label": "Stärke",
+      "virgin": "Alkoholfrei",
+      "low": "Leicht",
+      "normal": "Normal",
+      "high": "Stark"
+    },
     "handAdd": {
       "intro": "Um den Cocktail fertigzustellen, füge diese Zutaten selbst hinzu.",
       "finish": "Fertig",
-      "withScale": "Mit Waage abwiegen",
-      "manually": "Selbst hinzufügen",
+      "weigh": "Wiegen",
+      "stop": "Stopp",
+      "done": "Erledigt",
+      "added": "Hinzugefügt",
       "allDone": "Alle Zutaten wurden hinzugefügt. Dieses Fenster schließt sich in Kürze."
     }
   },
@@ -61,8 +83,6 @@
   "payment": {
     "scanNFC": "Bitte scannen Sie Ihre NFC-Karte",
     "holdCard": "Halten Sie Ihre NFC-Karte oder Ihren Tag an das Lesegerät, um die Zahlung abzuschließen",
-    "scanToUnlock": "NFC-Karte zum Entsperren scannen",
-    "scanNFCToAccess": "Bitte scannen Sie Ihre NFC-Karte, um auf Cocktails zuzugreifen",
     "userNotFound": "Dieser NFC oder Karte ist nicht registriert. Bitte registrieren oder Besitzer kontaktieren.",
     "serviceUnavailable": "Zahlungsdienst ist derzeit nicht verfügbar. Bitte kontaktiere den Besitzer."
   },
@@ -89,14 +109,31 @@
     "selectIngredient": "Zutat auswählen",
     "enableAllRecipes": "Möchtest du alle Rezepte aktivieren?",
     "deleteRecipe": "Möchtest du das Rezept löschen?",
-    "deleteExistingImage": "Möchtest du das existierende eigene Bild löschen?"
+    "deleteExistingImage": "Möchtest du das existierende eigene Bild löschen?",
+    "disabled": "Deaktiviert",
+    "amount": "Menge",
+    "order": "Reihenfolge",
+    "removeIngredient": "Zutat entfernen",
+    "image": "Bild",
+    "chooseImage": "Bild auswählen",
+    "uploadImage": "Bild hochladen",
+    "deleteImage": "Bild löschen",
+    "selectImageFirst": "Bitte wähle zuerst eine Bilddatei aus.",
+    "createBeforeImage": "Erstelle das Rezept, bevor du ein Bild hochlädst."
   },
   "bottles": {
     "applyNew": "Neue Registrieren",
     "flushTubesQuestion": "Auch die Schläuche der erneuerten Flaschen spülen? Dies pumpt das eingestellte Schlauchvolumen durch jede Pumpe, um die alte Flüssigkeit herauszudrücken. Ein Gefäß unter die Ausläufe stellen.",
     "available": "Verfügbar",
+    "availableTitle": "Verfügbare Zutaten",
     "possibleToAdd": "Mögliche zum Hinzuzufügen",
-    "adjustHeader": "Füllstand der Flasche anpassen, Maximum ist {{maximum}}"
+    "adjustHeader": "Stelle ein, wie viel übrig ist. Die Flasche fasst {{maximum}} ml.",
+    "levelTitle": "Flasche {{number}} · {{ingredient}}",
+    "levelOfVolume": "{{percent}} % von {{volume}} ml",
+    "adjustLevel": "Füllstand von Flasche {{number}} anpassen",
+    "noIngredient": "Keine Zutat",
+    "empty": "Leer",
+    "full": "Voll"
   },
   "options": {
     "about": "Info CocktailBerry",
@@ -122,6 +159,7 @@
     "configuration": "Konfiguration",
     "data": "Daten",
     "displayScale": "Anzeigeskalierung",
+    "theme": "Theme",
     "events": "Ereignisse",
     "accessPoint": "Access Point",
     "internetCheck": "Internetprüfung",
@@ -135,6 +173,20 @@
     "logLevelInfo": "Info+",
     "logLevelWarning": "Warnung+",
     "logLevelError": "Fehler",
+    "logFile": "Logdatei",
+    "logLevel": "Stufe",
+    "eventType": "Ereignistyp",
+    "eventTypes": {
+      "ALL": "Alle",
+      "CLEANING": "Reinigung",
+      "COCKTAIL_PREPARATION": "Cocktail zubereitet",
+      "COCKTAIL_CANCELED": "Cocktail abgebrochen",
+      "SHUTDOWN": "Herunterfahren",
+      "REBOOT": "Neustart",
+      "SOFTWARE_UPDATE": "Software-Update",
+      "OS_UPDATE": "System-Update",
+      "UNKNOWN": "Unbekannt"
+    },
     "news": "Neuigkeiten",
     "reboot": "Neustart",
     "rebootTheSystem": "Möchtest du das System neu starten?",
@@ -151,7 +203,6 @@
     "updateTheSystem": "Soll das System aktualisiert werden? Es läuft im Hintergrund, kann bis zu 15 Minuten dauern und startet die Maschine danach neu. Starte in der Zwischenzeit keinen Cocktail.",
     "update": {
       "title": "CocktailBerry aktualisieren",
-      "checking": "Suche nach Updates...",
       "upToDate": "CocktailBerry ist auf dem neuesten Stand.",
       "selectHint": "Wähle die Version, auf die du aktualisieren möchtest. Du kannst vor einem Major-Update auf eine Zwischenversion gehen, um sicher zu migrieren.",
       "major": "Major",
@@ -168,7 +219,6 @@
     "acknowledge": "Nicht mehr anzeigen"
   },
   "calibration": {
-    "pumpCalibrationProgram": "Pumpen Kalibrieren",
     "pump": "Pumpe",
     "amount": "Menge",
     "targetAmount": "Zielmenge: {{amount}} ml",
@@ -187,7 +237,6 @@
     "progressTitle": "{{amount}} ml Volumen, Pumpe #{{pump}}"
   },
   "scaleCalibration": {
-    "header": "Waagen Kalibrierung",
     "notAvailable": "Waage nicht verfügbar. Bitte zuerst eine Waage aktivieren und konfigurieren.",
     "loading": "Laden ...",
     "tareInstruction": "Alles von der Waage entfernen und auf Tare drücken um sie zu nullen.",
@@ -196,7 +245,7 @@
     "placeWeightInstruction": "Ein bekanntes Gewicht auf die Waage legen und das Gewicht unten eingeben.",
     "knownWeight": "Bekanntes Gewicht (g)",
     "readWeight": "Aktuelles Gewicht lesen",
-    "currentReading": "Aktuelle Messung: {{weight}} g",
+    "currentReading": "Aktuelle Messung",
     "calibrate": "Kalibrieren",
     "calibrationDone": "Kalibrierung abgeschlossen!",
     "newFactor": "Neuer Kalibrierungsfaktor: {{factor}}",
@@ -217,7 +266,6 @@
     "resetTheData": "Möchtest du die Daten zurücksetzen?"
   },
   "addons": {
-    "manageAddons": "Addons verwalten",
     "localVersion": "Lokale Version: {{version}}",
     "minVersionNotMet": "Braucht Version: {{version}}",
     "cannotBeInstalled": "Kann nicht installiert werden",
@@ -227,7 +275,6 @@
     "update": "Update ({{version}})"
   },
   "accessPoint": {
-    "title": "Access Point",
     "enabled": "Access Point aktiv",
     "ssid": "Netzwerkname (SSID)",
     "password": "Passwort",
@@ -235,6 +282,7 @@
     "apply": "Übernehmen",
     "confirm": "Access Point Einstellungen übernehmen? Verbundene Geräte verlieren kurz die Verbindung.",
     "qrHint": "Mit dem Handy scannen, um zu verbinden",
+    "qrCode": "WLAN-QR-Code",
     "address": "CocktailBerry ist im Access Point erreichbar unter"
   },
   "wifi": {
@@ -242,8 +290,9 @@
     "selectSsid": "SSID auswählen",
     "password": "Passwort",
     "connectToWifi": "Möchtest du die Daten verwenden um zu '{{selectedSsid}}' verbinden?",
-    "switchToSelect": "Existierendes WLAN auswählen",
-    "switchToInput": "Zu Texteingabe wechseln",
+    "pickFromList": "Aus Liste wählen",
+    "typeName": "Name eingeben",
+    "connect": "Verbinden",
     "status": "Verbunden mit {{ssid}} ({{ip}})",
     "notConnected": "Mit keinem WLAN verbunden",
     "hotspotActive": "Access Point ist aktiv",
@@ -279,7 +328,6 @@
     "reset": "Nicht mehr Erinnern"
   },
   "timeManager": {
-    "adjustTime": "Zeit und Tag Anpassen",
     "adjustTimeConfirmation": "Möchtest du die Systemzeit auf die eingegebene Zeit updaten?"
   },
   "resources": {
@@ -291,6 +339,7 @@
     "title": "Rezeptrechner",
     "neededIngredients": "Benötigte Zutaten",
     "neededIngredientsHeader": "Benötigte Zutaten ({{count}})",
+    "selectCocktailsHint": "Wähle Cocktails aus, um die benötigten Zutaten zu sehen.",
     "selectAll": "Alle auswählen",
     "inNRecipes": "in {{n}} Rezepten",
     "cocktailsHeader": "Cocktails ({{count}} ausgewählt)",
@@ -301,6 +350,7 @@
     "selectPossible": "Maschinen-Setup"
   },
   "userDisplay": {
+    "balance": "Guthaben",
     "noUser": "Kein NFC",
     "userBalance": "{{balance}} €"
   },
@@ -311,7 +361,6 @@
     "decline": "Vollzugriff verwenden"
   },
   "sumup": {
-    "manageSumup": "SumUp Leser verwalten",
     "createReader": "Neuen Leser erstellen",
     "readerName": "Leser Name",
     "readerNamePlaceholder": "Leser Name eingeben",
@@ -326,7 +375,6 @@
     "readerCreated": "Leser '{{name}}' wurde erfolgreich erstellt"
   },
   "waiter": {
-    "title": "Servicepersonal Verwaltung",
     "noWaiter": "Kein Servicepersonal",
     "unknown": "Unbekannt ({{nfcId}})",
     "lockTitle": "Servicepersonal Scan erforderlich",
@@ -345,7 +393,7 @@
     "noWaiters": "Kein Servicepersonal registriert Scanne einen NFC-Tag und registriere einen Servicepersonal, um zu starten.",
     "noLogs": "Noch keine Cocktail-Protokolle aufgezeichnet.",
     "statsSummary": "{{count}} Cocktails, {{volume}} ml insgesamt",
-    "permissionsLabel": "Berechtigungen",
+    "statsSummary_one": "{{count}} Cocktail, {{volume}} ml insgesamt",
     "roleLabel": "Rolle",
     "selectRole": "Rolle auswählen",
     "tabs": {

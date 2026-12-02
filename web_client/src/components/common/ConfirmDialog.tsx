@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import Modal from 'react-modal';
 import { type ConfirmRequest, registerConfirmListener, unregisterConfirmListener } from '../../confirmDialog';
+import Button from './Button';
 
 const ConfirmDialog = () => {
   const [pending, setPending] = useState<ConfirmRequest | null>(null);
@@ -22,24 +23,14 @@ const ConfirmDialog = () => {
       isOpen={pending !== null}
       shouldCloseOnOverlayClick={false}
       shouldCloseOnEsc={false}
-      className='modal slim'
+      className='modal dialog'
       overlayClassName='overlay z-40'
     >
-      <div className='flex flex-col bg-background p-6 rounded-lg h-full'>
-        <div className='grow' />
-        <p className='text-primary text-center text-lg leading-relaxed'>{pending?.message}</p>
-        <div className='grow' />
-        <div className='flex justify-between px-2'>
-          <button
-            type='button'
-            className='button-primary-filled min-w-36 px-2 py-2'
-            onClick={() => handleResponse(true)}
-          >
-            {pending?.yesLabel}
-          </button>
-          <button type='button' className='button-neutral min-w-36 px-2 py-2' onClick={() => handleResponse(false)}>
-            {pending?.noLabel}
-          </button>
+      <div className='flex flex-col gap-6 p-6'>
+        <p className='my-auto text-content text-center text-label leading-relaxed'>{pending?.message}</p>
+        <div className='flex justify-between gap-2'>
+          <Button filled label={pending?.yesLabel ?? ''} className='min-w-36' onClick={() => handleResponse(true)} />
+          <Button label={pending?.noLabel ?? ''} className='min-w-36' onClick={() => handleResponse(false)} />
         </div>
       </div>
     </Modal>

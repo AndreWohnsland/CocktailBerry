@@ -10,16 +10,11 @@ import { executeAndShow } from '../../utils';
 import Button from '../common/Button';
 import ErrorComponent from '../common/ErrorComponent';
 import LoadingData from '../common/LoadingData';
+import ActionBar from '../layout/ActionBar';
 import BottleComponent from './BottleComponent';
 
 const BottleList: React.FC = () => {
-  const {
-    data: bottles,
-    error: bottlesError,
-    isLoading: bottlesLoading,
-    isFetching,
-    refetch: bottleRefetch,
-  } = useBottles();
+  const { data: bottles, error: bottlesError, isLoading: bottlesLoading, refetch: bottleRefetch } = useBottles();
   const { data: ingredients, error: ingredientsError, isLoading: ingredientsLoading } = useIngredients(false);
   const [freeIngredients, setFreeIngredients] = useState<Ingredient[]>([]);
   const [toggledBottles, setToggledBottles] = useState<{ [key: number]: boolean }>({});
@@ -35,7 +30,7 @@ const BottleList: React.FC = () => {
     }
   }, [bottles, ingredients]);
 
-  if (bottlesLoading || ingredientsLoading || isFetching) return <LoadingData />;
+  if (bottlesLoading || ingredientsLoading) return <LoadingData />;
   if (bottlesError || ingredientsError)
     return <ErrorComponent text={bottlesError?.message ?? ingredientsError?.message} />;
 
@@ -62,9 +57,8 @@ const BottleList: React.FC = () => {
   };
 
   return (
-    <div className='max-w-7xl w-full h-full flex flex-col px-2'>
-      <div className='grow'></div>
-      <div className='w-full grow gap-2 flex flex-col overflow-y-auto'>
+    <>
+      <div className='grid sm:grid-cols-2 gap-1.5 sm:gap-3 max-w-5xl w-full px-3 py-2 sm:p-4'>
         {bottles?.map((bottle) => (
           <BottleComponent
             key={bottle.number}
@@ -76,12 +70,11 @@ const BottleList: React.FC = () => {
           />
         ))}
       </div>
-      <div className='sticky-bottom w-full grid grid-cols-2 gap-2 py-1 mt-2 bg-background'>
+      <ActionBar className='max-w-5xl'>
         <Button label={t('bottles.applyNew')} filled onClick={handleApply} />
         <Button label={t('bottles.available')} onClick={() => navigate('/manage/bottles/available')} />
-      </div>
-      <div className='grow'></div>
-    </div>
+      </ActionBar>
+    </>
   );
 };
 
