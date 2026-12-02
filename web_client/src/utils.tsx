@@ -23,10 +23,18 @@ export const scaleCocktail = (cocktail: Cocktail, factor: number): Cocktail => {
     }
   });
 
-  ingredients = ingredients.map((ingredient) => ({
-    ...ingredient,
-    amount: Math.round((ingredient.amount * targetVolume) / totalVolume),
-  }));
+  // mirrors Cocktail.scale_cocktail of the backend: the ml lost by flooring go to the largest remainders
+  const exact = ingredients.map((ingredient) => (ingredient.amount * targetVolume) / totalVolume);
+  const scaled = exact.map(Math.floor);
+  const missing = targetVolume - scaled.reduce((sum, amount) => sum + amount, 0);
+  exact
+    .map((amount, index) => ({ index, remainder: amount - scaled[index] }))
+    .sort((a, b) => b.remainder - a.remainder)
+    .slice(0, missing)
+    .forEach(({ index }) => {
+      scaled[index] += 1;
+    });
+  ingredients = ingredients.map((ingredient, index) => ({ ...ingredient, amount: scaled[index] }));
 
   const newAlcoholPercent = (totalAlcoholVolume / totalVolume) * 100;
 

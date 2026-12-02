@@ -52,6 +52,7 @@ const SingleIngredientSelection: React.FC<SingleIngredientSelectionProps> = ({ i
       <ModalFrame
         isOpen={isOpen}
         compact
+        closeOnOutsideTap={false}
         title={t('cocktails.singleIngredient')}
         onClose={close}
         footer={
@@ -79,10 +80,10 @@ const SingleIngredientSelection: React.FC<SingleIngredientSelectionProps> = ({ i
                   key={ingredient.id}
                   aria-pressed={isSelected}
                   onClick={() => setSelectedId(ingredient.id)}
-                  className={`flex items-center gap-2 min-w-0 min-h-13 py-1 pl-2 pr-3 rounded-xl border text-left font-bold pressable ${
+                  className={`flex items-center gap-2 min-w-0 min-h-13 py-1 pl-2 pr-3 rounded-xl border-2 text-left font-bold pressable ${
                     isSelected
                       ? 'bg-secondary border-secondary text-on-secondary'
-                      : 'bg-surface border-border text-content'
+                      : 'bg-surface border-primary text-content'
                   }`}
                 >
                   <span

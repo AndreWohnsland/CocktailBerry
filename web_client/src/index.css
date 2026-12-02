@@ -37,8 +37,6 @@
   --spacing-action: var(--action-height);
 }
 
-@custom-variant h-md (@media (min-height: 768px));
-
 /* The app shell shows its top bar from tablet width on and on short landscape phones,
    the bottom tab bar everywhere else. */
 @custom-variant topbar {

@@ -1,3 +1,4 @@
+import type React from 'react';
 import { useEffect, useLayoutEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate, Route, Routes, useLocation, useNavigate, useNavigationType } from 'react-router';
@@ -37,6 +38,82 @@ import useAxiosInterceptors from './hooks/useAxiosInterceptors.ts';
 import { useConfig } from './providers/ConfigProvider.tsx';
 import { hastNotIgnoredStartupIssues } from './utils.tsx';
 
+type Guard = { tab: number } | 'master' | null;
+
+const guarded = (guard: Guard, page: React.ReactNode) => {
+  if (guard === null) return page;
+  if (guard === 'master') return <MasterPasswordProtected>{page}</MasterPasswordProtected>;
+  return <MakerPasswordProtected tabNumber={guard.tab}>{page}</MakerPasswordProtected>;
+};
+
+const maker = (tab: number): Guard => ({ tab });
+
+// the pages a nav item leads to
+const SECTION_PAGES = [
+  { path: 'cocktails', title: 'header.cocktails', guard: maker(Tabs.Maker), page: <CocktailList /> },
+  { path: 'manage/ingredients', title: 'header.ingredients', guard: maker(Tabs.Ingredients), page: <IngredientList /> },
+  { path: 'manage/recipes', title: 'header.recipes', guard: maker(Tabs.Recipes), page: <RecipeList /> },
+  { path: 'manage/bottles', title: 'header.bottles', guard: maker(Tabs.Bottles), page: <BottleList /> },
+  { path: 'options', title: 'header.options', guard: 'master', page: <OptionWindow /> },
+  { path: 'issues', title: 'issues.systemIssues', guard: null, page: <IssuePage /> },
+] as const;
+
+// Back of a sub-page leads to its parent path
+const SUB_PAGES = [
+  {
+    path: 'manage/bottles/available',
+    title: 'bottles.availableTitle',
+    width: 'medium',
+    guard: maker(Tabs.Bottles),
+    page: <AvailableBottles />,
+  },
+  {
+    path: 'options/recipe-calculation',
+    title: 'recipeCalculation.title',
+    width: 'medium',
+    guard: maker(Tabs.Recipes),
+    page: <RecipeCalculator />,
+  },
+  {
+    path: 'options/configuration',
+    title: 'options.configuration',
+    width: 'medium',
+    guard: 'master',
+    page: <ConfigWindow />,
+  },
+  { path: 'options/data', title: 'options.data', width: 'medium', guard: 'master', page: <DataWindow /> },
+  { path: 'options/events', title: 'options.events', width: 'narrow', guard: 'master', page: <EventWindow /> },
+  { path: 'options/logs', title: 'options.logs', width: 'medium', guard: 'master', page: <LogWindow /> },
+  { path: 'options/news', title: 'options.news', width: 'narrow', guard: 'master', page: <NewsWindow /> },
+  { path: 'options/wifi', title: 'options.wifi', width: 'narrow', guard: 'master', page: <WifiManager /> },
+  { path: 'options/ap', title: 'options.accessPoint', width: 'narrow', guard: 'master', page: <AccessPointManager /> },
+  { path: 'options/addons', title: 'options.addons', width: 'medium', guard: 'master', page: <AddonManager /> },
+  {
+    path: 'options/calibration',
+    title: 'options.calibration',
+    width: 'narrow',
+    guard: 'master',
+    page: <CalibrationWindow />,
+  },
+  {
+    path: 'options/scale-calibration',
+    title: 'options.scaleCalibration',
+    width: 'narrow',
+    guard: 'master',
+    page: <ScaleCalibrationWindow />,
+  },
+  { path: 'options/time', title: 'options.adjustTime', width: 'narrow', guard: 'master', page: <TimeManager /> },
+  {
+    path: 'options/resources',
+    title: 'options.systemResourceUsage',
+    width: 'medium',
+    guard: 'master',
+    page: <ResourceWindow />,
+  },
+  { path: 'options/sumup', title: 'options.sumup', width: 'narrow', guard: 'master', page: <SumupManager /> },
+  { path: 'options/waiters', title: 'options.waiters', width: 'medium', guard: 'master', page: <WaiterWindow /> },
+] as const;
+
 function App() {
   const { config } = useConfig();
   const { t } = useTranslation();
@@ -69,248 +146,32 @@ function App() {
       ) : (
         <Routes>
           <Route element={<SectionLayout />}>
-            <Route
-              path='cocktails'
-              element={
-                <>
-                  <PageHeader title={t('header.cocktails')} />
-                  <MakerPasswordProtected tabNumber={Tabs.Maker}>
-                    <CocktailList />
-                  </MakerPasswordProtected>
-                </>
-              }
-            />
-            <Route
-              path='manage/ingredients'
-              element={
-                <>
-                  <PageHeader title={t('header.ingredients')} />
-                  <MakerPasswordProtected tabNumber={Tabs.Ingredients}>
-                    <IngredientList />
-                  </MakerPasswordProtected>
-                </>
-              }
-            />
-            <Route
-              path='manage/recipes'
-              element={
-                <>
-                  <PageHeader title={t('header.recipes')} />
-                  <MakerPasswordProtected tabNumber={Tabs.Recipes}>
-                    <RecipeList />
-                  </MakerPasswordProtected>
-                </>
-              }
-            />
-            <Route
-              path='manage/bottles'
-              element={
-                <>
-                  <PageHeader title={t('header.bottles')} />
-                  <MakerPasswordProtected tabNumber={Tabs.Bottles}>
-                    <BottleList />
-                  </MakerPasswordProtected>
-                </>
-              }
-            />
-            <Route
-              path='options'
-              element={
-                <>
-                  <PageHeader title={t('header.options')} />
-                  <MasterPasswordProtected>
-                    <OptionWindow />
-                  </MasterPasswordProtected>
-                </>
-              }
-            />
-            <Route
-              path='issues'
-              element={
-                <>
-                  <PageHeader title={t('issues.systemIssues')} />
-                  <IssuePage />
-                </>
-              }
-            />
+            {SECTION_PAGES.map(({ path, title, guard, page }) => (
+              <Route
+                key={path}
+                path={path}
+                element={
+                  <>
+                    <PageHeader title={t(title)} />
+                    {guarded(guard, page)}
+                  </>
+                }
+              />
+            ))}
           </Route>
           <Route element={<SubPageLayout />}>
-            <Route
-              path='manage/recipes/calculation'
-              element={
-                <>
-                  <SubPageHeader title={t('recipeCalculation.title')} width='medium' />
-                  <MakerPasswordProtected tabNumber={Tabs.Recipes}>
-                    <RecipeCalculator />
-                  </MakerPasswordProtected>
-                </>
-              }
-            />
-            <Route
-              path='manage/bottles/available'
-              element={
-                <>
-                  <SubPageHeader title={t('bottles.availableTitle')} width='medium' />
-                  <MakerPasswordProtected tabNumber={Tabs.Bottles}>
-                    <AvailableBottles />
-                  </MakerPasswordProtected>
-                </>
-              }
-            />
-            <Route
-              path='options/configuration'
-              element={
-                <>
-                  <SubPageHeader title={t('options.configuration')} width='medium' />
-                  <MasterPasswordProtected>
-                    <ConfigWindow />
-                  </MasterPasswordProtected>
-                </>
-              }
-            />
-            <Route
-              path='options/data'
-              element={
-                <>
-                  <SubPageHeader title={t('options.data')} width='medium' />
-                  <MasterPasswordProtected>
-                    <DataWindow />
-                  </MasterPasswordProtected>
-                </>
-              }
-            />
-            <Route
-              path='options/events'
-              element={
-                <>
-                  <SubPageHeader title={t('options.events')} width='narrow' />
-                  <MasterPasswordProtected>
-                    <EventWindow />
-                  </MasterPasswordProtected>
-                </>
-              }
-            />
-            <Route
-              path='options/logs'
-              element={
-                <>
-                  <SubPageHeader title={t('options.logs')} width='medium' />
-                  <MasterPasswordProtected>
-                    <LogWindow />
-                  </MasterPasswordProtected>
-                </>
-              }
-            />
-            <Route
-              path='options/news'
-              element={
-                <>
-                  <SubPageHeader title={t('options.news')} width='narrow' />
-                  <MasterPasswordProtected>
-                    <NewsWindow />
-                  </MasterPasswordProtected>
-                </>
-              }
-            />
-            <Route
-              path='options/wifi'
-              element={
-                <>
-                  <SubPageHeader title={t('options.wifi')} width='narrow' />
-                  <MasterPasswordProtected>
-                    <WifiManager />
-                  </MasterPasswordProtected>
-                </>
-              }
-            />
-            <Route
-              path='options/ap'
-              element={
-                <>
-                  <SubPageHeader title={t('options.accessPoint')} width='narrow' />
-                  <MasterPasswordProtected>
-                    <AccessPointManager />
-                  </MasterPasswordProtected>
-                </>
-              }
-            />
-            <Route
-              path='options/addons'
-              element={
-                <>
-                  <SubPageHeader title={t('options.addons')} width='medium' />
-                  <MasterPasswordProtected>
-                    <AddonManager />
-                  </MasterPasswordProtected>
-                </>
-              }
-            />
-            <Route
-              path='options/calibration'
-              element={
-                <>
-                  <SubPageHeader title={t('options.calibration')} width='narrow' />
-                  <MasterPasswordProtected>
-                    <CalibrationWindow />
-                  </MasterPasswordProtected>
-                </>
-              }
-            />
-            <Route
-              path='options/scale-calibration'
-              element={
-                <>
-                  <SubPageHeader title={t('options.scaleCalibration')} width='narrow' />
-                  <MasterPasswordProtected>
-                    <ScaleCalibrationWindow />
-                  </MasterPasswordProtected>
-                </>
-              }
-            />
-            <Route
-              path='options/time'
-              element={
-                <>
-                  <SubPageHeader title={t('options.adjustTime')} width='narrow' />
-                  <MasterPasswordProtected>
-                    <TimeManager />
-                  </MasterPasswordProtected>
-                </>
-              }
-            />
-            <Route
-              path='options/resources'
-              element={
-                <>
-                  <SubPageHeader title={t('options.systemResourceUsage')} width='medium' />
-                  <MasterPasswordProtected>
-                    <ResourceWindow />
-                  </MasterPasswordProtected>
-                </>
-              }
-            />
-            <Route
-              path='options/sumup'
-              element={
-                <>
-                  <SubPageHeader title={t('options.sumup')} width='narrow' />
-                  <MasterPasswordProtected>
-                    <SumupManager />
-                  </MasterPasswordProtected>
-                </>
-              }
-            />
-            <Route
-              path='options/waiters'
-              element={
-                <>
-                  <SubPageHeader title={t('options.waiters')} width='medium' />
-                  <MasterPasswordProtected>
-                    <WaiterWindow />
-                  </MasterPasswordProtected>
-                </>
-              }
-            />
+            {SUB_PAGES.map(({ path, title, width, guard, page }) => (
+              <Route
+                key={path}
+                path={path}
+                element={
+                  <>
+                    <SubPageHeader title={t(title)} width={width} />
+                    {guarded(guard, page)}
+                  </>
+                }
+              />
+            ))}
           </Route>
           <Route path='/' element={<Navigate to='/cocktails' />} />
         </Routes>

@@ -46,7 +46,6 @@
     "applyRefill": "Zastosuj uzupełnienie",
     "singleIngredient": "Pojedynczy składnik",
     "selectIngredient": "Wybierz składnik",
-    "spend": "Wydaj",
     "spendAmount": "Wydaj {{amount}} {{unit}} {{ingredient}}",
     "selectTeam": "Wybierz zespół",
     "randomCocktail": "Losowy koktajl",
@@ -338,7 +337,6 @@
   },
   "recipeCalculation": {
     "title": "Kalkulator przepisów",
-    "neededIngredients": "Potrzebne składniki",
     "neededIngredientsHeader": "Potrzebne składniki ({{count}})",
     "selectCocktailsHint": "Wybierz koktajle, aby zobaczyć potrzebne składniki.",
     "selectAll": "Zaznacz wszystkie",

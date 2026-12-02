@@ -246,9 +246,11 @@ const ProgressModal: React.FC<ProgressModalProps> = ({
             <ProgressRing
               percent={currentStatus === 'FINISHED' ? 100 : currentProgress}
               label={displayName}
-              className='w-60 sm:w-[min(17.5rem,50dvh)] shrink-0'
+              className='w-60 sm:w-[min(17.5rem,50dvh)] shrink-0 p-3'
             >
-              {picture}
+              <div className='size-full rounded-full overflow-hidden border-4 border-background bg-background'>
+                {picture}
+              </div>
             </ProgressRing>
             <div className='min-w-0 flex flex-col gap-1'>
               {heading}

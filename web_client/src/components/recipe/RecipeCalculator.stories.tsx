@@ -13,7 +13,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const page = (viewport: string): Story => appStory(viewport, { route: '/manage/recipes/calculation' });
+const page = (viewport: string): Story => appStory(viewport, { route: '/options/recipe-calculation' });
 
 export const Phone: Story = page('phone');
 

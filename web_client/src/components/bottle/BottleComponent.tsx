@@ -6,6 +6,7 @@ import { updateBottle } from '../../api/bottles';
 import type { Bottle, Ingredient } from '../../types/models';
 import { errorToast, executeAndShow } from '../../utils';
 import DropDown from '../common/DropDown';
+import ProgressRing from '../common/ProgressRing';
 import BottleLevelSheet from './BottleLevelSheet';
 
 const LOW_BELOW_PERCENT = 20;
@@ -84,9 +85,9 @@ const BottleComponent: React.FC<BottleProps> = ({
     <div
       className={`flex items-center gap-2.5 min-h-17 p-2 rounded-xl border bg-surface ${isToggled ? 'border-primary' : 'border-border'}`}
     >
-      <div
-        className={`progress-ring shrink-0 size-12 rounded-full p-1 ${fillPercent < LOW_BELOW_PERCENT ? '[--progress-ring-color:var(--danger-text-color)]' : ''}`}
-        style={{ '--fill': `${fillPercent}%` } as React.CSSProperties}
+      <ProgressRing
+        percent={fillPercent}
+        className={`shrink-0 size-12 p-1 ${fillPercent < LOW_BELOW_PERCENT ? '[--progress-ring-color:var(--danger-text-color)]' : ''}`}
       >
         <label
           htmlFor={dropDownId}
@@ -94,7 +95,7 @@ const BottleComponent: React.FC<BottleProps> = ({
         >
           {bottle.number}
         </label>
-      </div>
+      </ProgressRing>
       <div className='relative grow self-stretch min-w-0 flex flex-col justify-center gap-0.5 rounded-sm has-focus-visible:outline-2 has-focus-visible:outline-secondary'>
         {/* the native select lies invisibly over the name, so the name reads as a title and the whole text column opens the picker */}
         <div className='flex items-center gap-1.5 text-label font-bold leading-tight'>

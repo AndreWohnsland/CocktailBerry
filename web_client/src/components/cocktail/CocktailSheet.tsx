@@ -1,7 +1,8 @@
 import type React from 'react';
 import { useTranslation } from 'react-i18next';
-import { MdChevronLeft, MdChevronRight, MdClose } from 'react-icons/md';
+import { MdChevronLeft, MdChevronRight } from 'react-icons/md';
 import Chip from '../common/Chip';
+import CloseButton from '../common/CloseButton';
 import CocktailImage from './CocktailImage';
 
 interface CocktailSheetProps {
@@ -71,14 +72,10 @@ const CocktailSheet = ({
           {footer}
         </div>
       </div>
-      <button
-        type='button'
-        aria-label={t('close')}
+      <CloseButton
         onClick={onClose}
-        className={`${ROUND_BUTTON} top-3 right-3 bg-background/80 sm:bg-surface sm:border sm:border-border`}
-      >
-        <MdClose aria-hidden size={24} />
-      </button>
+        className='absolute top-3 right-3 sm:size-12 text-content bg-background/80 sm:bg-surface sm:border sm:border-border'
+      />
     </div>
   );
 };

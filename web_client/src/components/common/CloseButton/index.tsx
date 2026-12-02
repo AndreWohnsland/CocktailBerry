@@ -1,21 +1,21 @@
-import { AiOutlineCloseCircle } from 'react-icons/ai';
+import { useTranslation } from 'react-i18next';
+import { MdClose } from 'react-icons/md';
 
 interface CloseButtonProps {
-  /** What the button closes or removes; it has no visible text. */
-  label: string;
-  iconSize?: number;
-  onClick?: () => void;
+  onClick: () => void;
+  className?: string;
 }
 
-const CloseButton = ({ label, iconSize = 35, onClick }: CloseButtonProps) => {
+const CloseButton = ({ onClick, className }: CloseButtonProps) => {
+  const { t } = useTranslation();
   return (
     <button
       type='button'
-      aria-label={label}
-      className='shrink-0 min-w-control min-h-control flex items-center justify-center text-danger-text'
+      aria-label={t('close')}
       onClick={onClick}
+      className={`flex items-center justify-center shrink-0 size-11 rounded-full pressable ${className ?? ''}`}
     >
-      <AiOutlineCloseCircle aria-hidden='true' size={iconSize} />
+      <MdClose size={24} aria-hidden='true' />
     </button>
   );
 };

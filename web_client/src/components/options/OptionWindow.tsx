@@ -226,7 +226,7 @@ const OptionWindow = () => {
     addons: { icon: TiDocumentAdd, onClick: () => navigate('addons') },
     adjust_time: { icon: FaRegClock, onClick: () => navigate('time') },
     issues: { icon: FaExclamationTriangle, onClick: () => navigate('/issues') },
-    recipe_calculation: { icon: FaCalculator, onClick: () => navigate('/manage/recipes/calculation') },
+    recipe_calculation: { icon: FaCalculator, onClick: () => navigate('/options/recipe-calculation') },
     news: { icon: FaNewspaper, onClick: () => navigate('news') },
     sumup: config.PAYMENT_TYPE === 'SumUp' ? { icon: FaCreditCard, onClick: () => navigate('sumup') } : undefined,
     waiters: config.WAITER_MODE ? { icon: FaUserTie, onClick: () => navigate('waiters') } : undefined,

@@ -6,6 +6,7 @@ import { FaGear } from 'react-icons/fa6';
 import { MdPayment } from 'react-icons/md';
 import { useNavigate } from 'react-router';
 import { ignoreIssues, useIssues } from '../api/options';
+import { useRestrictedMode } from '../providers/RestrictedModeProvider';
 import { executeAndShow, hasStartupIssues } from '../utils';
 import ActionCard from './common/ActionCard';
 import ErrorComponent from './common/ErrorComponent';
@@ -15,6 +16,7 @@ const IssuePage: React.FC = () => {
   const { data: issues, error, isLoading, refetch } = useIssues();
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const { restrictedModeActive } = useRestrictedMode();
 
   const applyResetIssue = async () => {
     await executeAndShow(ignoreIssues);
@@ -40,7 +42,10 @@ const IssuePage: React.FC = () => {
 
   return (
     <div className='w-full max-w-xl flex flex-col gap-3 p-3 sm:pt-4'>
-      <h1 className='hidden topbar:block text-title font-bold'>{t('issues.systemIssues')}</h1>
+      {/* the page header stays visible in restricted mode and already carries the title */}
+      {!restrictedModeActive && (
+        <h1 className='hidden topbar:block text-title font-bold'>{t('issues.systemIssues')}</h1>
+      )}
       {hasIssues && (
         <ActionCard
           header={t('issues.infoHeader')}

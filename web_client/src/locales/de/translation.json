@@ -46,7 +46,6 @@
     "applyRefill": "Nachfüllen Registrieren",
     "singleIngredient": "Einzelne Zutat",
     "selectIngredient": "Zutat auswählen",
-    "spend": "Ausgeben",
     "spendAmount": "{{amount}} {{unit}} {{ingredient}} ausgeben",
     "selectTeam": "Team Auswählen",
     "randomCocktail": "Zufalls-Cocktail",
@@ -338,7 +337,6 @@
   },
   "recipeCalculation": {
     "title": "Rezeptrechner",
-    "neededIngredients": "Benötigte Zutaten",
     "neededIngredientsHeader": "Benötigte Zutaten ({{count}})",
     "selectCocktailsHint": "Wähle Cocktails aus, um die benötigten Zutaten zu sehen.",
     "selectAll": "Alle auswählen",

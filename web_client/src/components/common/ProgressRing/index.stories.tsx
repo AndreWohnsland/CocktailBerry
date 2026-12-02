@@ -14,8 +14,8 @@ const meta: Meta<typeof ProgressRing> = {
   args: {
     percent: 64,
     label: 'Progress',
-    className: 'w-60',
-    children: <div className='size-full bg-surface' />,
+    className: 'w-60 p-3',
+    children: <div className='size-full rounded-full bg-surface' />,
   },
 };
 
@@ -29,4 +29,4 @@ export const Empty: Story = { args: { percent: 0 } };
 
 export const Complete: Story = { args: { percent: 100 } };
 
-export const Small: Story = { args: { className: 'w-32' } };
+export const Small: Story = { args: { className: 'w-32 p-3' } };

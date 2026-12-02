@@ -30,7 +30,7 @@ const SearchBar = ({ search, setSearch, trailing, className }: SearchBarProps) =
             type='button'
             aria-label={t('clear')}
             onClick={() => setSearch('')}
-            className='shrink-0 h-full w-control flex items-center justify-center text-muted pressable'
+            className='shrink-0 self-stretch -my-0.5 w-control flex items-center justify-center text-muted pressable'
           >
             <FaTimes aria-hidden size={18} />
           </button>

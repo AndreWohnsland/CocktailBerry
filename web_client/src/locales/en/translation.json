@@ -46,7 +46,6 @@
     "applyRefill": "Apply Refill",
     "singleIngredient": "Single Ingredient",
     "selectIngredient": "Select Ingredient",
-    "spend": "Spend",
     "spendAmount": "Spend {{amount}} {{unit}} {{ingredient}}",
     "selectTeam": "Select Team",
     "randomCocktail": "Random Cocktail",
@@ -338,7 +337,6 @@
   },
   "recipeCalculation": {
     "title": "Recipe Calculator",
-    "neededIngredients": "Needed Ingredients",
     "neededIngredientsHeader": "Needed Ingredients ({{count}})",
     "selectCocktailsHint": "Select cocktails to see the ingredients they need.",
     "selectAll": "Select All",

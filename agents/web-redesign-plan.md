@@ -90,7 +90,7 @@ Stories: one per component, checked in dark and light and in at least Berry, Tro
 
 One pull request per page group, in this order.
 
-1. Cocktails list and detail: 2 columns on phone, 3 on tablet portrait, 4 on tablet landscape, auto-fill on desktop; name always visible; payment states (user badge with visible log out, price chips, greyed tiles, prices on size buttons, lock screen, team picker).
+1. Cocktails list and detail: 2 columns on phone, 3 on tablet portrait, 4 on tablet landscape and desktop; name always visible; payment states (user badge with visible log out, price chips, greyed tiles, prices on size buttons, lock screen, team picker).
 2. Preparation: progress ring, waiting for payment, refill prompt, completion and hand-add steps with labelled buttons.
    The hand-add action buttons (weigh, stop, done, added) share one width.
    The auto-close timers keep today's behaviour but the UI does not show a countdown, to avoid pressure on the user.

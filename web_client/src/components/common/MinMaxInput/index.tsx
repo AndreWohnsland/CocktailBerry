@@ -7,22 +7,13 @@ interface MinMaxInputProps {
   onChange: (value: number) => void;
   max: number;
   min?: number;
-  minLabel?: string;
-  maxLabel?: string;
+  minLabel: string;
+  maxLabel: string;
   delta: number;
   className?: string;
 }
 
-const MinMaxInput = ({
-  value,
-  onChange,
-  max,
-  min = 0,
-  minLabel = 'Min',
-  maxLabel = 'Max',
-  delta,
-  className,
-}: MinMaxInputProps) => {
+const MinMaxInput = ({ value, onChange, max, min = 0, minLabel, maxLabel, delta, className }: MinMaxInputProps) => {
   const { t } = useTranslation();
   const adjust = (step: number) => {
     const newValue = Math.max(min, Math.min(max, value + step));
