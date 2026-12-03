@@ -20,14 +20,7 @@ const StrengthControl = ({ available, value, onChange }: StrengthControlProps) =
     label: t(`cocktails.strength.${strength}`),
   }));
 
-  return (
-    <div className='flex flex-col gap-1.5'>
-      <span aria-hidden className='text-caption text-muted'>
-        {label}
-      </span>
-      <SegmentedControl options={options} value={value} onChange={onChange} label={label} />
-    </div>
-  );
+  return <SegmentedControl options={options} value={value} onChange={onChange} label={label} />;
 };
 
 export default StrengthControl;

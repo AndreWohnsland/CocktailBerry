@@ -22,7 +22,8 @@ interface CocktailSheetProps {
 const ROUND_BUTTON = 'absolute size-11 sm:size-12 rounded-full flex items-center justify-center text-content pressable';
 const ON_PHOTO = `${ROUND_BUTTON} top-1/2 -translate-y-1/2 bg-background/80`;
 
-/** Content of a full-bleed `.modal`: photo on top (phone) or left (from 640px), details beside it. */
+/** Content of a full-bleed `.modal`: photo on top (phone) or left (from 640px), details beside it.
+ *  On the phone the photo fades into the background and carries the title, so the content below starts higher. */
 const CocktailSheet = ({
   title,
   chip,
@@ -36,9 +37,10 @@ const CocktailSheet = ({
   const { t } = useTranslation();
 
   return (
-    <div className='relative h-full min-h-0 flex flex-col sm:grid sm:grid-cols-[minmax(0,7fr)_minmax(0,8fr)] sm:grid-rows-[minmax(0,1fr)]'>
-      <div className='relative shrink-0 h-[36dvh] max-h-75 sm:h-auto sm:max-h-none'>
+    <div className='relative h-full min-h-0 flex flex-col [--photo-height:min(36dvh,18.75rem)] sm:grid sm:grid-cols-[minmax(0,7fr)_minmax(0,8fr)] sm:grid-rows-[minmax(0,1fr)]'>
+      <div className='relative shrink-0 h-(--photo-height) sm:h-auto'>
         <CocktailImage image={image} fallbackImage={fallbackImage} className='absolute inset-0 size-full' />
+        <div className='sm:hidden absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-b from-background/0 via-background/80 via-55% to-background' />
         {onStep && (
           <>
             <button
@@ -62,7 +64,7 @@ const CocktailSheet = ({
       </div>
       <div className='grow min-h-0 flex flex-col'>
         <div className='grow min-h-0 overflow-y-auto flex flex-col gap-4 sm:gap-5 p-4 sm:px-6 sm:pt-5'>
-          <div className='flex flex-wrap items-center justify-between gap-x-3 gap-y-2 sm:flex-col sm:items-start sm:pr-14'>
+          <div className='flex flex-wrap items-center justify-between gap-x-3 gap-y-2 max-sm:absolute max-sm:inset-x-4 max-sm:top-(--photo-height) max-sm:-translate-y-full max-sm:pb-1.5 sm:flex-col sm:items-start sm:pr-14'>
             <h2 className='text-display font-bold leading-tight'>{title}</h2>
             {chip && <Chip tone='secondary'>{chip}</Chip>}
           </div>
