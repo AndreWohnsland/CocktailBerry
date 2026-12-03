@@ -54,6 +54,13 @@ const isTabVisible = (tab: string, keys: string[]): boolean => {
   return subs.some((sub) => keys.some((key) => isInCurrentSubTab(key, tab, sub)));
 };
 
+// the payment sub-tabs carry the names of the payment types, so the tab opens on the settings of the type in use
+const defaultSubTab = (tab: string, configData: ConfigData): string | null => {
+  const subs = Object.keys(subTabConfig[tab] ?? {});
+  const paymentType = String(configData.PAYMENT_TYPE);
+  return subs.includes(paymentType) ? paymentType : (subs[0] ?? null);
+};
+
 const ConfigWindow: React.FC = () => {
   const { data, isLoading, error } = useConfig();
   const [configData, setConfigData] = useState<ConfigData>({});
@@ -90,8 +97,7 @@ const ConfigWindow: React.FC = () => {
     if (visible.length === 0) return;
     if (!visible.includes(selectedTab)) {
       setSelectedTab(visible[0]);
-      const newSubTabs = subTabConfig[visible[0]] ? Object.keys(subTabConfig[visible[0]]) : [];
-      setSelectedSubTab(newSubTabs.length > 0 ? newSubTabs[0] : null);
+      setSelectedSubTab(defaultSubTab(visible[0], configData));
     }
   }, [configData, selectedTab]);
 
@@ -463,8 +469,7 @@ const ConfigWindow: React.FC = () => {
 
   const handleSelectTab = (tab: string) => {
     setSelectedTab(tab);
-    const newSubTabs = subTabConfig[tab] ? Object.keys(subTabConfig[tab]) : [];
-    setSelectedSubTab(newSubTabs.length > 0 ? newSubTabs[0] : null);
+    setSelectedSubTab(defaultSubTab(tab, configData));
   };
 
   const tabKeys = configKeys.filter((key) => isInCurrentTab(key, selectedTab));
