@@ -14,7 +14,7 @@ import RestrictedModePrompt from './components/common/RestrictedModePrompt.tsx';
 import IssuePage from './components/IssuePage.tsx';
 import IngredientList from './components/ingredient/IngredientList.tsx';
 import PageHeader from './components/layout/PageHeader.tsx';
-import { SectionLayout, SubPageLayout } from './components/layout/ShellLayout.tsx';
+import { LockedSubPageNav, SectionLayout, SubPageLayout } from './components/layout/ShellLayout.tsx';
 import SubPageHeader from './components/layout/SubPageHeader.tsx';
 import AccessPointManager from './components/options/AccessPointManager.tsx';
 import AddonManager from './components/options/AddonManager.tsx';
@@ -40,10 +40,14 @@ import { hastNotIgnoredStartupIssues } from './utils.tsx';
 
 type Guard = { tab: number } | 'master' | null;
 
-const guarded = (guard: Guard, page: React.ReactNode) => {
+const guarded = (guard: Guard, page: React.ReactNode, whenLocked?: React.ReactNode) => {
   if (guard === null) return page;
-  if (guard === 'master') return <MasterPasswordProtected>{page}</MasterPasswordProtected>;
-  return <MakerPasswordProtected tabNumber={guard.tab}>{page}</MakerPasswordProtected>;
+  if (guard === 'master') return <MasterPasswordProtected whenLocked={whenLocked}>{page}</MasterPasswordProtected>;
+  return (
+    <MakerPasswordProtected tabNumber={guard.tab} whenLocked={whenLocked}>
+      {page}
+    </MakerPasswordProtected>
+  );
 };
 
 const maker = (tab: number): Guard => ({ tab });
@@ -164,12 +168,15 @@ function App() {
               <Route
                 key={path}
                 path={path}
-                element={
+                // the Back header belongs to the page, so a sub-page that still asks for its password shows the prompt alone
+                element={guarded(
+                  guard,
                   <>
                     <SubPageHeader title={t(title)} width={width} />
-                    {guarded(guard, page)}
-                  </>
-                }
+                    {page}
+                  </>,
+                  <LockedSubPageNav />,
+                )}
               />
             ))}
           </Route>

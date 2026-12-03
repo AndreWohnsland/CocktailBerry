@@ -32,3 +32,17 @@ export const Tablet: Story = page('tablet');
 
 // long German words have to break at syllables, not at the last letter
 export const PhoneGerman: Story = page('phone', { UI_LANGUAGE: 'de' });
+
+// a sub-page that still asks for its password: no Back header, the phone leaves through the tab bar
+export const PhoneLockedSubPage: Story = {
+  ...appStory('phone', {
+    route: '/options/configuration',
+    responses: optionResponses,
+    config: { UI_MASTERPASSWORD: true },
+  }),
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByRole('heading', { name: /password/i })).toBeVisible();
+    await expect(canvas.queryByRole('link', { name: 'Back' })).not.toBeInTheDocument();
+    await expect(canvas.getByRole('link', { name: 'Cocktails' })).toBeVisible();
+  },
+};
