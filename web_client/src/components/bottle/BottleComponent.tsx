@@ -6,7 +6,6 @@ import { updateBottle } from '../../api/bottles';
 import type { Bottle, Ingredient } from '../../types/models';
 import { errorToast, executeAndShow } from '../../utils';
 import DropDown from '../common/DropDown';
-import ProgressRing from '../common/ProgressRing';
 import BottleLevelSheet from './BottleLevelSheet';
 
 const LOW_BELOW_PERCENT = 20;
@@ -83,19 +82,11 @@ const BottleComponent: React.FC<BottleProps> = ({
 
   return (
     <div
-      className={`flex items-center gap-2.5 min-h-17 p-2 rounded-xl border bg-surface ${isToggled ? 'border-primary' : 'border-border'}`}
+      className={`flex flex-wrap items-center gap-x-2.5 gap-y-2 min-h-17 p-2 rounded-xl border bg-surface ${isToggled ? 'border-primary' : 'border-border'}`}
     >
-      <ProgressRing
-        percent={fillPercent}
-        className={`shrink-0 size-12 p-1 ${fillPercent < LOW_BELOW_PERCENT ? '[--progress-ring-color:var(--danger-text-color)]' : ''}`}
-      >
-        <label
-          htmlFor={dropDownId}
-          className='size-full flex items-center justify-center rounded-full bg-surface text-label font-bold text-secondary-text'
-        >
-          {bottle.number}
-        </label>
-      </ProgressRing>
+      <label htmlFor={dropDownId} className='shrink-0 w-7 text-center text-label font-bold text-secondary-text'>
+        {bottle.number}
+      </label>
       <div className='relative grow self-stretch min-w-0 flex flex-col justify-center gap-0.5 rounded-sm has-[select:focus-visible:not([data-pointer])]:outline-2 has-[select:focus-visible:not([data-pointer])]:outline-secondary'>
         {/* the native select lies invisibly over the name, so the name reads as a title and the whole text column opens the picker */}
         <div className='flex items-center gap-1.5 text-label font-bold leading-tight'>
@@ -144,6 +135,13 @@ const BottleComponent: React.FC<BottleProps> = ({
       >
         <FaPen aria-hidden size={16} />
       </button>
+      {selectedIngredient && (
+        <div
+          aria-hidden
+          className={`level-bar basis-full h-1.5 mx-0.5 rounded-full ${fillPercent < LOW_BELOW_PERCENT ? '[--level-bar-color:var(--danger-text-color)]' : ''}`}
+          style={{ '--fill': `${fillPercent}%` } as React.CSSProperties}
+        />
+      )}
       {selectedIngredient && (
         <BottleLevelSheet
           bottleNumber={bottle.number}
