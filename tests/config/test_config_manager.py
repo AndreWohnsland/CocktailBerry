@@ -153,6 +153,14 @@ class TestConfigManagerSetConfig:
                 validate=True,
             )
 
+    def test_set_config_only_cocktailberry_payment_requires_nfc(self) -> None:
+        """SumUp pays on its own terminal, so only the CocktailBerry payment needs an NFC reader."""
+        config = ConfigManager()
+        config.set_config({"PAYMENT_TYPE": "SumUp"}, validate=True)
+        assert config.PAYMENT_TYPE == "SumUp"
+        with pytest.raises(ConfigError):
+            config.set_config({"PAYMENT_TYPE": "CocktailBerry"}, validate=True)
+
     def test_set_config_i2c_pump_requires_i2c_config(self) -> None:
         """Test that using I2C pin type in PUMP_CONFIG requires enabled I2C_CONFIG entry."""
         config = ConfigManager()

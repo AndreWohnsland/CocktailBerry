@@ -693,7 +693,7 @@ class ConfigManager:
         Currently implemented:
         - Checks that I2C pin types used in PUMP_CONFIG have corresponding enabled devices in I2C_CONFIG.
         - Checks that WAITER_MODE is not enabled alongside CocktailBerry NFC payment.
-        - Check that some nfc is active when payment/waiter mode is active.
+        - Check that some nfc is active when CocktailBerry payment/waiter mode is active.
         - Checks that weight-based pumps have an enabled scale.
         """
         self._validate_i2c_boards(validate)
@@ -752,8 +752,9 @@ class ConfigManager:
             if validate:
                 raise ConfigError(error_msg)
 
-        if (self.WAITER_MODE or self.payment_enabled) and not self.nfc_enabled:
-            error_msg = "NFC must be set when payment or waiter mode is active"
+        # SumUp takes the payment on its own terminal, only the CocktailBerry payment reads NFC tags
+        if (self.WAITER_MODE or self.cocktailberry_payment) and not self.nfc_enabled:
+            error_msg = "NFC must be set when CocktailBerry payment or waiter mode is active"
             _logger.error(f"Config Error: {error_msg}")
             if validate:
                 raise ConfigError(error_msg)
