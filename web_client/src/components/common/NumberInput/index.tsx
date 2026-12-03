@@ -11,7 +11,6 @@ interface NumberInputBaseProps {
   id?: string;
   step?: number | string;
   className?: string;
-  fillParent?: boolean;
 }
 
 type NumberInputProps =
@@ -28,13 +27,12 @@ const NumberInput = ({
   step,
   readOnly,
   className,
-  fillParent = false,
   handleInputChange,
 }: NumberInputProps) => {
   const generatedId = useId();
   const inputId = id ?? generatedId;
   const inputRow = (
-    <div className={`input-base input-shell ${fillParent ? 'h-full' : ''} ${label ? '' : (className ?? '')}`}>
+    <div className={`input-base input-shell ${label ? '' : (className ?? '')}`}>
       {prefix && <span className='text-muted'>{prefix}</span>}
       <input
         type='number'

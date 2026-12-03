@@ -27,7 +27,7 @@ const ImageUpload = ({ id, onUpload, onDelete, deleteDisabled = false }: ImageUp
   };
 
   return (
-    <div className='flex items-center gap-2'>
+    <div className='flex gap-2'>
       {/* the native file input lies invisibly over the box, its own text follows the browser language and cuts off */}
       <div className='input-base input-shell relative min-w-0 font-bold'>
         <FaImage aria-hidden className='shrink-0' />

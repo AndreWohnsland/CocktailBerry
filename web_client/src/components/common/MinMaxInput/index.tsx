@@ -23,17 +23,17 @@ const MinMaxInput = ({ value, onChange, max, min = 0, minLabel, maxLabel, delta,
 
   return (
     <div className={`flex justify-center gap-2 ${className ?? ''}`}>
-      <button type='button' className='button-primary p-2 h-full' onClick={() => onChange(min)}>
+      <button type='button' className='button-primary p-2' onClick={() => onChange(min)}>
         {minLabel}
       </button>
       <button type='button' aria-label={t('decrease')} onClick={() => adjust(-delta)} className='button-primary p-2'>
         <FaMinus aria-hidden='true' size={25} />
       </button>
-      <NumberInput value={value} readOnly fillParent />
+      <NumberInput value={value} readOnly />
       <button type='button' aria-label={t('increase')} onClick={() => adjust(delta)} className='button-primary p-2'>
         <FaPlus aria-hidden='true' size={25} />
       </button>
-      <button type='button' className='button-primary p-2 h-full' onClick={() => onChange(max)}>
+      <button type='button' className='button-primary p-2' onClick={() => onChange(max)}>
         {maxLabel}
       </button>
     </div>
