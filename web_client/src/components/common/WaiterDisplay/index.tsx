@@ -26,7 +26,7 @@ const WaiterDisplay: React.FC<WaiterDisplayProps> = ({ waiter }) => {
         icon={MdLogout}
         label={t('waiter.logout')}
         onClick={logoutWaiter}
-        className='shrink-0 min-h-control! px-3 whitespace-nowrap'
+        className='shrink-0 h-control min-h-0 px-3 rounded-xl! whitespace-nowrap'
       />
     </div>
   );
