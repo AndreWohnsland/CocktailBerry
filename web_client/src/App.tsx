@@ -1,5 +1,5 @@
 import type React from 'react';
-import { useEffect, useLayoutEffect } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate, Route, Routes, useLocation, useNavigate, useNavigationType } from 'react-router';
 import { ToastContainer } from 'react-toastify';
@@ -133,10 +133,21 @@ function App() {
 
   const { pathname } = useLocation();
   const navigationType = useNavigationType();
-  // the window is the scroller and outlives the route: a new page starts at the top, browser back keeps its restored position
-  // biome-ignore lint/correctness/useExhaustiveDependencies: pathname is the trigger
+  // The window is the scroller and outlives the route: a new page starts at the top, browser back keeps its restored position.
+  // Back from a sub-page returns to where its parent was left.
+  const scrollPositions = useRef<Record<string, number>>({});
+  const previousPath = useRef(pathname);
   useLayoutEffect(() => {
-    if (navigationType !== 'POP') window.scrollTo(0, 0);
+    if (navigationType !== 'POP') {
+      const backToParent = previousPath.current.startsWith(`${pathname}/`);
+      window.scrollTo(0, backToParent ? (scrollPositions.current[pathname] ?? 0) : 0);
+    }
+    previousPath.current = pathname;
+    const remember = () => {
+      scrollPositions.current[pathname] = window.scrollY;
+    };
+    window.addEventListener('scroll', remember, { passive: true });
+    return () => window.removeEventListener('scroll', remember);
   }, [pathname, navigationType]);
 
   return (
