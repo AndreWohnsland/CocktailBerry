@@ -9,6 +9,7 @@ import ItemCard from '../common/ItemCard';
 import LoadingData from '../common/LoadingData';
 import Switch from '../common/Switch';
 import TextInput from '../common/TextInput';
+import PhoneSubmitBar from '../layout/PhoneSubmitBar';
 
 const AP_ADDRESS = 'http://10.42.0.1';
 const SSID_LENGTH = [1, 32];
@@ -47,7 +48,7 @@ const AccessPointManager = () => {
   if (error) return <ErrorComponent text={error.message} />;
 
   return (
-    <form onSubmit={handleSubmit} className='flex flex-col gap-4 w-full max-w-xl p-3 pt-4'>
+    <form onSubmit={handleSubmit} className='flex flex-col gap-4 max-sm:grow w-full max-w-xl p-3 pt-4'>
       <ItemCard>
         <Switch value={enabled} label={t('accessPoint.enabled')} handleInputChange={setEnabled} />
       </ItemCard>
@@ -74,7 +75,9 @@ const AccessPointManager = () => {
           </div>
         </ItemCard>
       )}
-      <Button type='submit' filled label={t('accessPoint.apply')} disabled={!dataValid} />
+      <PhoneSubmitBar>
+        <Button type='submit' filled label={t('accessPoint.apply')} disabled={!dataValid} />
+      </PhoneSubmitBar>
     </form>
   );
 };

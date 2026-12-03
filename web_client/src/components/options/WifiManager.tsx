@@ -15,6 +15,7 @@ import LoadingData from '../common/LoadingData';
 import SegmentedControl from '../common/SegmentedControl';
 import TextInput from '../common/TextInput';
 import WaitModal from '../common/WaitModal';
+import PhoneSubmitBar from '../layout/PhoneSubmitBar';
 
 // the backend gives the join a minute, then restores the access point and rolls back
 const JOIN_PATIENCE_MS = 2 * 60 * 1000;
@@ -88,14 +89,14 @@ const WifiManager: React.FC = () => {
   else if (error) content = <ErrorComponent text={error.message} />;
   else
     content = (
-      <div className='flex flex-col gap-4 w-full max-w-xl p-3 pt-4'>
+      <div className='flex flex-col gap-4 max-sm:grow w-full max-w-xl p-3 pt-4'>
         {status && (
           <ItemCard
             title={status.ssid ? t('wifi.status', { ssid: status.ssid, ip: status.ip ?? '?' }) : t('wifi.notConnected')}
             actions={<Chip>{status.hotspot_active ? t('wifi.hotspotActive') : t('wifi.hotspotInactive')}</Chip>}
           />
         )}
-        <form onSubmit={handleSubmit} className='flex flex-col gap-4'>
+        <form onSubmit={handleSubmit} className='flex flex-col gap-4 max-sm:grow'>
           <ItemCard title={t('wifi.setupWifi')}>
             <SegmentedControl
               label={t('wifi.setupWifi')}
@@ -119,7 +120,9 @@ const WifiManager: React.FC = () => {
             )}
             <TextInput label={t('wifi.password')} type='password' value={password} handleInputChange={setPassword} />
           </ItemCard>
-          <Button type='submit' filled label={t('wifi.connect')} disabled={!dataValid()} />
+          <PhoneSubmitBar>
+            <Button type='submit' filled label={t('wifi.connect')} disabled={!dataValid()} />
+          </PhoneSubmitBar>
         </form>
       </div>
     );

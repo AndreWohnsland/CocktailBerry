@@ -5,6 +5,7 @@ import { updateDateTime } from '../../api/options';
 import { confirmAndExecute } from '../../utils';
 import Button from '../common/Button';
 import Field from '../common/Field';
+import PhoneSubmitBar from '../layout/PhoneSubmitBar';
 
 const TimeManager: React.FC = () => {
   const [date, setDate] = useState<string>('');
@@ -25,7 +26,7 @@ const TimeManager: React.FC = () => {
   };
 
   return (
-    <form onSubmit={handleSubmit} className='flex flex-col gap-4 w-full max-w-xl p-3 pt-4'>
+    <form onSubmit={handleSubmit} className='flex flex-col gap-4 max-sm:grow w-full max-w-xl p-3 pt-4'>
       <Field label={t('date')} htmlFor={dateId}>
         <input
           id={dateId}
@@ -46,7 +47,9 @@ const TimeManager: React.FC = () => {
           className='input-base'
         />
       </Field>
-      <Button type='submit' filled label={t('submit')} disabled={!dataValid()} />
+      <PhoneSubmitBar>
+        <Button type='submit' filled label={t('submit')} disabled={!dataValid()} />
+      </PhoneSubmitBar>
     </form>
   );
 };
