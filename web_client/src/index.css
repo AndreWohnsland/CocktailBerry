@@ -68,6 +68,9 @@
     outline: 2px solid var(--secondary-color);
     outline-offset: 2px;
   }
+  select[data-pointer]:focus-visible {
+    outline: none;
+  }
 }
 
 /* Press feedback for touch targets: scale only, colors stay instant so a
@@ -156,7 +159,7 @@ body {
   @apply bg-background border border-border-strong text-content font-bold rounded-lg px-3 py-1 w-full min-h-control;
 }
 
-.select-base:focus {
+.select-base:focus:not([data-pointer]) {
   @apply border-secondary;
   outline: 1px solid var(--secondary-color);
   outline-offset: 0;

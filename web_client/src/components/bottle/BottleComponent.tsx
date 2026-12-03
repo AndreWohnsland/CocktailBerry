@@ -96,7 +96,7 @@ const BottleComponent: React.FC<BottleProps> = ({
           {bottle.number}
         </label>
       </ProgressRing>
-      <div className='relative grow self-stretch min-w-0 flex flex-col justify-center gap-0.5 rounded-sm has-focus-visible:outline-2 has-focus-visible:outline-secondary'>
+      <div className='relative grow self-stretch min-w-0 flex flex-col justify-center gap-0.5 rounded-sm has-[select:focus-visible:not([data-pointer])]:outline-2 has-[select:focus-visible:not([data-pointer])]:outline-secondary'>
         {/* the native select lies invisibly over the name, so the name reads as a title and the whole text column opens the picker */}
         <div className='flex items-center gap-1.5 text-label font-bold leading-tight'>
           <span className={`wrap-anywhere ${selectedIngredient ? '' : 'text-muted'}`}>

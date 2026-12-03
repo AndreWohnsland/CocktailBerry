@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useId, useState } from 'react';
 import Field from '../Field';
 
 interface DropDownOption {
@@ -40,6 +40,9 @@ const DropDown = ({
 }: DropDownProps) => {
   const generatedId = useId();
   const selectId = id ?? generatedId;
+  // browsers treat a tapped select like keyboard focus and keep the focus ring after the picker closes;
+  // the ring is for keyboard users, so it stays off until a key is pressed
+  const [openedByPointer, setOpenedByPointer] = useState(false);
   let options: DropDownOption[];
 
   if (Array.isArray(allowedValues)) {
@@ -58,6 +61,10 @@ const DropDown = ({
       aria-label={ariaLabel}
       value={value}
       onChange={(e) => handleInputChange(e.target.value)}
+      data-pointer={openedByPointer || undefined}
+      onPointerDown={() => setOpenedByPointer(true)}
+      onKeyDown={() => setOpenedByPointer(false)}
+      onBlur={() => setOpenedByPointer(false)}
       className={`select-base ${className ?? ''}`}
     >
       {placeholder && (
