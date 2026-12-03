@@ -19,6 +19,7 @@
   --color-track: var(--track-color);
   --color-border: var(--border-color);
   --color-border-strong: var(--border-strong-color);
+  --color-field-border: var(--field-border-color);
   --color-scrim: var(--scrim-color);
 
   --color-on-primary: var(--on-primary-color);
@@ -170,8 +171,15 @@ body {
   pointer-events: none;
 }
 
+/* Fields carry a frame in the theme's colour, so they read as fields on the page, a card and a modal alike. */
 .select-base {
-  @apply bg-background border border-border-strong text-content font-bold rounded-lg px-3 py-1 w-full min-h-control;
+  @apply border-2 border-field-border text-content font-bold rounded-lg pl-3 pr-10 py-1 w-full min-h-control appearance-none;
+  /* the chevron: two strokes drawn as gradients, so it follows the theme colour */
+  --chevron-stroke: transparent 42%, var(--content-color) 42% 58%, transparent 58%;
+  background:
+    linear-gradient(to top right, var(--chevron-stroke)) right 1.25rem center / 0.5rem 0.5rem no-repeat,
+    linear-gradient(to top left, var(--chevron-stroke)) right 0.75rem center / 0.5rem 0.5rem no-repeat,
+    var(--background-color);
 }
 
 .select-base:focus:not([data-pointer]) {
@@ -181,7 +189,7 @@ body {
 }
 
 .input-base {
-  @apply text-content border-border-strong rounded-lg bg-background border px-3 py-1 w-full min-h-control;
+  @apply text-content border-field-border rounded-lg bg-background border-2 px-3 py-1 w-full min-h-control;
 }
 
 .input-base:focus,
@@ -198,7 +206,7 @@ body {
 
 /* the input covers the box border too, so its touch height is the full control height */
 .input-shell > input {
-  @apply self-stretch -my-px w-full min-w-0 bg-transparent outline-none;
+  @apply self-stretch -my-0.5 w-full min-w-0 bg-transparent outline-none;
 }
 
 input[type="checkbox"]:not([role="switch"]) {

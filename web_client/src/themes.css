@@ -34,6 +34,7 @@
   --track-color: color-mix(in srgb, var(--content-strong-color) 14%, var(--background-color));
   --border-color: color-mix(in srgb, var(--content-strong-color) 22%, var(--background-color));
   --border-strong-color: color-mix(in srgb, var(--content-strong-color) 45%, var(--background-color));
+  --field-border-color: color-mix(in srgb, var(--content-color) 55%, var(--background-color));
   --scrim-color: color-mix(in srgb, #000 75%, transparent);
 }
 
