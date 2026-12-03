@@ -60,7 +60,7 @@
     "priceFrom": "from {{price}}",
     "strength": {
       "label": "Strength",
-      "virgin": "Virgin",
+      "virgin": "0%",
       "low": "Light",
       "normal": "Normal",
       "high": "Strong"

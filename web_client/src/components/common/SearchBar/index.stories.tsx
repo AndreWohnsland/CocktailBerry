@@ -32,7 +32,7 @@ export const WithTrailingFilter: Story = {
     trailing: (
       <button
         type='button'
-        aria-label='Virgin'
+        aria-label='Alcohol-free'
         className='button-primary size-control min-h-0 flex items-center justify-center'
       >
         <MdNoDrinks size={20} />

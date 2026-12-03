@@ -60,7 +60,7 @@
     "priceFrom": "od {{price}}",
     "strength": {
       "label": "Moc",
-      "virgin": "Bez alkoholu",
+      "virgin": "0%",
       "low": "Lekki",
       "normal": "Normalny",
       "high": "Mocny"

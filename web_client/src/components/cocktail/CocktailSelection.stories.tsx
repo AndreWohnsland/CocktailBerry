@@ -55,7 +55,7 @@ export const PhoneWithPrices: Story = {
     const dialog = within(await openTequilaSunrise(context));
     await expect(dialog.getByText('4.50 €')).toBeVisible();
     await expect(dialog.queryByRole('button', { name: 'Strong' })).not.toBeInTheDocument();
-    await userEvent.click(dialog.getByRole('button', { name: 'Virgin' }));
+    await userEvent.click(dialog.getByRole('button', { name: '0%' }));
     await expect(dialog.getByText('4.00 €')).toBeVisible();
   },
 };

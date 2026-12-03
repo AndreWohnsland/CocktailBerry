@@ -60,7 +60,7 @@
     "priceFrom": "ab {{price}}",
     "strength": {
       "label": "Stärke",
-      "virgin": "Alkoholfrei",
+      "virgin": "0%",
       "low": "Leicht",
       "normal": "Normal",
       "high": "Stark"

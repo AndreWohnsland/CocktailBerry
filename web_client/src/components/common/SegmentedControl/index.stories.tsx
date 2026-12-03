@@ -13,7 +13,7 @@ const meta: Meta<typeof SegmentedControl> = {
     label: 'Strength',
     value: 'normal',
     options: [
-      { value: 'virgin', label: 'Virgin' },
+      { value: 'virgin', label: '0%' },
       { value: 'light', label: 'Light' },
       { value: 'normal', label: 'Normal' },
       { value: 'strong', label: 'Strong' },
