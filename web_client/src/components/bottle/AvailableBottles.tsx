@@ -22,8 +22,8 @@ interface IngredientSectionProps {
 }
 
 const IngredientSection = ({ title, ingredients, actionLabel, actionIcon, onAction }: IngredientSectionProps) => {
-  const handFirstThenByName = [...ingredients].sort((a, b) =>
-    a.hand === b.hand ? a.name.localeCompare(b.name) : a.hand ? -1 : 1,
+  const handFirstThenByName = [...ingredients].sort(
+    (a, b) => Number(b.hand) - Number(a.hand) || a.name.localeCompare(b.name),
   );
   return (
     <section className='flex flex-col gap-2 min-w-0'>

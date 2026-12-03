@@ -34,7 +34,8 @@ const Button = ({
   };
   const textSizeClass = textMapping[textSize];
   // literal class names: Tailwind only generates the utilities it finds as full strings in the source
-  const lookClass = style === 'danger' ? 'button-danger' : filled ? 'button-primary-filled' : 'button-primary';
+  const primaryClass = filled ? 'button-primary-filled' : 'button-primary';
+  const lookClass = style === 'danger' ? 'button-danger' : primaryClass;
   const extraClasses = [lookClass, disabled && 'disabled', textSizeClass, className].filter(Boolean).join(' ');
   return (
     <button

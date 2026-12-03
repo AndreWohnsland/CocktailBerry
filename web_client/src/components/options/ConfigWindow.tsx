@@ -57,8 +57,8 @@ const isTabVisible = (tab: string, keys: string[]): boolean => {
 // the payment sub-tabs carry the names of the payment types, so the tab opens on the settings of the type in use
 const defaultSubTab = (tab: string, configData: ConfigData): string | null => {
   const subs = Object.keys(subTabConfig[tab] ?? {});
-  const paymentType = String(configData.PAYMENT_TYPE);
-  return subs.includes(paymentType) ? paymentType : (subs[0] ?? null);
+  const paymentType = configData.PAYMENT_TYPE;
+  return typeof paymentType === 'string' && subs.includes(paymentType) ? paymentType : (subs[0] ?? null);
 };
 
 const ConfigWindow: React.FC = () => {
