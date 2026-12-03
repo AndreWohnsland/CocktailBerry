@@ -7,11 +7,9 @@ const PaymentWaiting: React.FC = () => {
   const { t } = useTranslation();
   return (
     <div className='flex flex-col gap-1.5'>
+      <FaCreditCard aria-hidden className='mx-auto sm:mx-0 mb-1 animate-pulse' size={40} />
       <p className='text-title font-bold'>{t('payment.scanNFC')}</p>
-      <p className='text-muted'>
-        <FaCreditCard aria-hidden className='inline align-[-0.15em] mr-2 text-content animate-pulse' size={22} />
-        {t('payment.holdCard')}
-      </p>
+      <p className='text-muted'>{t('payment.holdCard')}</p>
     </div>
   );
 };

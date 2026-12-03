@@ -37,7 +37,7 @@ const AddedMarker: React.FC = () => {
     <span
       className={`${ACTION_CLASS} min-h-action flex items-center justify-center gap-1.5 font-bold text-secondary-text`}
     >
-      <FaCheck aria-hidden size={16} />
+      <FaCheck aria-hidden size={16} className='pop-in' />
       {t('cocktails.handAdd.added')}
     </span>
   );
@@ -210,7 +210,7 @@ const PreparationFinalize: React.FC<PreparationFinalizeProps> = ({
         <div className='space-y-4'>
           {/* after hand-adds the caller shows the check beside the name, where the thumbnail layout has room for it */}
           {succeeded && handAdds.length === 0 && (
-            <span className='inline-flex size-14 items-center justify-center rounded-full bg-secondary text-on-secondary'>
+            <span className='pop-in inline-flex size-14 items-center justify-center rounded-full bg-secondary text-on-secondary'>
               <FaCheck aria-hidden size={26} />
             </span>
           )}

@@ -234,7 +234,7 @@ const ProgressModal: React.FC<ProgressModalProps> = ({
               <div className='size-18 sm:size-30 shrink-0 rounded-full overflow-hidden'>{picture}</div>
               <div className='min-w-0 flex flex-col gap-1'>{heading}</div>
               {handAddsResolved && currentStatus === 'FINISHED' && (
-                <span className='ml-auto shrink-0 flex size-14 items-center justify-center rounded-full bg-secondary text-on-secondary'>
+                <span className='pop-in ml-auto shrink-0 flex size-14 items-center justify-center rounded-full bg-secondary text-on-secondary'>
                   <FaCheck aria-hidden size={26} />
                 </span>
               )}

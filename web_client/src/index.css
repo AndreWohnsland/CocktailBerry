@@ -84,6 +84,21 @@
   }
 }
 
+/* A mark that confirms a step grows into place once, when it mounts. */
+@utility pop-in {
+  animation: pop-in 300ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes pop-in {
+  from {
+    scale: 0.4;
+    opacity: 0;
+  }
+}
+
 @utility button-base {
   @apply border-2 rounded-lg font-bold pressable min-h-action;
 }
