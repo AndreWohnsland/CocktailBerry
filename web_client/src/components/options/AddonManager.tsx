@@ -76,7 +76,7 @@ const AddonManager: React.FC = () => {
   };
 
   return (
-    <div className='grid grid-cols-1 sm:grid-cols-2 items-start gap-2 w-full max-w-5xl p-3 pt-4'>
+    <div className='grid grid-cols-1 sm:grid-cols-2 gap-2 w-full max-w-5xl p-3 pt-4'>
       {sortedAddons?.map((addon) => {
         const { action, note } = addonState(addon);
         return (
@@ -88,7 +88,7 @@ const AddonManager: React.FC = () => {
             actions={note && <Chip>{note}</Chip>}
           >
             {(action || addon.can_update) && (
-              <div className='grid grid-flow-col auto-cols-fr gap-2'>
+              <div className='grid grid-flow-col auto-cols-fr gap-2 mt-auto'>
                 {addon.can_update && (
                   <Button
                     filled
