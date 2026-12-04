@@ -188,6 +188,39 @@ body {
   outline-offset: 0;
 }
 
+/* Browsers without customizable select keep the native picker, which only follows color-scheme. */
+@supports (appearance: base-select) {
+  .select-base,
+  .select-base::picker(select) {
+    appearance: base-select;
+  }
+
+  .select-base::picker-icon {
+    display: none;
+  }
+
+  .select-base::picker(select) {
+    @apply border-2 border-field-border rounded-lg bg-surface text-content p-1 my-1;
+  }
+
+  .select-base option {
+    @apply rounded-md px-3 py-2 font-normal;
+  }
+
+  .select-base option:hover,
+  .select-base option:focus-visible {
+    @apply bg-track outline-none;
+  }
+
+  .select-base option:checked {
+    @apply bg-primary text-on-primary font-bold;
+  }
+
+  .select-base option:disabled {
+    @apply text-muted;
+  }
+}
+
 .input-base {
   @apply text-content border-field-border rounded-lg bg-background border-2 px-3 py-1 w-full min-h-control;
 }

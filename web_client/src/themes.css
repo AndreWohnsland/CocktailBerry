@@ -36,9 +36,12 @@
   --border-strong-color: color-mix(in srgb, var(--content-strong-color) 45%, var(--background-color));
   --field-border-color: color-mix(in srgb, var(--content-color) 55%, var(--background-color));
   --scrim-color: color-mix(in srgb, #000 75%, transparent);
+  /* lets native pickers (select, time) match the Mode */
+  color-scheme: dark;
 }
 
 [data-mode="light"] {
+  color-scheme: light;
   --surface-color: color-mix(in srgb, #fff 70%, var(--background-color));
 }
 
