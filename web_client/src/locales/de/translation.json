@@ -306,9 +306,9 @@
   "password": {
     "enterPassword": "Passwort eingeben",
     "passwordNeeded": "{{passwordName}} Passwort Benötigt",
-    "passwordProtectedBy": "Dieser Bereich ist durch das {{passwordName}} Passwort geschützt.",
-    "enterThePassword": "Gib das Passwort ein, um fortzufahren:",
-    "nfcHint": "Berechtigtes Personal kann stattdessen den NFC-Tag scannen."
+    "staffOnly": "Nur berechtigtes Personal kann diesen Bereich öffnen.",
+    "askForAccess": "Du brauchst Zugang? Frag jemanden, der das Passwort kennt.",
+    "nfcHint": "Oder scanne stattdessen deinen NFC-Tag."
   },
   "issues": {
     "systemIssues": "Systemprobleme",

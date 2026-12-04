@@ -33,23 +33,25 @@ const PasswordPage: React.FC<PasswordPageProps> = ({ passwordName, setAuthentica
       <div className='flex flex-col items-center gap-3 p-4 rounded-2xl bg-surface border border-border text-center'>
         <MdLock size={32} aria-hidden='true' />
         <h2 className='text-title font-bold'>{t('password.passwordNeeded', { passwordName })}</h2>
-        <p className='text-muted'>{t('password.passwordProtectedBy', { passwordName })}</p>
+        <p className='text-muted'>
+          {t('password.staffOnly')} {t('password.askForAccess')}
+        </p>
         <form
-          className='flex flex-col gap-3 w-full mt-1'
+          className='flex flex-col gap-5 w-full mt-1'
           onSubmit={(e) => {
             e.preventDefault();
             handlePasswordSubmit();
           }}
         >
-          <TextInput
-            type='password'
-            label={t('password.enterThePassword')}
-            className='items-center'
-            value={password}
-            handleInputChange={setPassword}
-            placeholder={t('password.enterPassword')}
-          />
-          {showNfcHint && <p className='text-caption text-muted'>{t('password.nfcHint')}</p>}
+          <div className='flex flex-col gap-1'>
+            <TextInput
+              type='password'
+              value={password}
+              handleInputChange={setPassword}
+              placeholder={t('password.enterPassword')}
+            />
+            {showNfcHint && <p className='text-caption text-muted'>{t('password.nfcHint')}</p>}
+          </div>
           <Button label={t('submit')} filled type='submit' className='w-full' />
         </form>
       </div>

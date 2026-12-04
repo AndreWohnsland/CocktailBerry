@@ -306,9 +306,9 @@
   "password": {
     "enterPassword": "Enter Password",
     "passwordNeeded": "{{passwordName}} Password Needed",
-    "passwordProtectedBy": "This section is protected by the {{passwordName}} password.",
-    "enterThePassword": "Enter the password to continue:",
-    "nfcHint": "Authorized personnel can scan their NFC tag instead."
+    "staffOnly": "Only authorized staff can open this section.",
+    "askForAccess": "Need access? Ask someone who knows the password.",
+    "nfcHint": "Or scan your NFC tag instead."
   },
   "issues": {
     "systemIssues": "System Issues",

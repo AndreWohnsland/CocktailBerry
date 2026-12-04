@@ -32,6 +32,6 @@ export const WaiterHint: Story = {
     }),
   ],
   play: async ({ canvas }) => {
-    await expect(await canvas.findByText('Authorized personnel can scan their NFC tag instead.')).toBeVisible();
+    await expect(await canvas.findByText('Or scan your NFC tag instead.')).toBeVisible();
   },
 };
