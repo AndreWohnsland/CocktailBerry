@@ -9,21 +9,26 @@ on:
       - unlabeled
       - synchronize
 
-# labels come from the event payload, so the job needs no token access
-permissions: {}
+permissions:
+  contents: read
 
 jobs:
   pr_labels:
     name: Verify
     runs-on: ubuntu-latest
     steps:
+      - name: ⤵️ Check out the release drafter config
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: .github/release-drafter.yml
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      # a PR needs a label that puts it into a release notes section
       - name: 🏷 Verify PR has a valid label
         env:
           PR_LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
-          VALID_LABELS: >-
-            ["breaking-change", "bugfix", "documentation", "enhancement",
-            "refactor", "performance", "new-feature", "maintenance", "ci", "dependencies"]
         run: |
+          VALID_LABELS=$(yq -o=json -I=0 '[.categories[].labels[]]' .github/release-drafter.yml)
           if jq -e --argjson valid "$VALID_LABELS" 'any(.[]; IN($valid[]))' <<< "$PR_LABELS" > /dev/null; then
             echo "Valid label found: $PR_LABELS"
           else

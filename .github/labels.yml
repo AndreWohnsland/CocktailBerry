@@ -11,6 +11,9 @@
 - name: 'enhancement'
   color: 1d76db
   description: 'Enhancement of the code, not introducing new features.'
+- name: 'improvement'
+  color: 1d76db
+  description: 'Improvement for users, not introducing new features.'
 - name: 'refactor'
   color: 1d76db
   description: 'Improvement of existing code, not introducing new features.'
@@ -23,6 +26,9 @@
 - name: 'maintenance'
   color: 2af79e
   description: 'Generic maintenance tasks.'
+- name: 'chore'
+  color: 2af79e
+  description: 'Small routine tasks without user impact.'
 - name: 'ci'
   color: 1d76db
   description: 'Work that improves the continue integration.'
