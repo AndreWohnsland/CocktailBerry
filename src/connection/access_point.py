@@ -5,6 +5,7 @@ project resets and carries SSID, password and autoconnect (= enabled) state.
 """
 
 import io
+import shutil
 import subprocess
 import time
 from dataclasses import dataclass
@@ -97,8 +98,12 @@ def parse_nmcli_terse(output: str) -> dict[str, str]:
         if ":" not in line:
             continue
         key, value = line.split(":", 1)
-        fields[key] = value.replace("\\:", ":").replace("\\\\", "\\")
+        fields[key] = _unescape(value)
     return fields
+
+
+def _unescape(value: str) -> str:
+    return value.replace("\\:", ":").replace("\\\\", "\\")
 
 
 def read_ap() -> ApStatus:
@@ -159,10 +164,31 @@ def apply_ap(enabled: bool, ssid: str, password: str) -> None:
 
 def refresh_installation() -> None:
     """Bring the system files and profile hardening of an existing AP up to date without touching its state."""
-    if not read_ap().configured:
+    if not read_ap().configured and not _adopt_legacy_profile():
         return
     _install_system_files()
     run_privileged("nmcli", "connection", "modify", CONNECTION_NAME, *_AUTOCONNECT_RETRIES)
+
+
+def _adopt_legacy_profile() -> bool:
+    """Rename an AP profile from before 4.11, which was named after its SSID, so it is managed again."""
+    if shutil.which("nmcli") is None:
+        return False
+    listing = run_privileged("nmcli", "-t", "-f", "NAME,TYPE", "connection", "show", check=False)
+    for line in listing.stdout.splitlines():
+        escaped_name, _, kind = line.rpartition(":")
+        if kind != "802-11-wireless":
+            continue
+        name = _unescape(escaped_name)
+        details = run_privileged(
+            "nmcli", "-t", "-f", "connection.interface-name,802-11-wireless.mode", "connection", "show", name
+        )  # fmt: skip
+        fields = parse_nmcli_terse(details.stdout)
+        if fields.get("connection.interface-name") == "wlan1" and fields.get("802-11-wireless.mode") == "ap":
+            _logger.info(f"Renaming legacy access point profile {name!r} to {CONNECTION_NAME!r}")
+            run_privileged("nmcli", "connection", "modify", name, "connection.id", CONNECTION_NAME)
+            return True
+    return False
 
 
 def _install_system_files() -> None:
