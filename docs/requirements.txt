@@ -1,4 +1,1 @@
-jinja2
-python-markdown-math
 zensical
-mkdocs-material
