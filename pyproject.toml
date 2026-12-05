@@ -7,30 +7,30 @@ readme = "readme.md"
 requires-python = ">= 3.13"
 
 dependencies = [
-    "gitpython>=3.1.59",
+    "gitpython>=3.2.1",
     "requests>=2.34.2",
     "sumup==0.4.3",
-    "pyyaml>=6.0.3",
-    "typer>=0.27.1",
+    "pyyaml>=6.0.4",
+    "typer>=0.29.3",
     "pyfiglet>=1.0.4",
-    "pillow>=12.3.0",
+    "pillow>=13.0.0",
     "psutil>=7.2.2",
     "distro>=1.9.0",
-    "fastapi[standard]>=0.141.1",
-    "uvicorn>=0.52.1",
-    "sse-starlette>=3.4.8",
-    "python-periphery>=2.4.1",
-    "sqlalchemy>=2.0.52",
-    "alembic>=1.19.1",
-    "pulp[highs]>=3.3.2",
-    "stamina>=26.1.0",
+    "fastapi[standard]>=0.165.0",
+    "uvicorn>=0.55.0",
+    "sse-starlette>=3.7.1",
+    "python-periphery>=2.5.0",
+    "sqlalchemy>=2.1.9",
+    "alembic>=1.20.1",
+    "pulp[highs]>=4.3.1",
+    "stamina>=26.2.0",
     "adafruit-circuitpython-mcp230xx>=2.6.2",
     "adafruit-circuitpython-pcf8574>=1.0.17",
     "adafruit-circuitpython-busdevice>=5.2.17",
     "adafruit-circuitpython-motorkit>=1.6.21",
     "rpimotorlib>=4.0.0",
     "cedargrove-nau7802>=2.1.4",
-    "inquirerprompt>=0.5.0",
+    "inquirerprompt>=0.6.0",
     "mfrc522>=0.0.7 ; sys_platform == 'linux'",
     "spidev>=3.8 ; sys_platform == 'linux'",
     "rpi-ws281x>=5.0.0 ; sys_platform == 'linux'",
@@ -45,27 +45,27 @@ pi-hardware = [
   # gpiozero backend, required on Pi 5; needs liblgpio-dev to build on Python 3.13 (no cp313 wheels yet)
   "lgpio>=0.2.2 ; sys_platform == 'linux' and platform_machine == 'aarch64'",
   # Blinka 10+ imports gpiod for `board` on every Pi; without it all I2C devices are disabled
-  "gpiod>=2.2.2,<3 ; sys_platform == 'linux' and platform_machine == 'aarch64'",
+  "gpiod>=2.6.0,<3 ; sys_platform == 'linux' and platform_machine == 'aarch64'",
 ]
 dev = [
-  "ipykernel>=7.3.0",
-  "pytest>=9.1.1",
+  "ipykernel>=7.4.0",
+  "pytest>=9.2.0",
   "pytest-cov>=7.1.0",
-  "pre-commit>=4.6.2",
+  "pre-commit>=4.7.0",
   "ty==1.0.0",
-  "ruff>=0.16.2",
-  "zensical>=0.0.59",
+  "ruff>=0.17.6",
+  "zensical>=0.1.4",
 ]
 
 [project.optional-dependencies]
 v1 = [
-    "pyqt6>=6.10.1",
+    "pyqt6>=6.12.0",
     "pyqtwaitingspinner>=1.2.6",
     "qtawesome>=1.4.2",
     "qtsass>=0.4.0",
 ]
 nfc = [
-  "pyscard>=2.3.1",
+  "pyscard>=2.3.2",
 ]
 
 [tool.uv]

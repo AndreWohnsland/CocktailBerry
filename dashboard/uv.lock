@@ -243,15 +243,15 @@ frontend = [
 
 [package.metadata]
 requires-dist = [
-    { name = "dash", marker = "extra == 'frontend'", specifier = ">=4.1.0" },
-    { name = "fastapi", marker = "extra == 'backend'", specifier = ">=0.136.1" },
-    { name = "gunicorn", marker = "extra == 'frontend'", specifier = ">=26.0.0" },
-    { name = "pandas", marker = "extra == 'frontend'", specifier = ">=3.0.2" },
-    { name = "plotly", marker = "extra == 'frontend'", specifier = ">=6.7.0" },
-    { name = "python-dotenv", specifier = ">=1.2.2" },
-    { name = "pyyaml", specifier = ">=6.0.3" },
-    { name = "requests", marker = "extra == 'frontend'", specifier = ">=2.33.1" },
-    { name = "uvicorn", marker = "extra == 'backend'", specifier = ">=0.46.0" },
+    { name = "dash", marker = "extra == 'frontend'", specifier = ">=4.5.2" },
+    { name = "fastapi", marker = "extra == 'backend'", specifier = ">=0.165.0" },
+    { name = "gunicorn", marker = "extra == 'frontend'", specifier = ">=27.0.1" },
+    { name = "pandas", marker = "extra == 'frontend'", specifier = ">=3.1.2" },
+    { name = "plotly", marker = "extra == 'frontend'", specifier = ">=7.2.0" },
+    { name = "python-dotenv", specifier = ">=1.2.4" },
+    { name = "pyyaml", specifier = ">=6.0.4" },
+    { name = "requests", marker = "extra == 'frontend'", specifier = ">=2.34.2" },
+    { name = "uvicorn", marker = "extra == 'backend'", specifier = ">=0.55.0" },
 ]
 provides-extras = ["backend", "frontend"]
 
