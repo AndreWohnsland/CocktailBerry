@@ -504,7 +504,7 @@ wheels = [
 
 [[package]]
 name = "cocktailberry"
-version = "4.11.0"
+version = "5.0.0"
 source = { virtual = "." }
 default-groups = ["dev", "pi-hardware"]
 dependencies = [
