@@ -145,7 +145,8 @@ class Migrator:
                 _migrate_normal_led_to_split_variants,
             ],
             "4.9.0": [_raise_nginx_upload_limit],
-            "4.11.0": [migrate_watchtower_image, access_point.refresh_installation],
+            "4.11.0": [migrate_watchtower_image],
+            "5.0.1": [access_point.refresh_installation],
         }
 
         for version, actions in version_actions.items():
