@@ -1,14 +1,11 @@
 import type React from 'react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FaQuestion } from 'react-icons/fa';
 import { MdNoDrinks } from 'react-icons/md';
 import Modal from 'react-modal';
 import { useCocktails } from '../../api/cocktails';
-import { API_URL } from '../../api/common';
 import { usePaymentWebSocket } from '../../api/payment';
 import { useConfig } from '../../providers/ConfigProvider';
-import { useRestrictedMode } from '../../providers/RestrictedModeProvider';
 import { useWaiter } from '../../providers/WaiterProvider';
 import type { Cocktail } from '../../types/models';
 import ErrorComponent from '../common/ErrorComponent';
@@ -18,17 +15,18 @@ import SearchBar from '../common/SearchBar';
 import UserDisplay from '../common/UserDisplay';
 import WaiterDisplay from '../common/WaiterDisplay';
 import CocktailSelection from './CocktailSelection';
+import CocktailTile from './CocktailTile';
 import RandomCocktailSelection from './RandomCocktailSelection';
 import SingleIngredientSelection from './SingleIngredientSelection';
+import { formatPrice } from './utils';
 
 const CocktailList: React.FC = () => {
   const { config } = useConfig();
-  const { restrictedModeActive } = useRestrictedMode();
   const { data: cocktails, error, isLoading } = useCocktails(true, config.MAKER_MAX_HAND_INGREDIENTS ?? 0);
   const [selectedCocktail, setSelectedCocktail] = useState<Cocktail | null>(null);
   const [singleIngredientOpen, setSingleIngredientOpen] = useState(false);
   const [randomCocktailOpen, setRandomCocktailOpen] = useState(false);
-  const [search, setSearch] = useState<string | null>(null);
+  const [search, setSearch] = useState('');
   const [showOnlyVirginPossible, setShowOnlyVirginPossible] = useState(false);
   const { t } = useTranslation();
 
@@ -85,125 +83,98 @@ const CocktailList: React.FC = () => {
         cocktail.ingredients.some((ingredient) => ingredient.name.toLowerCase().includes(search.toLowerCase())),
     );
   }
-  if (search !== null && showOnlyVirginPossible) {
+  if (showOnlyVirginPossible) {
     displayedCocktails = displayedCocktails?.filter((cocktail) => cocktail.virgin_available || cocktail.only_virgin);
     displayedCocktails = displayedCocktails?.map((cocktail) => {
       return { ...cocktail, only_virgin: true };
     });
   }
 
+  const sortedCocktails = [...(displayedCocktails ?? [])].sort((a, b) => a.name.localeCompare(b.name));
+
   const virginToggleButton = (
     <button
       type='button'
       onClick={() => setShowOnlyVirginPossible(!showOnlyVirginPossible)}
-      className={`h-10 w-10 flex items-center justify-center p-2 border! pointer-events-auto ${
-        showOnlyVirginPossible ? 'button-secondary' : 'button-primary'
+      aria-pressed={showOnlyVirginPossible}
+      className={`h-control min-h-0 shrink-0 px-3 rounded-xl! flex items-center gap-1.5 text-caption ${
+        showOnlyVirginPossible ? 'button-secondary-filled' : 'button-primary'
       }`}
     >
-      <MdNoDrinks size={20} />
+      <MdNoDrinks aria-hidden size={20} />
+      {t('cocktails.alcoholFree')}
     </button>
   );
 
+  const tileBadge = (cocktail: Cocktail, isNotAllowed: boolean) => {
+    if (isNotAllowed) return t('cocktails.notAvailable');
+    if (cocktail.only_virgin) return t('cocktails.alcoholFree');
+    if (cocktail.virgin_available) return t('cocktails.virginOption');
+    return undefined;
+  };
+
+  const tilePrice = (cocktail: Cocktail) => {
+    const prices = cocktail.servings
+      .map((serving) => (cocktail.only_virgin ? serving.virgin_price : serving.price))
+      .filter((price) => price !== null);
+    if (prices.length === 0) return undefined;
+    const lowest = formatPrice(Math.min(...prices));
+    return new Set(prices).size > 1 ? t('cocktails.priceFrom', { price: lowest }) : lowest;
+  };
+
   return (
-    <div className='px-2 w-full max-w-7xl'>
-      <div className={`w-full h-10 mb-2 sticky z-10 ${restrictedModeActive ? 'top-1' : 'top-10'}`}>
+    <div className='w-full max-w-5xl px-3 sm:px-4 pb-4'>
+      <div className='flex flex-wrap items-center gap-2 py-2.5 sm:py-3'>
         {config.PAYMENT_TYPE === 'CocktailBerry' && <UserDisplay user={user} />}
         {config.WAITER_MODE && <WaiterDisplay waiter={effectiveWaiter} />}
-        <div className='absolute right-0 top-0 w-full pointer-events-none'>
-          <SearchBar
-            search={search}
-            tabBarVisible={!restrictedModeActive}
-            setSearch={setSearch}
-            afterInput={virginToggleButton}
-          />
-        </div>
+        <SearchBar
+          search={search}
+          setSearch={setSearch}
+          trailing={virginToggleButton}
+          className='grow basis-full sm:basis-60'
+        />
       </div>
-      <div className='flex flex-wrap gap-3 justify-center items-center w-full mb-4'>
-        {config.MAKER_RANDOM_COCKTAIL && displayedCocktails && displayedCocktails.length > 0 && !search && (
-          <button
-            className='pressable border-2 border-primary active:border-secondary rounded-xl box-border overflow-hidden min-w-56 max-w-64 basis-1 grow text-xl font-bold bg-primary active:bg-secondary text-on-primary active:text-on-secondary'
+      <div className='grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:gap-5 short:grid-cols-5 short:gap-2.5'>
+        {config.MAKER_RANDOM_COCKTAIL && sortedCocktails.length > 0 && !search && (
+          <CocktailTile
+            name={t('cocktails.randomCocktail')}
+            image='/static/user/random.jpg'
+            fallbackImage='/static/default/default.jpg'
             onClick={() => setRandomCocktailOpen(true)}
-            type='button'
-          >
-            <p className='text-center py-1 flex items-center justify-center'>
-              <FaQuestion className='mr-2' />
-              {t('cocktails.randomCocktail')}
-            </p>
-            <div className='relative w-full' style={{ paddingTop: '100%' }}>
-              <img
-                src={`${API_URL}/static/user/random.jpg`}
-                onError={(e) => {
-                  e.currentTarget.onerror = null;
-                  e.currentTarget.src = `${API_URL}/static/default/default.jpg`;
-                }}
-                alt={t('cocktails.randomCocktail')}
-                className='absolute top-0 left-0 w-full h-full object-cover'
-              />
-            </div>
-          </button>
+          />
         )}
-        {displayedCocktails
-          ?.sort((a, b) => a.name.localeCompare(b.name))
-          .map((cocktail) => {
-            const isNotAllowed = config.PAYMENT_TYPE === 'CocktailBerry' && !cocktail.is_allowed;
-            const shouldHide = isNotAllowed && !config.PAYMENT_SHOW_NOT_POSSIBLE;
+        {sortedCocktails.map((cocktail) => {
+          const isNotAllowed = config.PAYMENT_TYPE === 'CocktailBerry' && !cocktail.is_allowed;
+          if (isNotAllowed && !config.PAYMENT_SHOW_NOT_POSSIBLE) {
+            return null;
+          }
 
-            if (shouldHide) {
-              return null;
-            }
-
-            return (
-              <button
-                key={cocktail.id}
-                className={`border-2 rounded-xl box-border overflow-hidden min-w-56 max-w-64 basis-1 grow text-xl font-bold ${
-                  isNotAllowed
-                    ? 'border-neutral bg-neutral text-on-neutral opacity-50 cursor-not-allowed'
-                    : 'pressable border-primary active:border-secondary bg-primary active:bg-secondary text-on-primary active:text-on-secondary cursor-pointer'
-                }`}
-                onClick={() => !isNotAllowed && setSelectedCocktail(cocktail)}
-                type='button'
-              >
-                <p className='text-center py-1 flex items-center justify-center'>
-                  {(cocktail.virgin_available || cocktail.only_virgin) && (
-                    <MdNoDrinks
-                      className={`mr-2 ${cocktail.only_virgin && 'border-2 border-background rounded-full'}`}
-                    />
-                  )}
-                  {cocktail.name}
-                </p>
-                <div className='relative w-full' style={{ paddingTop: '100%' }}>
-                  <img
-                    src={`${API_URL}${cocktail.image}`}
-                    alt={cocktail.name}
-                    className='absolute top-0 left-0 w-full h-full object-cover'
-                  />
-                </div>
-              </button>
-            );
-          })}
+          return (
+            <CocktailTile
+              key={cocktail.id}
+              name={cocktail.name}
+              image={cocktail.image}
+              badge={tileBadge(cocktail, isNotAllowed)}
+              price={tilePrice(cocktail)}
+              unavailable={isNotAllowed}
+              onClick={() => setSelectedCocktail(cocktail)}
+            />
+          );
+        })}
         {config.MAKER_ADD_SINGLE_INGREDIENT && config.PAYMENT_TYPE === 'Disabled' && (
-          <button
-            className='pressable border-2 border-primary active:border-secondary rounded-xl box-border overflow-hidden min-w-56 max-w-64 basis-1 grow text-xl font-bold bg-primary active:bg-secondary text-on-primary active:text-on-secondary'
+          <CocktailTile
+            name={t('cocktails.singleIngredient')}
+            image='/static/default/ingredient.jpg'
             onClick={() => setSingleIngredientOpen(true)}
-            type='button'
-          >
-            <p className='text-center py-1 flex items-center justify-center'>{t('cocktails.singleIngredient')}</p>
-            <div className='relative w-full' style={{ paddingTop: '100%' }}>
-              <img
-                src={`${API_URL}/static/default/ingredient.jpg`}
-                alt='Single Ingredient'
-                className='absolute top-0 left-0 w-full h-full object-cover'
-              />
-            </div>
-          </button>
+          />
         )}
       </div>
 
       <Modal
         isOpen={!!selectedCocktail}
         onRequestClose={handleCloseModal}
-        contentLabel='Cocktail Details'
-        className='modal'
+        contentLabel={selectedCocktail?.name}
+        className='modal framed'
         overlayClassName='overlay z-20'
         preventScroll={true}
       >
@@ -211,26 +182,21 @@ const CocktailList: React.FC = () => {
           <CocktailSelection
             selectedCocktail={selectedCocktail}
             handleCloseModal={handleCloseModal}
-            cocktails={displayedCocktails?.sort((a, b) => a.name.localeCompare(b.name)) || []}
+            cocktails={sortedCocktails}
             setSelectedCocktail={setSelectedCocktail}
           />
         )}
       </Modal>
-      <Modal isOpen={singleIngredientOpen} className='modal slim' overlayClassName='overlay z-20' preventScroll={true}>
-        <SingleIngredientSelection onClose={() => setSingleIngredientOpen(false)} />
-      </Modal>
+      <SingleIngredientSelection isOpen={singleIngredientOpen} onClose={() => setSingleIngredientOpen(false)} />
       <Modal
         isOpen={randomCocktailOpen}
         onRequestClose={() => setRandomCocktailOpen(false)}
-        contentLabel='Random Cocktail'
-        className='modal'
+        contentLabel={t('cocktails.randomCocktail')}
+        className='modal framed'
         overlayClassName='overlay z-20'
         preventScroll={true}
       >
-        <RandomCocktailSelection
-          handleCloseModal={() => setRandomCocktailOpen(false)}
-          cocktails={displayedCocktails || []}
-        />
+        <RandomCocktailSelection handleCloseModal={() => setRandomCocktailOpen(false)} cocktails={sortedCocktails} />
       </Modal>
     </div>
   );

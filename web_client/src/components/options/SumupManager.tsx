@@ -7,12 +7,11 @@ import { useConfig } from '../../providers/ConfigProvider';
 import type { SumupReader } from '../../types/models';
 import { confirmAndExecute, executeAndShow } from '../../utils';
 import Button from '../common/Button';
+import Chip from '../common/Chip';
 import ErrorComponent from '../common/ErrorComponent';
 import ItemCard from '../common/ItemCard';
 import LoadingData from '../common/LoadingData';
-import TextHeader from '../common/TextHeader';
 import TextInput from '../common/TextInput';
-import TileButton from '../common/TileButton';
 
 const SumupManager: React.FC = () => {
   const { data: readers, isLoading, error, refetch } = useSumupReaders();
@@ -64,57 +63,29 @@ const SumupManager: React.FC = () => {
   const isFormValid = name.trim() !== '' && pairingCode.trim() !== '';
 
   return (
-    <div className='p-4 w-full max-w-3xl'>
-      <TextHeader text={t('sumup.manageSumup')} />
-
-      <form onSubmit={handleCreate} className='border border-primary p-4 rounded-xl mb-4'>
-        <h3 className='text-lg text-secondary font-semibold mb-4'>{t('sumup.createReader')}</h3>
-        <div className='grid grid-cols-1 md:grid-cols-2 gap-4 mb-4'>
-          <TextInput value={name} large handleInputChange={setName} placeholder={t('sumup.readerNamePlaceholder')} />
-          <TextInput
-            value={pairingCode}
-            large
-            handleInputChange={setPairingCode}
-            placeholder={t('sumup.pairingCodePlaceholder')}
-          />
-        </div>
-        <TileButton
-          label={isCreating ? t('sumup.creating') : t('sumup.create')}
-          icon={FaPlus}
-          textSize='md'
-          filled
-          disabled={!isFormValid || isCreating}
-          onClick={handleCreate}
-        />
-      </form>
-
-      <div className='grid grid-cols-1 gap-2'>
-        {readers?.length === 0 && <p className='text-neutral text-center'>{t('sumup.noReaders')}</p>}
+    <div className='flex flex-col gap-4 w-full max-w-xl p-3 pt-4'>
+      <div className='flex flex-col gap-2'>
+        {readers?.length === 0 && <p className='text-muted'>{t('sumup.noReaders')}</p>}
         {readers?.map((reader) => {
           const isActive = reader.id === activeReaderId;
           return (
             <ItemCard
               key={reader.id}
               title={reader.name}
-              subtitle={isActive ? t('sumup.activeReader') : undefined}
               highlighted={isActive}
               actions={
                 <>
-                  {!isActive && (
-                    <Button
-                      filled
-                      icon={FaCheck}
-                      label={t('sumup.use')}
-                      className='px-4'
-                      onClick={() => handleUse(reader)}
-                    />
+                  {isActive ? (
+                    <Chip tone='highlight'>{t('sumup.activeReader')}</Chip>
+                  ) : (
+                    <Button icon={FaCheck} label={t('sumup.use')} className='px-3' onClick={() => handleUse(reader)} />
                   )}
                   <Button
                     style='danger'
-                    filled
                     icon={FaTrashAlt}
-                    label={t('delete')}
-                    className='px-4'
+                    label=''
+                    aria-label={t('delete')}
+                    className='w-action'
                     onClick={() => handleDelete(reader)}
                   />
                 </>
@@ -123,6 +94,35 @@ const SumupManager: React.FC = () => {
           );
         })}
       </div>
+
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          handleCreate();
+        }}
+      >
+        <ItemCard title={t('sumup.createReader')}>
+          <TextInput
+            label={t('sumup.readerName')}
+            value={name}
+            handleInputChange={setName}
+            placeholder={t('sumup.readerNamePlaceholder')}
+          />
+          <TextInput
+            label={t('sumup.pairingCode')}
+            value={pairingCode}
+            handleInputChange={setPairingCode}
+            placeholder={t('sumup.pairingCodePlaceholder')}
+          />
+          <Button
+            type='submit'
+            filled
+            icon={FaPlus}
+            label={isCreating ? t('sumup.creating') : t('sumup.create')}
+            disabled={!isFormValid || isCreating}
+          />
+        </ItemCard>
+      </form>
     </div>
   );
 };

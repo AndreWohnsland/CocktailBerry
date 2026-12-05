@@ -75,8 +75,11 @@ async def update_bottle(bottle_id: int, ingredient_id: int, amount: int | None =
     if amount is not None:
         DBC.set_ingredient_level_to_value(ingredient_id, amount)
     DBC.set_bottle_at_slot(ingredient_id, bottle_id)
+    ingredient = DBC.get_ingredient(ingredient_id)
     return ApiMessage(
-        message=DH.get_translation("bottle_updated", bottle_id=bottle_id, amount=amount, ingredient_id=ingredient_id)
+        message=DH.get_translation(
+            "bottle_updated", bottle_id=bottle_id, amount=amount, ingredient=ingredient.name if ingredient else "-"
+        )
     )
 
 

@@ -1,30 +1,42 @@
-import Button from '../common/Button';
 import { getServingSizeIconIndex, servingSizeIcons } from './utils';
 
+export interface ServingOption {
+  amount: number;
+  /** Replaces the amount as button text. */
+  label?: string;
+  price?: string;
+}
+
 interface ServingSizeButtonsProps {
-  servingSizes: number[];
+  servings: ServingOption[];
   onSelect: (amount: number) => void;
-  getLabel?: (amount: number) => string | number;
   disabled?: boolean;
 }
 
-const ServingSizeButtons = ({ servingSizes, onSelect, getLabel, disabled }: ServingSizeButtonsProps) => {
-  const sorted = [...servingSizes].sort((a, b) => a - b);
+const ServingSizeButtons = ({ servings, onSelect, disabled }: ServingSizeButtonsProps) => {
+  const sorted = [...servings].sort((a, b) => a.amount - b.amount);
   return (
-    <div className='flex justify-center items-end w-full mt-auto gap-2 sm:mb-0 mb-2'>
-      {sorted.map((amount, index) => (
-        <Button
-          label={getLabel ? getLabel(amount) : amount}
-          filled
-          key={amount}
-          onClick={() => onSelect(amount)}
-          textSize='lg'
-          className='w-full'
-          icon={servingSizeIcons[getServingSizeIconIndex(index, sorted.length)]}
-          iconSize={25}
-          disabled={disabled}
-        />
-      ))}
+    <div className='grid grid-flow-col auto-cols-fr gap-2 w-full'>
+      {sorted.map(({ amount, label, price }, index) => {
+        const Icon = servingSizeIcons[getServingSizeIconIndex(index, sorted.length)];
+        return (
+          <button
+            type='button'
+            key={amount}
+            onClick={() => onSelect(amount)}
+            disabled={disabled}
+            className={`button-primary-filled min-h-14 min-w-0 px-1 flex flex-col items-center justify-center gap-1 ${
+              disabled ? 'disabled' : ''
+            }`}
+          >
+            <span className='flex items-center gap-2 text-title leading-none'>
+              <Icon aria-hidden size={22} className='shrink-0' />
+              {label ?? amount}
+            </span>
+            {price && <span className='text-caption font-semibold leading-none'>{price}</span>}
+          </button>
+        );
+      })}
     </div>
   );
 };

@@ -5,6 +5,8 @@ import { TbGlassChampagne } from 'react-icons/tb';
 
 export const FALLBACK_SERVING_SIZES = [200, 250, 300];
 
+export const formatPrice = (price: number): string => `${price.toFixed(2)} €`;
+
 export const servingSizeIcons = [TbGlassChampagne, FaWineGlassAlt, FaGlassMartiniAlt, PiPintGlassFill, ImMug];
 
 /** Pick a centered icon from `servingSizeIcons` for the given button index. */

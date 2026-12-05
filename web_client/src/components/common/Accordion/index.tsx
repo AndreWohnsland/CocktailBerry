@@ -14,7 +14,7 @@ const Accordion: React.FC<AccordionProps> = ({ title, children }) => {
       <button
         type='button'
         className={`flex justify-between items-center p-2 cursor-pointer w-full text-left ${
-          isOpen ? 'text-secondary' : 'text-primary'
+          isOpen ? 'text-secondary-text' : 'text-content'
         }`}
         onClick={() => setIsOpen(!isOpen)}
         aria-expanded={isOpen}
@@ -24,7 +24,7 @@ const Accordion: React.FC<AccordionProps> = ({ title, children }) => {
           className={`transition-[rotate] duration-150 ease-[cubic-bezier(0.2,0,0,1)] ${isOpen ? 'rotate-90' : ''}`}
         />
       </button>
-      {isOpen && <div className='p-2 pt-0 pb-4'>{children}</div>}
+      {isOpen && <div className='px-2 pb-2'>{children}</div>}
     </div>
   );
 };

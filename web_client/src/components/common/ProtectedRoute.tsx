@@ -13,6 +13,8 @@ interface ProtectedRouteProps {
   authMethod: (password: number) => Promise<{ message: string }>;
   isProtected?: boolean;
   showNfcHint?: boolean;
+  /** Shown next to the password prompt. */
+  whenLocked?: React.ReactNode;
 }
 
 export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
@@ -22,15 +24,19 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
   authMethod,
   isProtected = true,
   showNfcHint = false,
+  whenLocked,
 }) => {
   if (isProtected) {
     return (
-      <PasswordPage
-        passwordName={passwordName}
-        setAuthenticated={setAuthenticated}
-        authMethod={authMethod}
-        showNfcHint={showNfcHint}
-      />
+      <>
+        <PasswordPage
+          passwordName={passwordName}
+          setAuthenticated={setAuthenticated}
+          authMethod={authMethod}
+          showNfcHint={showNfcHint}
+        />
+        {whenLocked}
+      </>
     );
   }
 
@@ -40,6 +46,7 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
 interface MakerPasswordProtectedProps {
   children: React.ReactNode;
   tabNumber: number;
+  whenLocked?: React.ReactNode;
 }
 
 const waiterHasPermissionForTab = (waiter: Waiter | null | undefined, tabNumber: number): boolean => {
@@ -56,7 +63,7 @@ const waiterHasPermissionForTab = (waiter: Waiter | null | undefined, tabNumber:
   return permissionByTab[tabNumber] ?? false;
 };
 
-export const MakerPasswordProtected: React.FC<MakerPasswordProtectedProps> = ({ children, tabNumber }) => {
+export const MakerPasswordProtected: React.FC<MakerPasswordProtectedProps> = ({ children, tabNumber, whenLocked }) => {
   const { config } = useConfig();
   const isProtected = config.UI_LOCKED_TABS[tabNumber];
   const { makerAuthenticated, setMakerAuthenticated, setMakerPassword } = useAuth();
@@ -73,6 +80,7 @@ export const MakerPasswordProtected: React.FC<MakerPasswordProtectedProps> = ({ 
     <ProtectedRoute
       isProtected={hasPassword && isProtected && !makerAuthenticated && !waiterCanBypass}
       showNfcHint={shouldCheckWaiter}
+      whenLocked={whenLocked}
       setAuthenticated={(password: number) => {
         setMakerAuthenticated(true);
         setMakerPassword(password);
@@ -87,9 +95,10 @@ export const MakerPasswordProtected: React.FC<MakerPasswordProtectedProps> = ({ 
 
 interface MasterPasswordProtectedProps {
   children: React.ReactNode;
+  whenLocked?: React.ReactNode;
 }
 
-export const MasterPasswordProtected: React.FC<MasterPasswordProtectedProps> = ({ children }) => {
+export const MasterPasswordProtected: React.FC<MasterPasswordProtectedProps> = ({ children, whenLocked }) => {
   const { config } = useConfig();
   const { masterAuthenticated, setMasterAuthenticated, setMasterPassword } = useAuth();
   const hasPassword = config.UI_MASTERPASSWORD;
@@ -105,6 +114,7 @@ export const MasterPasswordProtected: React.FC<MasterPasswordProtectedProps> = (
     <ProtectedRoute
       isProtected={hasPassword && !masterAuthenticated && !waiterCanBypass}
       showNfcHint={shouldCheckWaiter}
+      whenLocked={whenLocked}
       setAuthenticated={(password: number) => {
         setMasterAuthenticated(true);
         setMasterPassword(password);

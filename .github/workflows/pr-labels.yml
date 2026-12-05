@@ -1,9 +1,8 @@
----
 name: PR Labels
 run-name: 🏷️ Label check — ${{ github.event.pull_request.title }}
 
 on:
-  pull_request_target:
+  pull_request:
     types:
       - opened
       - labeled
@@ -12,19 +11,27 @@ on:
 
 permissions:
   contents: read
-  pull-requests: write
 
 jobs:
   pr_labels:
     name: Verify
     runs-on: ubuntu-latest
     steps:
-      - name: 🏷 Verify PR has a valid label
-        uses: jesusvasquez333/verify-pr-label-action@657d111bbbe13e22bbd55870f1813c699bde1401 # v1.4.0
+      - name: ⤵️ Check out the release drafter config
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          pull-request-number: "${{ github.event.pull_request.number }}"
-          github-token: "${{ secrets.GITHUB_TOKEN }}"
-          valid-labels: >-
-            breaking-change, bugfix, documentation, enhancement,
-            refactor, performance, new-feature, maintenance, ci, dependencies
-          disable-reviews: true
+          sparse-checkout: .github/release-drafter.yml
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      # a PR needs a label that puts it into a release notes section
+      - name: 🏷 Verify PR has a valid label
+        env:
+          PR_LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
+        run: |
+          VALID_LABELS=$(yq -o=json -I=0 '[.categories[].labels[]]' .github/release-drafter.yml)
+          if jq -e --argjson valid "$VALID_LABELS" 'any(.[]; IN($valid[]))' <<< "$PR_LABELS" > /dev/null; then
+            echo "Valid label found: $PR_LABELS"
+          else
+            echo "::error::Add one of these labels to the PR: $VALID_LABELS"
+            exit 1
+          fi

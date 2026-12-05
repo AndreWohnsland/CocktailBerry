@@ -1958,7 +1958,24 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@vitest/browser@npm:^5.1.0":
+"@vitest/browser-playwright@npm:5.1.0":
+  version: 5.1.0
+  resolution: "@vitest/browser-playwright@npm:5.1.0"
+  dependencies:
+    "@vitest/browser": "npm:5.1.0"
+    "@vitest/mocker": "npm:5.1.0"
+    tinyrainbow: "npm:^3.2.0"
+  peerDependencies:
+    playwright: "*"
+    vitest: 5.1.0
+  peerDependenciesMeta:
+    playwright:
+      optional: false
+  checksum: 10c0/c16b5d7cd30d2f6920e38042be6bf68f99111685042416b385df23b433dbf0259236f08534a33b0596d2e498899eac1e27a43fe96f71a91b83072d5c09222155
+  languageName: node
+  linkType: hard
+
+"@vitest/browser@npm:5.1.0, @vitest/browser@npm:^5.1.0":
   version: 5.1.0
   resolution: "@vitest/browser@npm:5.1.0"
   dependencies:
@@ -2436,6 +2453,7 @@ __metadata:
     "@types/react-modal": "npm:^3.16.3"
     "@vitejs/plugin-react": "npm:^6.3.0"
     "@vitest/browser": "npm:^5.1.0"
+    "@vitest/browser-playwright": "npm:5.1.0"
     "@vitest/coverage-v8": "npm:^5.1.0"
     axios: "npm:^1.21.1"
     globals: "npm:^17.14.0"

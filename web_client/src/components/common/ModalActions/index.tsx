@@ -31,19 +31,13 @@ const ModalActions = ({
 }: ModalActionsProps) => {
   return (
     <>
-      <Button
-        style='danger'
-        filled
-        icon={deleteIcon}
-        label={deleteLabel}
-        disabled={deleteDisabled}
-        onClick={onDelete}
-      />
+      <Button style='danger' icon={deleteIcon} label={deleteLabel} disabled={deleteDisabled} onClick={onDelete} />
       <Button
         filled
         icon={isNew ? createIcon : saveIcon}
         label={isNew ? createLabel : saveLabel}
         disabled={saveDisabled}
+        className='grow sm:grow-0 sm:min-w-64'
         onClick={onSave}
       />
     </>

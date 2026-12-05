@@ -2,52 +2,20 @@ import type { IconType } from 'react-icons';
 
 interface TileButtonProps {
   label: string;
-  style?: 'primary' | 'secondary' | 'neutral';
-  filled?: boolean;
-  textSize?: 'sm' | 'md' | 'lg';
-  icon?: IconType;
-  iconSize?: number;
-  className?: string;
-  passive?: boolean;
-  disabled?: boolean;
-  onClick?: () => void;
+  icon: IconType;
+  onClick: () => void;
 }
-const TileButton = ({
-  label,
-  style = 'primary',
-  className,
-  icon: Icon,
-  iconSize = 20,
-  textSize = 'sm',
-  passive = false,
-  disabled = false,
-  filled = false,
-  ...props
-}: TileButtonProps) => {
-  const textMapping = {
-    sm: 'text-base',
-    md: 'text-lg',
-    lg: 'text-xl',
-  };
-  const textSizeClass = textMapping[textSize];
-  const extraClasses = [
-    `button-${style}${filled ? '-filled' : ''}`,
-    passive && 'passive',
-    disabled && 'disabled',
-    textSizeClass,
-    className,
-  ]
-    .filter(Boolean)
-    .join(' ');
+
+const TileButton = ({ label, icon: Icon, onClick }: TileButtonProps) => {
   return (
     <button
       type='button'
-      className={`p-2 py-4 w-full flex justify-center items-center ${extraClasses}`}
-      disabled={disabled}
-      {...props}
+      onClick={onClick}
+      // on the phone the icon sits above the label, so one-line and two-line labels look the same
+      className='flex flex-col topbar:flex-row items-center justify-center gap-1 topbar:gap-2.5 w-full min-h-18 topbar:min-h-16 px-2.5 py-1 rounded-xl border-2 border-primary bg-surface text-content font-bold text-center pressable'
     >
-      {Icon && <Icon className='mr-2' size={iconSize} />}
-      {label}
+      <Icon size={22} aria-hidden='true' className='shrink-0' />
+      <span className='min-w-0 leading-tight hyphens-auto wrap-break-word'>{label}</span>
     </button>
   );
 };

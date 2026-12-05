@@ -1,15 +1,14 @@
 import type React from 'react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import Modal from 'react-modal';
+import { FaChevronDown, FaPen } from 'react-icons/fa';
 import { updateBottle } from '../../api/bottles';
 import type { Bottle, Ingredient } from '../../types/models';
 import { errorToast, executeAndShow } from '../../utils';
-import Button from '../common/Button';
-import CloseButton from '../common/CloseButton';
 import DropDown from '../common/DropDown';
-import MinMaxInput from '../common/MinMaxInput';
-import ProgressBar from '../common/ProgressBar';
+import BottleLevelSheet from './BottleLevelSheet';
+
+const LOW_BELOW_PERCENT = 20;
 
 interface BottleProps {
   bottle: Bottle;
@@ -26,43 +25,27 @@ const BottleComponent: React.FC<BottleProps> = ({
   freeIngredients,
   setFreeIngredients,
 }) => {
-  const [selectedIngredientId, setSelectedIngredientId] = useState(bottle.ingredient?.id ?? 0);
   const [selectedIngredient, setSelectedIngredient] = useState<Ingredient | undefined>(bottle.ingredient);
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [tempFillLevel, setTempFillLevel] = useState(selectedIngredient?.fill_level ?? 0);
+  // a refetch that brings changed data replaces the local selection, the list stays mounted meanwhile
+  const [fetchedIngredient, setFetchedIngredient] = useState(bottle.ingredient);
+  if (bottle.ingredient !== fetchedIngredient) {
+    setFetchedIngredient(bottle.ingredient);
+    setSelectedIngredient(bottle.ingredient);
+  }
+  // the level being edited in the sheet; null while the sheet is closed
+  const [levelDraft, setLevelDraft] = useState<number | null>(null);
   const { t } = useTranslation();
+  const dropDownId = `ingredient-bottle-${bottle.number}`;
 
-  const getClass = () => {
-    let color = 'border-primary text-primary';
-    if (isToggled) {
-      color = 'border-secondary bg-secondary text-on-secondary';
-    }
-    return `max-w-40 px-4 ml-2 border-2 font-bold rounded-lg ${color}`;
+  const fillLevel = Math.max(selectedIngredient?.fill_level ?? 0, 0);
+
+  const saveFillLevel = async () => {
+    if (!selectedIngredient || levelDraft === null) return;
+    const success = await executeAndShow(() => updateBottle(bottle.number, selectedIngredient.id, levelDraft));
+    if (!success) return;
+    setSelectedIngredient({ ...selectedIngredient, fill_level: levelDraft });
+    setLevelDraft(null);
   };
-
-  const openModal = () => {
-    if (!selectedIngredient) return;
-    setTempFillLevel(Math.max(selectedIngredient?.fill_level, 0) ?? 0);
-    setIsModalOpen(true);
-  };
-
-  const closeModal = () => {
-    setIsModalOpen(false);
-  };
-
-  const handleAdjustment = async () => {
-    if (!selectedIngredient) return;
-    executeAndShow(() => updateBottle(bottle.number, selectedIngredient.id, tempFillLevel)).then((success) => {
-      if (!success) return;
-      setSelectedIngredient({ ...selectedIngredient, fill_level: tempFillLevel });
-      setIsModalOpen(false);
-    });
-  };
-
-  const fillPercent = Math.max(
-    Math.round(((selectedIngredient?.fill_level ?? 0) / (selectedIngredient?.bottle_volume ?? 1)) * 100),
-    0,
-  );
 
   const handleSelectionChange = async (value: string) => {
     const newIngredientId = Number.parseInt(value, 10);
@@ -86,7 +69,8 @@ const BottleComponent: React.FC<BottleProps> = ({
     try {
       await updateBottle(bottle.number, newIngredientId);
       setSelectedIngredient(newIngredient);
-      setSelectedIngredientId(newIngredientId);
+      // an empty slot has nothing to renew
+      if (!newIngredient && isToggled) onToggle();
       setFreeIngredients(possibleIngredients);
     } catch (error) {
       console.error('Error updating bottle:', error);
@@ -94,64 +78,81 @@ const BottleComponent: React.FC<BottleProps> = ({
     }
   };
 
+  const fillPercent = selectedIngredient ? Math.round((fillLevel / selectedIngredient.bottle_volume) * 100) : 0;
+
   return (
-    <>
-      <div className='h-full grid grid-cols-2 place-items-stretch gap-2 w-full mb-2 sm:mb-0'>
-        <div className='flex flex-row col-span-2 sm:col-span-1 max-h-20'>
-          <div className='place-content-center text-center text-secondary font-bold text-2xl mx-1 w-12'>
-            {bottle.number}
-          </div>
+    <div
+      className={`flex flex-wrap items-center gap-x-2.5 gap-y-2 min-h-17 p-2 rounded-xl border bg-surface ${isToggled ? 'border-primary' : 'border-border'}`}
+    >
+      <label htmlFor={dropDownId} className='shrink-0 w-7 text-center text-label font-bold text-secondary-text'>
+        {bottle.number}
+      </label>
+      <div className='relative grow self-stretch min-w-0 flex flex-col justify-center gap-0.5 rounded-sm has-[select:focus-visible:not([data-pointer])]:outline-2 has-[select:focus-visible:not([data-pointer])]:outline-secondary'>
+        {/* the native select lies invisibly over the name, so the name reads as a title and the whole text column opens the picker */}
+        <div className='flex items-center gap-1.5 text-label font-bold leading-tight'>
+          <span className={`wrap-anywhere ${selectedIngredient ? '' : 'text-muted'}`}>
+            {selectedIngredient?.name ?? t('bottles.noIngredient')}
+          </span>
+          <FaChevronDown aria-hidden size={12} className='shrink-0 text-muted' />
           <DropDown
-            className='block w-full p-2!'
-            id={`ingredient-bottle-${bottle.number}`}
-            value={selectedIngredientId.toString()}
+            className='absolute inset-0 min-h-0! p-0! opacity-0'
+            id={dropDownId}
+            value={(selectedIngredient?.id ?? 0).toString()}
             allowedValues={[
               ...(selectedIngredient
                 ? [{ value: selectedIngredient.id.toString(), label: selectedIngredient.name }]
                 : []),
-              { value: '0', label: '-' },
+              { value: '0', label: t('bottles.noIngredient') },
               ...freeIngredients
                 .sort((a, b) => a.name.localeCompare(b.name))
                 .map((ingredient) => ({ value: ingredient.id.toString(), label: ingredient.name })),
             ]}
             handleInputChange={handleSelectionChange}
           />
-          <button type='button' onClick={onToggle} className={getClass()}>
-            {t('new')}
-          </button>
         </div>
-        <ProgressBar fillPercent={fillPercent} onClick={openModal} className='col-span-2 sm:col-span-1 max-h-20' />
+        {selectedIngredient && (
+          <span className='text-caption text-secondary-text'>
+            {fillLevel} / {selectedIngredient.bottle_volume} ml · {fillPercent} %
+          </span>
+        )}
       </div>
-      <Modal
-        isOpen={isModalOpen}
-        onRequestClose={closeModal}
-        className='modal slim'
-        overlayClassName='overlay z-20'
-        preventScroll
+      <button
+        type='button'
+        aria-pressed={isToggled}
+        disabled={!selectedIngredient}
+        onClick={onToggle}
+        className={`shrink-0 w-16 h-control border-2 border-primary rounded-lg font-bold pressable ${
+          isToggled ? 'bg-primary text-on-primary' : 'text-content'
+        } ${selectedIngredient ? '' : 'disabled'}`}
       >
-        <div className='px-1 rounded w-full h-full flex flex-col'>
-          <div className='flex justify-between items-center mb-2'>
-            <p className='text-xl font-bold text-secondary'>{selectedIngredient?.name ?? 'Ingredient'}</p>
-            <CloseButton onClick={closeModal} />
-          </div>
-          <div className='w-full h-full flex flex-col px-2'>
-            <p className='text-neutral text-center mt-4'>
-              {t('bottles.adjustHeader', { maximum: selectedIngredient?.bottle_volume })}
-            </p>
-            <div className='grow'></div>
-            <MinMaxInput
-              value={tempFillLevel}
-              onChange={setTempFillLevel}
-              max={selectedIngredient?.bottle_volume ?? 0}
-              delta={50}
-              className='mb-4'
-            />
-            <div className='grow'></div>
-          </div>
-          <Button label={t('save')} filled className='w-full' onClick={handleAdjustment} />
-        </div>
-      </Modal>
-    </>
+        {t('new')}
+      </button>
+      <button
+        type='button'
+        aria-label={t('bottles.adjustLevel', { number: bottle.number })}
+        onClick={() => setLevelDraft(fillLevel)}
+        className={`shrink-0 size-control flex items-center justify-center border-2 border-primary rounded-lg text-content pressable ${selectedIngredient ? '' : 'invisible'}`}
+      >
+        <FaPen aria-hidden size={16} />
+      </button>
+      {selectedIngredient && (
+        <div
+          aria-hidden
+          className={`level-bar basis-full h-1.5 mx-0.5 rounded-full ${fillPercent < LOW_BELOW_PERCENT ? '[--level-bar-color:var(--danger-text-color)]' : ''}`}
+          style={{ '--fill': `${fillPercent}%` } as React.CSSProperties}
+        />
+      )}
+      {selectedIngredient && (
+        <BottleLevelSheet
+          bottleNumber={bottle.number}
+          ingredient={selectedIngredient}
+          fillLevel={levelDraft}
+          onChange={setLevelDraft}
+          onClose={() => setLevelDraft(null)}
+          onSave={saveFillLevel}
+        />
+      )}
+    </div>
   );
 };
 

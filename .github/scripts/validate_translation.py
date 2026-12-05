@@ -1,9 +1,14 @@
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 from typing import Any
+
+# Languages differ in their plural forms (Polish has "few", English does not),
+# so plural variants count as their base key.
+PLURAL_SUFFIX = re.compile(r"_(zero|one|two|few|many|other)$")
 
 
 def github_error_print(
@@ -45,12 +50,14 @@ def flatten_json(nested_json: dict[str, Any], parent_key: str = "", sep: str = "
 
 
 def find_missing_keys(translations: dict[str, Any]) -> dict[str, set[str]]:
-    flattened_translations = {lang: flatten_json(content) for lang, content in translations.items()}
+    flattened_translations = {
+        lang: {PLURAL_SUFFIX.sub("", key) for key in flatten_json(content)} for lang, content in translations.items()
+    }
     all_keys = set().union(*flattened_translations.values())
 
     missing_keys = {}
     for lang, keys in flattened_translations.items():
-        missing = all_keys - set(keys.keys())
+        missing = all_keys - keys
         if missing:
             missing_keys[lang] = sorted(missing)
     return missing_keys

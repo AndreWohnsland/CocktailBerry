@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { FaArrowUp } from 'react-icons/fa';
+import Button from './Button';
 
 export const JumpToTopButton: React.FC = () => {
   const [isVisible, setIsVisible] = useState(false);
+  const { t } = useTranslation();
 
   useEffect(() => {
     const updateVisibility = () => {
@@ -31,14 +34,13 @@ export const JumpToTopButton: React.FC = () => {
   }
 
   return (
-    <div className='sticky-bottom'>
-      <button
-        type='button'
-        onClick={scrollToTop}
-        className='button-primary max-w-20 flex items-center justify-center p-3 m-1 ml-auto pointer-events-auto'
-      >
-        <FaArrowUp size={30} />
-      </button>
-    </div>
+    <Button
+      icon={FaArrowUp}
+      iconSize={24}
+      label=''
+      aria-label={t('scrollToTop')}
+      className='sticky-bottom self-end w-14 m-2 mb-3'
+      onClick={scrollToTop}
+    />
   );
 };

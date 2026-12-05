@@ -12,7 +12,7 @@ const ColorSelect = ({ value, handleInputChange }: ColorSelectProps) => {
         onChange={(e) => handleInputChange(e.target.value)}
         className='w-full min-w-6'
       />
-      <span className='ml-2 w-20 text-neutral'>{value}</span>
+      <span className='ml-2 w-20 text-muted'>{value}</span>
     </div>
   );
 };

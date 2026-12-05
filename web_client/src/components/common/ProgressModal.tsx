@@ -1,14 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { FaCheck, FaCocktail } from 'react-icons/fa';
 import Modal from 'react-modal';
 import { cancelPayment, getCocktailStatus, stopCocktail } from '../../api/cocktails';
 import { useConfig } from '../../providers/ConfigProvider';
 import type { CocktailStatus, HandAddMeasure as HandAddItem, PrepareResult } from '../../types/models';
 import { errorToast } from '../../utils';
 import PreparationFinalize from '../cocktail/PreparationFinalize';
+import Button from './Button';
 import PaymentWaiting from './PaymentWaiting';
-import ProgressBar from './ProgressBar';
-import TextHeader from './TextHeader';
+import ProgressRing from './ProgressRing';
 
 // what the modal is currently doing; the body content and its footer button are picked from this
 type ModalPhase = 'payment' | 'completion' | 'inProgress' | 'closing';
@@ -21,28 +22,15 @@ function getPhase(status: PrepareResult, handAdds: HandAddItem[], message: strin
   return 'closing';
 }
 
-// shared footer button; only the action and label differ between phases
-const FooterButton: React.FC<{ onClick: () => void; label: string; filled?: boolean }> = ({
-  onClick,
-  label,
-  filled = false,
-}) => (
-  <div className='text-center mt-4'>
-    <button
-      type='button'
-      className={`px-4 py-2 button-primary${filled ? '-filled' : ''} w-full max-w-md mx-auto`}
-      onClick={onClick}
-    >
-      {label}
-    </button>
-  </div>
-);
-
 interface ProgressModalProps {
   isOpen: boolean;
   onRequestClose: () => void;
   progress: number;
   displayName: string;
+  /** Picture inside the progress ring; a glass icon stands in without one. */
+  imageSrc?: string;
+  /** Shown under the name, for example the volume. */
+  detail?: string;
   triggerOnClose?: (status: string) => void;
 }
 
@@ -51,6 +39,8 @@ const ProgressModal: React.FC<ProgressModalProps> = ({
   onRequestClose,
   progress,
   displayName,
+  imageSrc,
+  detail,
   triggerOnClose,
 }) => {
   const { config } = useConfig();
@@ -59,6 +49,7 @@ const ProgressModal: React.FC<ProgressModalProps> = ({
   const [currentStatus, setCurrentStatus] = useState<PrepareResult>(initialStatus);
   const [message, setMessage] = useState<string | null>(null);
   const [handAdds, setHandAdds] = useState<HandAddItem[]>([]);
+  const [handAddsResolved, setHandAddsResolved] = useState(false);
   const { t } = useTranslation();
 
   const closeWindow = React.useCallback(
@@ -67,6 +58,7 @@ const ProgressModal: React.FC<ProgressModalProps> = ({
       setCurrentStatus(initialStatus);
       setMessage(null);
       setHandAdds([]);
+      setHandAddsResolved(false);
       onRequestClose();
       if (triggerOnClose) {
         triggerOnClose(finalStatus ?? 'CANCELED');
@@ -136,60 +128,137 @@ const ProgressModal: React.FC<ProgressModalProps> = ({
 
   const phase = getPhase(currentStatus, handAdds, message);
 
-  // one switch over the phase renders the body and its footer button together
-  const renderPhase = () => {
+  // hand-adds need the room for their rows, so the picture shrinks to a thumbnail beside the name
+  const compact = handAdds.length > 0;
+  const picture = imageSrc ? (
+    <img
+      src={imageSrc}
+      alt=''
+      className={`size-full object-cover ${phase === 'payment' ? 'grayscale brightness-60' : ''}`}
+    />
+  ) : (
+    <div className='size-full flex items-center justify-center bg-surface text-muted'>
+      <FaCocktail aria-hidden className='size-2/5' />
+    </div>
+  );
+  const heading = (
+    <>
+      <h1 className='text-display font-bold leading-tight'>{displayName}</h1>
+      {detail && <p className='text-muted'>{detail}</p>}
+    </>
+  );
+  const percentage = (
+    <p className='text-7xl sm:text-8xl font-bold leading-none text-secondary-text'>{currentProgress} %</p>
+  );
+  // cocktail already finalized; Finish just closes
+  const finalize = (
+    <PreparationFinalize
+      handAdds={handAdds}
+      message={message}
+      succeeded={currentStatus === 'FINISHED'}
+      expFactor={config.EXP_MAKER_FACTOR}
+      expUnit={config.EXP_MAKER_UNIT}
+      onFinish={() => closeWindow('FINISHED')}
+      onAllResolved={() => setHandAddsResolved(true)}
+    />
+  );
+
+  // one switch over the phase picks the body and its footer button together
+  const renderPhase = (): { body: React.ReactNode; footer: React.ReactNode } => {
+    const footerClass = 'w-full min-h-14 shrink-0';
     switch (phase) {
       case 'payment':
-        return (
-          <>
-            <PaymentWaiting />
-            <FooterButton onClick={handleCancelPayment} label={t('cancel')} />
-          </>
-        );
-      case 'completion':
-        // cocktail already finalized; Finish just closes
-        return (
-          <>
-            <PreparationFinalize
-              handAdds={handAdds}
-              message={message}
-              expFactor={config.EXP_MAKER_FACTOR}
-              expUnit={config.EXP_MAKER_UNIT}
-              onFinish={() => closeWindow('FINISHED')}
+        return {
+          body: <PaymentWaiting />,
+          footer: (
+            <Button
+              style='danger'
+              textSize='md'
+              className={footerClass}
+              label={t('cancel')}
+              onClick={handleCancelPayment}
             />
-            <FooterButton onClick={() => closeWindow('FINISHED')} label={t('cocktails.handAdd.finish')} filled />
-          </>
-        );
+          ),
+        };
+      case 'completion':
+        return {
+          body: finalize,
+          footer: (
+            <Button
+              filled
+              textSize='md'
+              className={footerClass}
+              label={t('cocktails.handAdd.finish')}
+              onClick={() => closeWindow('FINISHED')}
+            />
+          ),
+        };
       case 'inProgress':
-        return (
-          <>
-            <ProgressBar className='w-full min-h-20' fillPercent={currentProgress} />
-            <FooterButton onClick={stopCocktail} label={t('cancel')} />
-          </>
-        );
+        return {
+          body: percentage,
+          footer: (
+            <Button style='danger' textSize='md' className={footerClass} label={t('cancel')} onClick={stopCocktail} />
+          ),
+        };
       default:
-        return (
-          <>
-            <ProgressBar className='w-full min-h-20' fillPercent={currentProgress} />
-            <FooterButton onClick={() => closeWindow(currentStatus)} label={t('close')} filled />
-          </>
-        );
+        return {
+          body: percentage,
+          footer: (
+            <Button
+              filled
+              textSize='md'
+              className={footerClass}
+              label={t('close')}
+              onClick={() => closeWindow(currentStatus)}
+            />
+          ),
+        };
     }
   };
+  const { body, footer } = renderPhase();
 
   return (
     <Modal
       isOpen={isOpen}
       onRequestClose={onRequestClose}
-      contentLabel='Progress Modal'
-      className='modal'
+      contentLabel={displayName}
+      className='modal card'
       overlayClassName='overlay z-30'
       shouldCloseOnOverlayClick={false}
       preventScroll={true}
     >
-      <div className='progress-modal h-full flex flex-col justify-between'>
-        <TextHeader text={displayName} huge space={4} />
-        {renderPhase()}
+      <div className='h-full flex flex-col gap-5 sm:gap-7 p-1.5 sm:p-6'>
+        {compact ? (
+          <>
+            <div className='flex items-center gap-3.5 sm:gap-6'>
+              <div className='size-18 sm:size-30 shrink-0 rounded-full overflow-hidden'>{picture}</div>
+              <div className='min-w-0 flex flex-col gap-1'>{heading}</div>
+              {handAddsResolved && currentStatus === 'FINISHED' && (
+                <span className='pop-in ml-auto shrink-0 flex size-14 items-center justify-center rounded-full bg-secondary text-on-secondary'>
+                  <FaCheck aria-hidden size={26} />
+                </span>
+              )}
+            </div>
+            {body}
+          </>
+        ) : (
+          <div className='flex flex-col sm:flex-row items-center gap-5 sm:gap-8 pt-14 sm:pt-0 text-center sm:text-left'>
+            <ProgressRing
+              percent={currentStatus === 'FINISHED' ? 100 : currentProgress}
+              label={displayName}
+              className='w-60 sm:w-[min(17.5rem,50dvh)] shrink-0 p-3'
+            >
+              <div className='size-full rounded-full overflow-hidden border-4 border-background bg-background'>
+                {picture}
+              </div>
+            </ProgressRing>
+            <div className='min-w-0 flex flex-col gap-1'>
+              {heading}
+              <div className='mt-3'>{body}</div>
+            </div>
+          </div>
+        )}
+        <div className='mt-auto flex'>{footer}</div>
       </div>
     </Modal>
   );

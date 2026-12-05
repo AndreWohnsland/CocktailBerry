@@ -1,9 +1,9 @@
 import type React from 'react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { MdLock } from 'react-icons/md';
 import { errorToast } from '../../../utils';
 import Button from '../Button';
-import TextHeader from '../TextHeader';
 import TextInput from '../TextInput';
 
 export interface PasswordPageProps {
@@ -29,26 +29,32 @@ const PasswordPage: React.FC<PasswordPageProps> = ({ passwordName, setAuthentica
   };
 
   return (
-    <div className='flex flex-col justify-between items-center p-4 w-full max-w-md'>
-      <TextHeader text={t('password.passwordNeeded', { passwordName })} />
-      <p className='w-full text-center'>{t('password.passwordProtectedBy', { passwordName })}</p>
-      <p className='mt-2 w-full text-center'>{t('password.enterThePassword')}</p>
-      <form
-        className='w-full mt-4'
-        onSubmit={(e) => {
-          e.preventDefault();
-          handlePasswordSubmit();
-        }}
-      >
-        <TextInput
-          type='password'
-          value={password}
-          handleInputChange={setPassword}
-          placeholder={t('password.enterPassword')}
-        />
-        {showNfcHint && <p className='mt-2 w-full text-center text-sm italic'>{t('password.nfcHint')}</p>}
-        <Button label={t('submit')} filled type='submit' className='w-full mt-6' />
-      </form>
+    <div className='grow w-full max-w-md p-3 flex flex-col justify-center'>
+      <div className='flex flex-col items-center gap-3 p-4 rounded-2xl bg-surface border border-border text-center'>
+        <MdLock size={32} aria-hidden='true' />
+        <h2 className='text-title font-bold'>{t('password.passwordNeeded', { passwordName })}</h2>
+        <p className='text-muted'>
+          {t('password.staffOnly')} {t('password.askForAccess')}
+        </p>
+        <form
+          className='flex flex-col gap-5 w-full mt-1'
+          onSubmit={(e) => {
+            e.preventDefault();
+            handlePasswordSubmit();
+          }}
+        >
+          <div className='flex flex-col gap-1'>
+            <TextInput
+              type='password'
+              value={password}
+              handleInputChange={setPassword}
+              placeholder={t('password.enterPassword')}
+            />
+            {showNfcHint && <p className='text-caption text-muted'>{t('password.nfcHint')}</p>}
+          </div>
+          <Button label={t('submit')} filled type='submit' className='w-full' />
+        </form>
+      </div>
     </div>
   );
 };

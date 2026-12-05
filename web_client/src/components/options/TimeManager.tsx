@@ -1,14 +1,17 @@
 import type React from 'react';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { updateDateTime } from '../../api/options';
 import { confirmAndExecute } from '../../utils';
 import Button from '../common/Button';
-import TextHeader from '../common/TextHeader';
+import Field from '../common/Field';
+import PhoneSubmitBar from '../layout/PhoneSubmitBar';
 
 const TimeManager: React.FC = () => {
   const [date, setDate] = useState<string>('');
   const [time, setTime] = useState<string>('');
+  const dateId = useId();
+  const timeId = useId();
   const { t } = useTranslation();
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -23,38 +26,31 @@ const TimeManager: React.FC = () => {
   };
 
   return (
-    <div className='p-4 w-full max-w-xl'>
-      <TextHeader text={t('timeManager.adjustTime')} />
-      <form onSubmit={handleSubmit} className='grid grid-cols-1 md:grid-cols-2 gap-2'>
-        <label className='text-neutral text-center'>
-          {t('date')}:
-          <input
-            type='date'
-            value={date}
-            onChange={(e) => setDate(e.target.value)}
-            required
-            className='input-base !p-2'
-          />
-        </label>
-        <label className='text-neutral text-center'>
-          {t('time')}:
-          <input
-            type='time'
-            value={time}
-            onChange={(e) => setTime(e.target.value)}
-            required
-            className='input-base !p-2'
-          />
-        </label>
-        <Button
-          type='submit'
-          filled
-          label={t('submit')}
-          disabled={!dataValid()}
-          className='col-span-1 md:col-span-2 mt-4'
+    <form onSubmit={handleSubmit} className='flex flex-col gap-4 max-sm:grow w-full max-w-xl p-3 pt-4'>
+      <Field label={t('date')} htmlFor={dateId}>
+        <input
+          id={dateId}
+          type='date'
+          value={date}
+          onChange={(e) => setDate(e.target.value)}
+          required
+          className='input-base'
         />
-      </form>
-    </div>
+      </Field>
+      <Field label={t('time')} htmlFor={timeId}>
+        <input
+          id={timeId}
+          type='time'
+          value={time}
+          onChange={(e) => setTime(e.target.value)}
+          required
+          className='input-base'
+        />
+      </Field>
+      <PhoneSubmitBar>
+        <Button type='submit' filled label={t('submit')} disabled={!dataValid()} />
+      </PhoneSubmitBar>
+    </form>
   );
 };
 

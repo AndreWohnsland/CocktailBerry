@@ -17,9 +17,9 @@ const ModeToggle: React.FC = () => {
       type='button'
       onClick={toggleMode}
       aria-label={t('header.toggleMode')}
-      className='shrink-0 flex items-center text-primary pr-2'
+      className='shrink-0 flex items-center justify-center size-11 rounded-full text-content pressable'
     >
-      {mode === 'dark' ? <MdDarkMode size={22} /> : <MdLightMode size={22} />}
+      {mode === 'dark' ? <MdDarkMode aria-hidden size={22} /> : <MdLightMode aria-hidden size={22} />}
     </button>
   );
 };

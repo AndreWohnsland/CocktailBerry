@@ -7,14 +7,27 @@ import DropDown from '../common/DropDown';
 import ErrorComponent from '../common/ErrorComponent';
 import { JumpToTopButton } from '../common/JumpToTopButton';
 import LoadingData from '../common/LoadingData';
+import EntryRow from './EntryRow';
 
-const lineStyle = (line: string, logKey: LogKey): string => {
-  const base = 'px-1 break-all';
-  if (logKey === 'debug') return `${base} mb-6`;
-  if (line.startsWith('WARNING')) return `${base} text-danger`;
-  if (line.startsWith('ERROR') || line.startsWith('CRITICAL'))
-    return `${base} text-on-danger bg-danger rounded-sm my-1`;
-  return base;
+// Lines of the parsed log files, see `_parse_log` in the backend: "LEVEL | message (3x, latest: date)".
+const LOG_LINE = /^(\w+)\s*\| (.*) \((\d+)x, latest: (.+)\)$/;
+
+const levelTone = (level: string) => {
+  if (level === 'WARNING') return 'secondary';
+  if (level === 'ERROR' || level === 'CRITICAL') return 'danger';
+  return 'muted';
+};
+
+const LogLine: React.FC<{ line: string }> = ({ line }) => {
+  const match = LOG_LINE.exec(line);
+  // the debug log holds raw tracebacks
+  if (!match) return <div className='py-2.5 border-b border-border wrap-anywhere'>{line}</div>;
+  const [, level, message, count, latest] = match;
+  return (
+    <EntryRow chip={level} tone={levelTone(level)} meta={latest} trailing={count === '1' ? undefined : `${count}x`}>
+      {message}
+    </EntryRow>
+  );
 };
 
 const LogWindow: React.FC = () => {
@@ -40,32 +53,27 @@ const LogWindow: React.FC = () => {
   if (error) return <ErrorComponent text={error.message} />;
 
   return (
-    <div className='flex grow flex-col w-full max-w-7xl'>
-      <div className='flex flex-col items-center justify-center shrink-0 mb-2'>
-        <div className='flex flex-row items-center w-full max-w-lg px-2'>
-          <p className='text-2xl font-bold text-secondary mr-4'>{t('options.logs')}:</p>
+    <div className='flex grow flex-col w-full max-w-5xl p-3 pt-4'>
+      <div className='flex gap-2 w-full max-w-xl'>
+        <DropDown
+          label={t('options.logFile')}
+          value={logKey}
+          allowedValues={logOptions}
+          handleInputChange={(value) => setLogKey(value as LogKey)}
+        />
+        {logKey !== 'debug' && (
           <DropDown
-            value={logKey}
-            allowedValues={logOptions}
-            handleInputChange={(value) => setLogKey(value as LogKey)}
-            className='mt-2 p-2'
+            label={t('options.logLevel')}
+            value={minLevel}
+            allowedValues={levelOptions}
+            handleInputChange={(value) => setMinLevel(value as LogLevel)}
           />
-          {logKey !== 'debug' && (
-            <DropDown
-              value={minLevel}
-              allowedValues={levelOptions}
-              handleInputChange={(value) => setMinLevel(value as LogLevel)}
-              className='mt-2 ml-2 p-2'
-            />
-          )}
-        </div>
+        )}
       </div>
-      <div className='grow p-2 flex flex-col justify-center'>
+      <div className='grow mt-2'>
         {data?.map((line, index) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: ordered from backend
-          <div key={index} className={lineStyle(line, logKey)}>
-            {line}
-          </div>
+          <LogLine key={index} line={line} />
         ))}
       </div>
       <JumpToTopButton />

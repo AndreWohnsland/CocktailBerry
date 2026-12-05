@@ -1,72 +1,42 @@
-import React from 'react';
+import type React from 'react';
 import { useTranslation } from 'react-i18next';
-import { FaEraser, FaSearch } from 'react-icons/fa';
+import { FaSearch, FaTimes } from 'react-icons/fa';
 
 interface SearchBarProps {
-  search: string | null;
-  setSearch: (value: string | null) => void;
-  tabBarVisible: boolean;
-  afterInput?: React.ReactNode;
-  initiallyOpen?: boolean;
+  search: string;
+  setSearch: (value: string) => void;
+  trailing?: React.ReactNode;
+  className?: string;
 }
-// note: the internal search should never be null, but we communicate to external component with null
-// if the search is hidden. This is to know externally if the search is shown or not, and should be applied.
-const SearchBar: React.FC<SearchBarProps> = ({
-  search,
-  setSearch,
-  tabBarVisible,
-  afterInput,
-  initiallyOpen = false,
-}) => {
-  const [savedSearch, setSavedSearch] = React.useState<string>(search ?? '');
-  const [showSearch, setShowSearch] = React.useState(initiallyOpen);
+
+const SearchBar = ({ search, setSearch, trailing, className }: SearchBarProps) => {
   const { t } = useTranslation();
 
-  const handleHideToggle = () => {
-    // it is currently shown, so need to save the search value and hide it
-    if (showSearch) {
-      setSavedSearch(search ?? '');
-      setSearch(null);
-    } else {
-      setSearch(savedSearch);
-    }
-    setShowSearch(!showSearch);
-  };
-
   return (
-    <div className={`z-10 sticky mb-2 flex flex-row pointer-events-none ${tabBarVisible ? 'top-10' : 'top-1'}`}>
-      <div className='grow' />
-      {/* Stays mounted so the reveal can animate: the wrapper slides out from the
-          toggle button (clipped on the left via justify-end) while fading in. */}
-      <div
-        className={`flex justify-end w-full overflow-hidden transition-[max-width,opacity,visibility] duration-200 ease-[cubic-bezier(0.2,0,0,1)] ${
-          showSearch ? 'max-w-120 opacity-100 visible' : 'max-w-0 opacity-0 invisible'
-        }`}
-      >
+    <div className={`flex gap-2 min-w-0 ${className ?? ''}`}>
+      <div className='grow min-w-0 h-control flex items-center gap-2 pl-3 rounded-xl border-2 border-primary bg-background focus-within:border-secondary focus-within:outline-2 focus-within:outline-secondary'>
+        <FaSearch aria-hidden className='shrink-0 text-muted' size={18} />
         <input
           type='text'
           name='searchInput'
+          aria-label={t('search')}
           placeholder={t('search')}
-          value={search ?? ''}
+          value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className='h-10 input-base mr-1 w-full p-3 max-w-sm pointer-events-auto'
+          className='grow self-stretch min-w-0 -my-0.5 bg-transparent text-content outline-none'
         />
-        <button
-          type='button'
-          onClick={() => setSearch('')}
-          className='h-10 w-10 button-neutral flex items-center justify-center p-2 mr-1 border! pointer-events-auto'
-        >
-          <FaEraser size={20} />
-        </button>
-        {afterInput && <div className='mr-1 pointer-events-auto'>{afterInput}</div>}
+        {search && (
+          <button
+            type='button'
+            aria-label={t('clear')}
+            onClick={() => setSearch('')}
+            className='shrink-0 self-stretch -my-0.5 w-control flex items-center justify-center text-muted pressable'
+          >
+            <FaTimes aria-hidden size={18} />
+          </button>
+        )}
       </div>
-      <button
-        type='button'
-        onClick={handleHideToggle}
-        className='h-10 w-10 button-primary flex items-center justify-center p-2 border! pointer-events-auto'
-      >
-        <FaSearch size={20} />
-      </button>
+      {trailing}
     </div>
   );
 };

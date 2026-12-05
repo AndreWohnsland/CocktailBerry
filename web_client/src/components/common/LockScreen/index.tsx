@@ -1,7 +1,6 @@
 import type React from 'react';
 import { useTranslation } from 'react-i18next';
 import { MdLock } from 'react-icons/md';
-import InfoScreen from '../InfoScreen';
 
 export interface LockScreenProps {
   title?: string;
@@ -12,11 +11,13 @@ const LockScreen: React.FC<LockScreenProps> = ({ title, message }) => {
   const { t } = useTranslation();
 
   return (
-    <InfoScreen
-      icon={<MdLock size={100} className='text-primary' />}
-      title={title ?? t('lockScreen.defaultTitle')}
-      description={message}
-    />
+    <div className='grow w-full max-w-md px-8 py-6 flex flex-col items-center justify-center gap-5 text-center'>
+      <div className='size-42 rounded-full flex items-center justify-center bg-surface border border-border'>
+        <MdLock aria-hidden size={88} />
+      </div>
+      <h2 className='text-display font-bold leading-tight'>{title ?? t('lockScreen.defaultTitle')}</h2>
+      <p className='text-muted'>{message}</p>
+    </div>
   );
 };
 

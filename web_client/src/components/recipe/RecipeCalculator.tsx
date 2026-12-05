@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { AiOutlineCloseCircle } from 'react-icons/ai';
 import { FaCalculator, FaMartiniGlass } from 'react-icons/fa6';
 import { calculateOptimal, useCocktails } from '../../api/cocktails.ts';
 import { useConfig } from '../../providers/ConfigProvider';
@@ -7,8 +8,9 @@ import type { CocktailIngredient } from '../../types/models.ts';
 import { confirmAndExecute } from '../../utils.tsx';
 import Accordion from '../common/Accordion';
 import Button from '../common/Button/index.tsx';
-import CloseButton from '../common/CloseButton/index.tsx';
-import TextHeader from '../common/TextHeader/index.tsx';
+import CheckBox from '../common/CheckBox';
+import ItemCard from '../common/ItemCard';
+import NumberInput from '../common/NumberInput';
 
 type CocktailIngredientWithRecipes = CocktailIngredient & { recipes: { id: number; name: string }[] };
 
@@ -72,99 +74,85 @@ function RecipeCalculator() {
   }, [cocktails, selectedCocktails]);
 
   return (
-    <div className='max-w-7xl w-full px-1 flex flex-col h-full'>
-      <TextHeader text={t('recipeCalculation.title')} space={4} />
-      <div className='w-full flex flex-wrap items-center justify-center gap-3 px-2 mb-3'>
-        <label htmlFor='num-ingredients' className='font-medium text-center'>
-          {t('recipeCalculation.numberIngredients')}
-        </label>
-        <input
-          id='num-ingredients'
-          type='number'
-          min={1}
+    <div className='w-full max-w-5xl px-3 pt-1 sm:pt-4 pb-4 flex flex-col gap-3'>
+      <div className='grid grid-cols-2 sm:flex sm:items-end gap-2'>
+        <NumberInput
+          label={t('recipeCalculation.numberIngredients')}
           value={nIngredients}
-          onChange={(e) => setNIngredients(Math.max(1, Number(e.currentTarget.value)))}
-          className='input-base-large max-w-20'
+          handleInputChange={(value) => setNIngredients(Math.max(1, value))}
+          className='col-span-2 sm:w-64'
         />
         <Button label={t('recipeCalculation.optimize')} filled onClick={handleCalculate} icon={FaCalculator} />
-        <Button
-          iconSize={16}
-          label={t('recipeCalculation.selectPossible')}
-          onClick={handleSelectPossible}
-          icon={FaMartiniGlass}
-        />
+        <Button label={t('recipeCalculation.selectPossible')} onClick={handleSelectPossible} icon={FaMartiniGlass} />
       </div>
-      <div className='grow flex flex-col sm:flex-row justify-start items-start w-full h-full sm:h-[70vh] h-md:mb-6 mb-2'>
-        <div className='w-full sm:w-1/2 h-full flex flex-col'>
-          <TextHeader
-            text={t('recipeCalculation.cocktailsHeader', {
-              count: selectedCocktails.length,
-            })}
-            space={2}
-            subheader
-          />
-
-          <div className='flex items-center mb-2'>
-            <input
-              type='checkbox'
-              id='cocktail-select-all'
-              checked={allSelected}
-              onChange={(e) => handleToggleAll(e.currentTarget.checked)}
-              disabled={!cocktails || cocktails.length === 0}
-              className='checkbox-large mr-2 ml-4'
+      <div className='grid sm:grid-cols-2 gap-3 sm:h-[70vh]'>
+        <ItemCard
+          title={t('recipeCalculation.cocktailsHeader', { count: selectedCocktails.length })}
+          className='min-h-0'
+        >
+          <div className='border-b border-border'>
+            <CheckBox
+              value={allSelected}
+              checkName={t('recipeCalculation.selectAll')}
+              handleInputChange={handleToggleAll}
+              disabled={allCount === 0}
             />
-            <label htmlFor='cocktail-select-all'>{t('recipeCalculation.selectAll')}</label>
           </div>
-          <div className='grow overflow-y-auto border-2 border-neutral rounded p-2 min-h-0'>
+          <div className='min-h-0 sm:overflow-y-auto'>
             {cocktails
               ?.sort((a, b) => a.name.localeCompare(b.name))
               .map((cocktail) => (
-                <div key={cocktail.id} className='flex items-center my-1'>
-                  <input
-                    type='checkbox'
-                    id={`cocktail-${cocktail.id}`}
-                    checked={selectedCocktails.includes(cocktail.id)}
-                    onChange={() => handleCocktailSelect(cocktail.id)}
-                    className='checkbox-large mx-2'
-                  />
-                  <label htmlFor={`cocktail-${cocktail.id}`}>{cocktail.name}</label>
-                </div>
+                <CheckBox
+                  key={cocktail.id}
+                  value={selectedCocktails.includes(cocktail.id)}
+                  checkName={cocktail.name}
+                  handleInputChange={() => handleCocktailSelect(cocktail.id)}
+                />
               ))}
           </div>
-        </div>
-        <div className='w-full sm:w-1/2 h-full flex flex-col sm:ml-4 mt-4 sm:mt-0'>
-          <TextHeader
-            text={t('recipeCalculation.neededIngredientsHeader', {
-              count: ingredientWithRecipes.length,
-            })}
-            subheader
-            space={2}
-          />
-          <div className='grow overflow-y-auto border-2 border-neutral rounded p-2 min-h-0'>
+        </ItemCard>
+        <ItemCard
+          title={t('recipeCalculation.neededIngredientsHeader', { count: ingredientWithRecipes.length })}
+          className='min-h-0'
+        >
+          <div className='min-h-0 sm:overflow-y-auto'>
+            {ingredientWithRecipes.length === 0 && (
+              <p className='text-muted'>{t('recipeCalculation.selectCocktailsHint')}</p>
+            )}
             {ingredientWithRecipes.map((ingredient) => (
               <Accordion
                 key={ingredient.id}
                 title={
-                  <p>
-                    <span className='font-bold'>{ingredient.name}</span> (
-                    {t('recipeCalculation.inNRecipes', { n: ingredient.recipes.length })})
-                  </p>
+                  <>
+                    <span className='font-bold'>{ingredient.name}</span>{' '}
+                    <span className='text-muted'>
+                      ({t('recipeCalculation.inNRecipes', { n: ingredient.recipes.length })})
+                    </span>
+                  </>
                 }
               >
                 <ul>
                   {ingredient.recipes
                     .sort((a, b) => a.name.localeCompare(b.name))
                     .map((recipe) => (
-                      <li key={recipe.id} className='flex items-center'>
-                        <CloseButton iconSize={25} onClick={() => handleRemoveCocktail(recipe.id)} />
-                        <span className='ml-4'>{recipe.name}</span>
+                      <li key={recipe.id}>
+                        {/* the whole row removes the cocktail, so the rows can be lower than a lone icon button */}
+                        <button
+                          type='button'
+                          aria-label={`${t('remove')}: ${recipe.name}`}
+                          onClick={() => handleRemoveCocktail(recipe.id)}
+                          className='flex items-center gap-2 w-full h-9 text-left pressable'
+                        >
+                          <AiOutlineCloseCircle aria-hidden className='shrink-0 text-danger-text' size={22} />
+                          {recipe.name}
+                        </button>
                       </li>
                     ))}
                 </ul>
               </Accordion>
             ))}
           </div>
-        </div>
+        </ItemCard>
       </div>
     </div>
   );

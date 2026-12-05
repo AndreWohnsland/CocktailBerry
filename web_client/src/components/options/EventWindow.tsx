@@ -1,15 +1,18 @@
 import type React from 'react';
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useEvents } from '../../api/options';
 import DropDown from '../common/DropDown';
 import ErrorComponent from '../common/ErrorComponent';
 import { JumpToTopButton } from '../common/JumpToTopButton';
 import LoadingData from '../common/LoadingData';
+import EntryRow from './EntryRow';
 
 const ALL_EVENT_TYPES = 'ALL';
 
 const EventWindow: React.FC = () => {
   const { data, isLoading, error } = useEvents();
+  const { t } = useTranslation();
   const [selectedEventType, setSelectedEventType] = useState<string>(ALL_EVENT_TYPES);
 
   const handleEventTypeChange = (value: string) => {
@@ -23,6 +26,9 @@ const EventWindow: React.FC = () => {
   if (isLoading) return <LoadingData />;
   if (error) return <ErrorComponent text={error.message} />;
 
+  // a type this client does not know yet reads as unknown
+  const eventTypeLabel = (eventType: string) => t([`options.eventTypes.${eventType}`, 'options.eventTypes.UNKNOWN']);
+
   const eventData = data?.data;
   const eventTypeOptions = [ALL_EVENT_TYPES, ...(eventData?.event_keys ?? [])];
 
@@ -31,30 +37,20 @@ const EventWindow: React.FC = () => {
       ? (eventData?.events ?? [])
       : (eventData?.events ?? []).filter((event) => event.event_type === selectedEventType);
 
-  const eventToString = (event: { timestamp: string; event_type: string; additional_info: string | null }): string => {
-    const additionalInfo = event.additional_info ? ` | ${event.additional_info}` : '';
-    return `${event.timestamp} | ${event.event_type}${additionalInfo}`;
-  };
-
   return (
-    <div className='flex grow flex-col w-full max-w-xl'>
-      <div className='flex flex-col items-center justify-center shrink-0 mb-2'>
-        <div className='flex flex-row items-center w-full max-w-lg px-2'>
-          <p className='text-2xl font-bold text-secondary mr-4'>Events:</p>
-          <DropDown
-            value={selectedEventType}
-            allowedValues={eventTypeOptions}
-            handleInputChange={handleEventTypeChange}
-            className='mt-2 p-2'
-          />
-        </div>
-      </div>
-      <div className='grow p-2 flex flex-col justify-center'>
+    <div className='flex grow flex-col w-full max-w-xl p-3 pt-4'>
+      <DropDown
+        label={t('options.eventType')}
+        value={selectedEventType}
+        allowedValues={eventTypeOptions.map((value) => ({ value, label: eventTypeLabel(value) }))}
+        handleInputChange={handleEventTypeChange}
+      />
+      <div className='grow mt-2'>
         {filteredEvents.map((event, index) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: ordered from backend
-          <div key={index} className='px-1 break-all'>
-            {eventToString(event)}
-          </div>
+          <EntryRow key={index} chip={eventTypeLabel(event.event_type)} tone='secondary' meta={event.timestamp}>
+            {event.additional_info}
+          </EntryRow>
         ))}
       </div>
       <JumpToTopButton />

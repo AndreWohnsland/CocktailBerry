@@ -1,9 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { FaExternalLinkAlt } from 'react-icons/fa';
-import Modal from 'react-modal';
 import type { AboutInfo } from '../../types/models';
-import CloseButton from '../common/CloseButton';
-import TextHeader from '../common/TextHeader';
+import ModalFrame from '../common/ModalFrame';
 
 interface AboutModalProps {
   isOpen: boolean;
@@ -22,42 +20,41 @@ const AboutModal = ({ isOpen, onClose, aboutInfo }: AboutModalProps) => {
   };
 
   return (
-    <Modal isOpen={isOpen} onRequestClose={onClose} className='modal medium' overlayClassName='overlay z-20'>
-      <div className='flex flex-col justify-between h-full bg-background p-4 rounded-lg w-full relative'>
-        <div className='flex justify-between items-start'>
-          <TextHeader text={t('options.about')} subheader />
-          <CloseButton onClick={onClose} />
-        </div>
-        <div className='grow' />
-        <div className='text-neutral text-center items-center leading-relaxed space-y-4'>
-          {aboutInfo ? (
-            formatText(
-              t('options.aboutText', {
-                version: aboutInfo.version,
-                platform: aboutInfo.platform,
-                pythonVersion: aboutInfo.python_version,
-                webVersion: __WEB_VERSION__,
-              }),
-            )
-          ) : (
-            <span>Loading...</span>
-          )}
-        </div>
-        <div className='grow py-4' />
-        <footer className='bg-background px-4 rounded-b-lg flex justify-center'>
-          <span className='text-neutral mr-2'>{t('options.documentation')}</span>
+    <ModalFrame
+      isOpen={isOpen}
+      compact
+      title={t('options.about')}
+      onClose={onClose}
+      footer={
+        <p className='w-full text-center'>
+          <span className='text-muted mr-2'>{t('options.documentation')}</span>
           <a
             href='https://cocktailberry.org'
             target='_blank'
             rel='noopener noreferrer'
-            className='inline-flex items-center gap-2 text-primary hover:underline'
+            className='inline-flex items-center gap-2 text-content underline'
           >
             cocktailberry.org
-            <FaExternalLinkAlt size={16} />
+            <FaExternalLinkAlt size={16} aria-hidden='true' />
           </a>
-        </footer>
+        </p>
+      }
+    >
+      <div className='py-6 text-muted text-center leading-relaxed space-y-4'>
+        {aboutInfo ? (
+          formatText(
+            t('options.aboutText', {
+              version: aboutInfo.version,
+              platform: aboutInfo.platform,
+              pythonVersion: aboutInfo.python_version,
+              webVersion: __WEB_VERSION__,
+            }),
+          )
+        ) : (
+          <span>{t('skeletons.loadingData')}</span>
+        )}
       </div>
-    </Modal>
+    </ModalFrame>
   );
 };
 

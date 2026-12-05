@@ -73,6 +73,12 @@ def test_display_name_has_virgin_tag_for_virginized_cocktail() -> None:
     assert cocktail.display_name == "Test (Virgin)"
 
 
+def test_scaled_ingredients_add_up_to_the_requested_amount() -> None:
+    cocktail = _cocktail([_ingredient(i, f"Part {i}", alcohol=0, amount=amount) for i, amount in enumerate([50, 50, 50])])
+    cocktail.scale_cocktail(200, 1.0)
+    assert sum(i.amount for i in cocktail.adjusted_ingredients) == 200
+
+
 def test_virgin_multiplier_applies_only_to_a_virgin_serving_of_an_alcoholic_recipe() -> None:
     cocktail = _cocktail([_ingredient(1, "Cola", alcohol=0), _ingredient(2, "Rum", alcohol=40)])
     cocktail.price_per_100_ml = 10

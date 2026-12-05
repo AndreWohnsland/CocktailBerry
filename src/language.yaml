@@ -24,9 +24,9 @@ dialog:
     de: 'Ausgewählte Flaschen erneuert!'
     pl: 'Wybrane butelki zostały uzupełnione!'
   bottle_updated:
-    en: 'Bottle {bottle_id} updated successfully to {amount} of ingredient {ingredient_id}!'
-    de: 'Flasche {bottle_id} erfolgreich auf {amount} von Zutat {ingredient_id} aktualisiert!'
-    pl: 'Butelka {bottle_id} została pomyślnie zaktualizowana do {amount} składnika {ingredient_id}!'
+    en: 'Bottle {bottle_id} ({ingredient}) updated successfully to {amount} ml!'
+    de: 'Flasche {bottle_id} ({ingredient}) erfolgreich auf {amount} ml aktualisiert!'
+    pl: 'Butelka {bottle_id} ({ingredient}) została pomyślnie zaktualizowana do {amount} ml!'
   bottle_calibration_started:
     en: 'Bottle {bottle_id} calibration to {amount} started!'
     de: 'Flasche {bottle_id} Kalibrierung auf {amount} gestartet!'

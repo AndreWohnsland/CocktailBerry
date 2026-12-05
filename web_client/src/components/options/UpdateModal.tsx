@@ -1,14 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FaExclamationTriangle } from 'react-icons/fa';
-import Modal from 'react-modal';
 import { updateSoftware } from '../../api/options';
 import { UPDATE_PATIENCE_MS, useRestartWait } from '../../providers/RestartWaitProvider';
 import type { UpdateAvailability, UpdateVersion } from '../../types/models';
 import { executeAndShow, isBackendUnreachable } from '../../utils';
-import CloseButton from '../common/CloseButton';
+import Button from '../common/Button';
 import DropDown from '../common/DropDown';
-import TextHeader from '../common/TextHeader';
+import ModalFrame from '../common/ModalFrame';
 
 interface UpdateModalProps {
   isOpen: boolean;
@@ -60,36 +59,37 @@ const UpdateModal = ({ isOpen, onClose, info }: UpdateModalProps) => {
   };
 
   return (
-    <Modal isOpen={isOpen} onRequestClose={onClose} className='modal medium' overlayClassName='overlay z-20'>
-      <div className='flex flex-col h-full bg-background p-4 rounded-lg w-full relative'>
-        <div className='flex justify-between items-start'>
-          <TextHeader text={t('options.update.title')} subheader />
-          <CloseButton onClick={onClose} />
-        </div>
-        <div className='grow overflow-y-auto mt-2'>
-          <div className='flex flex-col gap-3'>
-            <p>{t('options.update.selectHint')}</p>
-            <DropDown value={selected} allowedValues={options} handleInputChange={setSelected} />
-            {selectedInfo?.is_major && (
-              <div className='flex items-center gap-2 text-danger'>
-                <FaExclamationTriangle />
-                <span>{t('options.update.majorWarning')}</span>
-              </div>
-            )}
-            {selectedInfo && (
-              <pre className='whitespace-pre-wrap text-sm text-neutral bg-primary/5 p-2 rounded max-h-60 overflow-y-auto'>
-                {selectedInfo.release_notes || t('options.update.notesUnavailable', { version: selectedInfo.version })}
-              </pre>
-            )}
+    <ModalFrame
+      isOpen={isOpen}
+      compact
+      title={t('options.update.title')}
+      onClose={onClose}
+      footer={
+        <Button
+          filled
+          label={t('options.update.updateTo', { version: selected })}
+          className='w-full px-4'
+          onClick={handleUpdate}
+          disabled={!selected}
+        />
+      }
+    >
+      <div className='flex flex-col gap-3'>
+        <p>{t('options.update.selectHint')}</p>
+        <DropDown value={selected} allowedValues={options} handleInputChange={setSelected} />
+        {selectedInfo?.is_major && (
+          <div className='flex items-center gap-2 text-danger-text'>
+            <FaExclamationTriangle className='shrink-0' aria-hidden='true' />
+            <span>{t('options.update.majorWarning')}</span>
           </div>
-        </div>
-        <footer className='flex justify-end mt-4'>
-          <button type='button' className='button-primary-filled p-2 px-4' onClick={handleUpdate} disabled={!selected}>
-            {t('options.update.updateTo', { version: selected })}
-          </button>
-        </footer>
+        )}
+        {selectedInfo && (
+          <pre className='whitespace-pre-wrap text-caption text-muted bg-track p-2 rounded-lg max-h-60 overflow-y-auto'>
+            {selectedInfo.release_notes || t('options.update.notesUnavailable', { version: selectedInfo.version })}
+          </pre>
+        )}
       </div>
-    </Modal>
+    </ModalFrame>
   );
 };
 

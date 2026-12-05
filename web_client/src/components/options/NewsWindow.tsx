@@ -7,7 +7,6 @@ import { executeAndShow } from '../../utils';
 import ActionCard from '../common/ActionCard';
 import ErrorComponent from '../common/ErrorComponent';
 import LoadingData from '../common/LoadingData';
-import TextHeader from '../common/TextHeader';
 
 const NewsWindow: React.FC = () => {
   const { t } = useTranslation();
@@ -32,24 +31,18 @@ const NewsWindow: React.FC = () => {
   const hasNews = newsEntries.length > 0;
 
   return (
-    <div className='flex flex-col items-center max-w-5xl w-full p-2 pt-0'>
-      <TextHeader text={t('options.news')} space={4} />
+    <div className='flex flex-col gap-3 max-w-xl w-full p-3'>
+      {!hasNews && <div className='w-full p-8 text-center text-muted text-label'>{t('news.noNews')}</div>}
 
-      {!hasNews && <div className='w-full p-8 text-center text-neutral text-lg'>{t('news.noNews')}</div>}
-
-      {hasNews && (
-        <div className='w-full max-w-lg space-y-6'>
-          {newsEntries.map(([key, content]) => (
-            <ActionCard
-              key={key}
-              actionText={t('news.acknowledge')}
-              actionIcon={FaCheckCircle}
-              onActionClick={() => handleAcknowledge(key)}
-              sections={[content]}
-            />
-          ))}
-        </div>
-      )}
+      {newsEntries.map(([key, content]) => (
+        <ActionCard
+          key={key}
+          actionText={t('news.acknowledge')}
+          actionIcon={FaCheckCircle}
+          onActionClick={() => handleAcknowledge(key)}
+          sections={[content]}
+        />
+      ))}
     </div>
   );
 };

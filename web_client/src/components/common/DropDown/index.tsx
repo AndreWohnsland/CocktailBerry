@@ -1,4 +1,5 @@
-import { useId } from 'react';
+import { useId, useState } from 'react';
+import Field from '../Field';
 
 interface DropDownOption {
   value: string;
@@ -8,6 +9,8 @@ interface DropDownOption {
 interface DropDownProps {
   value: string;
   label?: string;
+  /** Names the select where no visible label does, for example in a table row. */
+  'aria-label'?: string;
   allowedValues: string[] | Record<string, string> | DropDownOption[];
   handleInputChange: (value: string) => void;
   className?: string;
@@ -25,9 +28,21 @@ const isDropDownOptionArray = (values: unknown[]): values is DropDownOption[] =>
   );
 };
 
-const DropDown = ({ value, label, allowedValues, handleInputChange, className, id, placeholder }: DropDownProps) => {
+const DropDown = ({
+  value,
+  label,
+  'aria-label': ariaLabel,
+  allowedValues,
+  handleInputChange,
+  className,
+  id,
+  placeholder,
+}: DropDownProps) => {
   const generatedId = useId();
   const selectId = id ?? generatedId;
+  // browsers treat a tapped select like keyboard focus and keep the focus ring after the picker closes;
+  // the ring is for keyboard users, so it stays off until a key is pressed
+  const [openedByPointer, setOpenedByPointer] = useState(false);
   let options: DropDownOption[];
 
   if (Array.isArray(allowedValues)) {
@@ -43,8 +58,13 @@ const DropDown = ({ value, label, allowedValues, handleInputChange, className, i
   const select = (
     <select
       id={selectId}
+      aria-label={ariaLabel}
       value={value}
       onChange={(e) => handleInputChange(e.target.value)}
+      data-pointer={openedByPointer || undefined}
+      onPointerDown={() => setOpenedByPointer(true)}
+      onKeyDown={() => setOpenedByPointer(false)}
+      onBlur={() => setOpenedByPointer(false)}
       className={`select-base ${className ?? ''}`}
     >
       {placeholder && (
@@ -61,10 +81,9 @@ const DropDown = ({ value, label, allowedValues, handleInputChange, className, i
   );
   if (!label) return select;
   return (
-    <label htmlFor={selectId} className='block w-full text-neutral text-center'>
-      {label}
+    <Field label={label} htmlFor={selectId}>
       {select}
-    </label>
+    </Field>
   );
 };
 

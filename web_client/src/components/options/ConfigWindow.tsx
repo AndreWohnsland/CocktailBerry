@@ -1,5 +1,5 @@
 import type React from 'react';
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FaSave } from 'react-icons/fa';
 import { updateOptions, useConfig } from '../../api/options';
@@ -8,16 +8,19 @@ import { RESTART_PATIENCE_MS, useRestartWait } from '../../providers/RestartWait
 import { useRestrictedMode } from '../../providers/RestrictedModeProvider';
 import type { ConfigData, PossibleConfigValue, PossibleConfigValueTypes } from '../../types/models';
 import { executeAndShow, isInCurrentSubTab, isInCurrentTab, OPTIONTABS, subTabConfig } from '../../utils';
-import CheckBox from '../common/CheckBox';
+import Button from '../common/Button';
 import ColorSelect from '../common/ColorSelect';
 import DropDown from '../common/DropDown';
 import ErrorComponent from '../common/ErrorComponent';
+import ItemCard from '../common/ItemCard';
 import ListDisplay from '../common/ListDisplay';
 import LoadingData from '../common/LoadingData';
 import NumberInput from '../common/NumberInput';
 import ObjectDisplay from '../common/ObjectDisplay';
+import Switch from '../common/Switch';
 import TabSelector from '../common/TabSelector';
 import TextInput from '../common/TextInput';
+import ActionBar from '../layout/ActionBar';
 import RandomImageUpload from './RandomImageUpload';
 
 // some of the config are "old" meaning they are only used in the QT but not React UI
@@ -31,11 +34,31 @@ const colorConfigs = [
   'CUSTOM_COLOR_DANGER',
 ];
 
+/** The field name of an object config as a label, for example `tube_volume` becomes "Tube volume". */
+const fieldLabel = (fieldKey: string): string => {
+  const words = fieldKey.replaceAll('_', ' ');
+  return words.charAt(0).toUpperCase() + words.slice(1);
+};
+
+/** A prefix like "pos:" only abbreviates the label "Carriage position" and is left out beside it; "0x" or "Motor:" say more and stay. */
+const prefixBeside = (prefix: string | undefined, label: string | undefined): string | undefined => {
+  if (!prefix || !label) return prefix;
+  const abbreviation = prefix.replace(':', '').trim().toLowerCase();
+  return label.toLowerCase().includes(abbreviation) ? undefined : prefix;
+};
+
 /** Returns true if `tab` contains any of the given config `keys` directly or in one of its sub-tabs. */
 const isTabVisible = (tab: string, keys: string[]): boolean => {
   if (keys.some((key) => isInCurrentTab(key, tab))) return true;
   const subs = Object.keys(subTabConfig[tab] ?? {});
   return subs.some((sub) => keys.some((key) => isInCurrentSubTab(key, tab, sub)));
+};
+
+// the payment sub-tabs carry the names of the payment types, so the tab opens on the settings of the type in use
+const defaultSubTab = (tab: string, configData: ConfigData): string | null => {
+  const subs = Object.keys(subTabConfig[tab] ?? {});
+  const paymentType = configData.PAYMENT_TYPE;
+  return typeof paymentType === 'string' && subs.includes(paymentType) ? paymentType : (subs[0] ?? null);
 };
 
 const ConfigWindow: React.FC = () => {
@@ -74,8 +97,7 @@ const ConfigWindow: React.FC = () => {
     if (visible.length === 0) return;
     if (!visible.includes(selectedTab)) {
       setSelectedTab(visible[0]);
-      const newSubTabs = subTabConfig[visible[0]] ? Object.keys(subTabConfig[visible[0]]) : [];
-      setSelectedSubTab(newSubTabs.length > 0 ? newSubTabs[0] : null);
+      setSelectedSubTab(defaultSubTab(visible[0], configData));
     }
   }, [configData, selectedTab]);
 
@@ -177,40 +199,48 @@ const ConfigWindow: React.FC = () => {
   const renderBooleanField = (key: string, value: boolean) => {
     const baseConfig = getBaseConfig(key);
     return (
-      <CheckBox
+      <Switch
         value={value}
-        checkName={baseConfig.checkName}
+        label={baseConfig.checkName}
         handleInputChange={(newValue) => handleInputChange(key, newValue)}
       />
     );
   };
 
-  const renderSelectionField = (key: string, value: string | number, allowedValues: (string | number)[]) => (
+  const renderSelectionField = (
+    key: string,
+    value: string | number,
+    allowedValues: (string | number)[],
+    label?: string,
+  ) => (
     <DropDown
+      label={label}
       value={String(value)}
       allowedValues={allowedValues.map(String)}
       handleInputChange={(newValue) => handleInputChange(key, newValue)}
     />
   );
 
-  const renderNumberField = (key: string, value: number) => {
+  const renderNumberField = (key: string, value: number, label?: string) => {
     const baseConfig = getBaseConfig(key);
     return (
       <NumberInput
+        label={label}
         value={value}
-        prefix={baseConfig.prefix}
+        prefix={prefixBeside(baseConfig.prefix, label)}
         suffix={baseConfig.suffix}
         handleInputChange={(newValue) => handleInputChange(key, newValue)}
       />
     );
   };
 
-  const renderStringField = (key: string, value: string) => {
+  const renderStringField = (key: string, value: string, label?: string) => {
     const baseConfig = getBaseConfig(key);
     return (
       <TextInput
+        label={label}
         value={value}
-        prefix={baseConfig.prefix}
+        prefix={prefixBeside(baseConfig.prefix, label)}
         suffix={baseConfig.suffix}
         handleInputChange={(newValue) => handleInputChange(key, newValue)}
       />
@@ -297,8 +327,9 @@ const ConfigWindow: React.FC = () => {
     const variantFields = discInfo.variants[currentVariant] ?? {};
 
     return (
-      <div className='flex flex-col items-center w-full gap-1'>
+      <div className='flex flex-col items-center w-full gap-2'>
         <DropDown
+          label={fieldLabel(discInfo.discriminator)}
           value={currentVariant}
           allowedValues={variantNames}
           handleInputChange={(newValue) =>
@@ -308,7 +339,11 @@ const ConfigWindow: React.FC = () => {
         <ObjectDisplay>
           {Object.keys(variantFields)
             .filter((subKey) => subKey !== discInfo.discriminator)
-            .map((subKey) => renderInputField(`${key}.${subKey}`, value[subKey] ?? ''))}
+            .map((subKey) => (
+              <Fragment key={subKey}>
+                {renderInputField(`${key}.${subKey}`, value[subKey] ?? '', fieldLabel(subKey))}
+              </Fragment>
+            ))}
         </ObjectDisplay>
       </div>
     );
@@ -321,7 +356,9 @@ const ConfigWindow: React.FC = () => {
     }
     return (
       <ObjectDisplay>
-        {Object.keys(value).map((subKey) => renderInputField(`${key}.${subKey}`, value[subKey]))}
+        {Object.keys(value).map((subKey) => (
+          <Fragment key={subKey}>{renderInputField(`${key}.${subKey}`, value[subKey], fieldLabel(subKey))}</Fragment>
+        ))}
       </ObjectDisplay>
     );
   };
@@ -346,7 +383,8 @@ const ConfigWindow: React.FC = () => {
     );
   };
 
-  const renderInputField = (key: string, value: PossibleConfigValue) => {
+  /** `label` names a field inside an object; a top-level entry is named by its card instead. */
+  const renderInputField = (key: string, value: PossibleConfigValue, label?: string) => {
     const baseConfig = getBaseConfig(key);
     if (Array.isArray(value)) {
       return renderListField(key, value);
@@ -358,13 +396,13 @@ const ConfigWindow: React.FC = () => {
     return (
       <div className='flex flex-row items-center w-full justify-center'>
         {typeof value !== 'boolean' && baseConfig.allowed ? (
-          renderSelectionField(key, value, baseConfig.allowed)
+          renderSelectionField(key, value, baseConfig.allowed, label)
         ) : (
           <>
             {typeof value === 'boolean' && renderBooleanField(key, value)}
-            {typeof value === 'number' && renderNumberField(key, value)}
+            {typeof value === 'number' && renderNumberField(key, value, label)}
             {typeof value === 'string' && colorConfigs.includes(key) && renderColorField(key, value)}
-            {typeof value === 'string' && !colorConfigs.includes(key) && renderStringField(key, value)}
+            {typeof value === 'string' && !colorConfigs.includes(key) && renderStringField(key, value, label)}
           </>
         )}
       </div>
@@ -402,12 +440,23 @@ const ConfigWindow: React.FC = () => {
     if (saved) startRestartWait(RESTART_PATIENCE_MS);
   };
 
-  const renderConfigEntry = (key: string) => (
-    <div key={key} className='mb-4 flex flex-col items-center'>
-      <h3 className='text-secondary text-lg font-bold mb-1'>{data?.[key]?.readable_name || key}</h3>
-      {data && <p className='text-neutral mb-2 text-center'>{data[key].description}</p>}
-      {renderInputField(key, configData[key])}
-      {key === 'MAKER_RANDOM_COCKTAIL' && <RandomImageUpload />}
+  const renderConfigEntries = (keys: string[]) => (
+    <div className='grid grid-flow-row-dense gap-2 md:grid-cols-2 md:gap-3'>
+      {keys.map((key) => {
+        const value = configData[key];
+        const isObjectList = Array.isArray(value) && typeof value[0] === 'object';
+        return (
+          <ItemCard
+            key={key}
+            title={data?.[key]?.readable_name || key}
+            subtitle={data?.[key]?.description}
+            className={isObjectList ? 'md:col-span-2' : ''}
+          >
+            {renderInputField(key, value)}
+            {key === 'MAKER_RANDOM_COCKTAIL' && <RandomImageUpload />}
+          </ItemCard>
+        );
+      })}
     </div>
   );
 
@@ -420,9 +469,17 @@ const ConfigWindow: React.FC = () => {
 
   const handleSelectTab = (tab: string) => {
     setSelectedTab(tab);
-    const newSubTabs = subTabConfig[tab] ? Object.keys(subTabConfig[tab]) : [];
-    setSelectedSubTab(newSubTabs.length > 0 ? newSubTabs[0] : null);
+    setSelectedSubTab(defaultSubTab(tab, configData));
   };
+
+  const tabKeys = configKeys.filter((key) => isInCurrentTab(key, selectedTab));
+  const subTabKeys = configKeys.filter(
+    (key) => selectedSubTab !== null && isInCurrentSubTab(key, selectedTab, selectedSubTab),
+  );
+  // Sticks below whatever the shell keeps on top: the back bar on the phone, the top bar elsewhere.
+  const stickyTop = restrictedModeActive
+    ? 'top-14 topbar:top-0'
+    : 'top-14 topbar:top-13 topbar:[@media(min-height:500px)]:top-15';
 
   return (
     <>
@@ -430,35 +487,20 @@ const ConfigWindow: React.FC = () => {
         tabs={visibleTabs}
         selectedTab={selectedTab}
         onSelectTab={handleSelectTab}
-        className={`fixed bg-background z-9 ${restrictedModeActive ? 'top-0' : 'top-9'}`}
+        className={`sticky z-9 px-3 bg-background border-b border-border ${stickyTop}`}
       />
-      <div className='flex flex-col w-full max-w-3xl items-center justify-center mt-8'>
-        <div className='grow p-2 w-full'>
-          {configKeys.map((key) => isInCurrentTab(key, selectedTab) && renderConfigEntry(key))}
-        </div>
-        <div className='flex flex-col items-center justify-center w-full px-2'>
-          {subTabs.length > 0 && (
-            <>
-              <TabSelector tabs={subTabs} selectedTab={selectedSubTab ?? ''} onSelectTab={setSelectedSubTab} />
-              {selectedSubTab && (
-                <div className='grow p-2 w-full'>
-                  {configKeys.map(
-                    (key) => isInCurrentSubTab(key, selectedTab, selectedSubTab) && renderConfigEntry(key),
-                  )}
-                </div>
-              )}
-            </>
-          )}
-          <button
-            type='button'
-            onClick={postConfig}
-            className='button-primary-filled p-2 w-full mb-2 flex items-center justify-center'
-          >
-            <FaSave className='mr-2' size={20} />
-            {t('save')}
-          </button>
-        </div>
+      <div className='flex flex-col gap-3 w-full max-w-5xl p-3'>
+        {tabKeys.length > 0 && renderConfigEntries(tabKeys)}
+        {subTabs.length > 0 && (
+          <>
+            <TabSelector tabs={subTabs} selectedTab={selectedSubTab ?? ''} onSelectTab={setSelectedSubTab} />
+            {renderConfigEntries(subTabKeys)}
+          </>
+        )}
       </div>
+      <ActionBar className='max-w-5xl'>
+        <Button filled icon={FaSave} label={t('save')} onClick={postConfig} />
+      </ActionBar>
     </>
   );
 };

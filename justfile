@@ -122,6 +122,12 @@ web-format:
 web-check:
     yarn check:fix
 
+# Run the Storybook story tests in headless Chrome
+[working-directory: 'web_client']
+[group('Web Client')]
+web-test:
+    yarn test
+
 # Run Storybook for component development
 [working-directory: 'web_client']
 [group('Web Client')]

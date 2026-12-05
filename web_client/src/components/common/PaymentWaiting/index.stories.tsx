@@ -10,8 +10,7 @@ const meta: Meta<typeof PaymentWaiting> = {
   tags: ['autodocs'],
   decorators: [
     (Story) => (
-      // fixed-size flex box so the component's `grow` fills it like inside ProgressModal
-      <div style={{ width: 480, height: 360 }} className='flex border-2 border-neutral rounded-lg p-4 bg-background'>
+      <div className='max-w-sm text-center'>
         <Story />
       </div>
     ),

@@ -2,17 +2,17 @@ import type React from 'react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FaQuestion } from 'react-icons/fa';
-import { MdNoDrinks } from 'react-icons/md';
 import { prepareCocktail } from '../../api/cocktails';
 import { API_URL } from '../../api/common';
 import { Tabs } from '../../constants/tabs';
 import { useConfig } from '../../providers/ConfigProvider';
 import type { Cocktail, PrepareResult } from '../../types/models';
 import { errorToast } from '../../utils';
-import CloseButton from '../common/CloseButton';
 import ProgressModal from '../common/ProgressModal';
+import CocktailSheet from './CocktailSheet';
 import RefillPrompt from './RefillPrompt';
-import ServingSizeButtons from './ServingSizeButtons';
+import ServingSizeButtons, { type ServingOption } from './ServingSizeButtons';
+import StrengthControl from './StrengthControl';
 import TeamSelection from './TeamSelection';
 import { FALLBACK_SERVING_SIZES } from './utils';
 
@@ -24,7 +24,7 @@ interface RandomCocktailSelectionProps {
 const RandomCocktailSelection: React.FC<RandomCocktailSelectionProps> = ({ handleCloseModal, cocktails }) => {
   const [virginToggled, setVirginToggled] = useState(false);
   const [isProgressModalOpen, setIsProgressModalOpen] = useState(false);
-  const [chosenCocktailName, setChosenCocktailName] = useState('');
+  const [chosen, setChosen] = useState<{ displayName: string; imageSrc: string; detail: string } | null>(null);
   const [isRefillOpen, setIsRefillOpen] = useState(false);
   const [refillMessage, setRefillMessage] = useState('');
   const [emptyBottleNumber, setEmptyBottleNumber] = useState(0);
@@ -41,18 +41,18 @@ const RandomCocktailSelection: React.FC<RandomCocktailSelectionProps> = ({ handl
     : cocktails.filter((c) => !c.only_virgin);
   const canToggleVirgin = !virginOnly && cocktails.some((c) => c.virgin_available || c.only_virgin);
 
-  const possibleServingSizes = config.MAKER_USE_RECIPE_VOLUME
-    ? [0]
-    : (config.MAKER_PREPARE_VOLUME ?? FALLBACK_SERVING_SIZES);
-
   const pickAndPrepare = async (amount: number, teamName: string | undefined = undefined) => {
     if (pool.length === 0) return;
-    const chosen = pool[Math.floor(Math.random() * pool.length)];
+    const cocktail = pool[Math.floor(Math.random() * pool.length)];
     const factor = isVirgin ? 0 : 1;
-    const prepareAmount = config.MAKER_USE_RECIPE_VOLUME ? chosen.amount : amount;
-    const suffix = isVirgin && !chosen.is_naturally_virgin ? ` (${t('cocktails.alcoholFree')})` : '';
-    setChosenCocktailName(`${chosen.name}${suffix}`);
-    prepareCocktail(chosen, prepareAmount, factor, teamName)
+    const prepareAmount = config.MAKER_USE_RECIPE_VOLUME ? cocktail.amount : amount;
+    const suffix = isVirgin && !cocktail.is_naturally_virgin ? ` (${t('cocktails.alcoholFree')})` : '';
+    setChosen({
+      displayName: `${cocktail.name}${suffix}`,
+      imageSrc: `${API_URL}${cocktail.image}`,
+      detail: `${prepareAmount} ${cocktail.ingredients[0]?.unit ?? ''}`,
+    });
+    prepareCocktail(cocktail, prepareAmount, factor, teamName)
       .then(() => {
         setIsProgressModalOpen(true);
       })
@@ -78,53 +78,32 @@ const RandomCocktailSelection: React.FC<RandomCocktailSelectionProps> = ({ handl
     }
   };
 
+  const servings: ServingOption[] = config.MAKER_USE_RECIPE_VOLUME
+    ? [{ amount: 0, label: t('cocktails.beSurprised') }]
+    : (config.MAKER_PREPARE_VOLUME ?? FALLBACK_SERVING_SIZES).map((amount) => ({ amount }));
+
   return (
     <>
-      <div className='flex flex-col sm:flex-row items-center md:items-start justify-center w-full h-full'>
-        <div className='relative w-full h-full sm:mr-2 mb-2 flex-1'>
-          <img
-            src={`${API_URL}/static/user/random.jpg`}
-            onError={(e) => {
-              e.currentTarget.onerror = null;
-              e.currentTarget.src = `${API_URL}/static/default/default.jpg`;
-            }}
-            alt={t('cocktails.randomCocktail')}
-            className='w-full h-full object-cover border-2 border-neutral rounded-lg overflow-hidden'
+      <CocktailSheet
+        title={t('cocktails.randomCocktail')}
+        chip='?'
+        image='/static/user/random.jpg'
+        fallbackImage='/static/default/default.jpg'
+        onClose={handleCloseModal}
+        footer={<ServingSizeButtons servings={servings} onSelect={handlePrepareClick} disabled={pool.length === 0} />}
+      >
+        {canToggleVirgin && (
+          <StrengthControl
+            available={['virgin']}
+            value={isVirgin ? 'virgin' : 'normal'}
+            onChange={(strength) => setVirginToggled(strength === 'virgin')}
           />
+        )}
+        <div className='grow flex flex-col items-center justify-center gap-4 py-4'>
+          <FaQuestion aria-hidden className='text-secondary-text' size={60} />
+          <p className='text-center text-title'>{t('cocktails.beSurprised')}</p>
         </div>
-        <div className='flex flex-col justify-between items-center w-full flex-1 self-stretch'>
-          <div className='flex items-center justify-between mb-2 shrink w-full'>
-            <span className='ml-4 text-secondary font-bold w-6 text-xl'>?</span>
-            <div className='flex space-x-2'>
-              {canToggleVirgin && (
-                <button
-                  type='button'
-                  onClick={() => setVirginToggled(!virginToggled)}
-                  className={`w-8 p-2 rounded-full ${isVirgin ? 'bg-secondary text-on-secondary' : 'bg-primary text-on-primary'}`}
-                >
-                  <MdNoDrinks />
-                </button>
-              )}
-            </div>
-            <CloseButton onClick={handleCloseModal} />
-          </div>
-          <div className='grow flex flex-col justify-center w-full'>
-            <p className='text-2xl md:text-3xl lg:text-4xl font-bold text-center text-neutral underline mb-2'>
-              {t(isVirgin ? 'cocktails.randomVirginCocktail' : 'cocktails.randomCocktail')}
-            </p>
-            <div className='my-2 flex flex-col items-center justify-center gap-4'>
-              <FaQuestion className='text-secondary' size={60} />
-              <p className='text-center text-xl'>{t('cocktails.beSurprised')}</p>
-            </div>
-          </div>
-          <ServingSizeButtons
-            servingSizes={possibleServingSizes}
-            onSelect={handlePrepareClick}
-            getLabel={config.MAKER_USE_RECIPE_VOLUME ? () => t('cocktails.beSurprised') : undefined}
-            disabled={pool.length === 0}
-          />
-        </div>
-      </div>
+      </CocktailSheet>
       <RefillPrompt
         isOpen={isRefillOpen}
         bottleNumber={emptyBottleNumber}
@@ -135,7 +114,9 @@ const RandomCocktailSelection: React.FC<RandomCocktailSelectionProps> = ({ handl
         isOpen={isProgressModalOpen}
         onRequestClose={() => setIsProgressModalOpen(false)}
         progress={0}
-        displayName={chosenCocktailName}
+        displayName={chosen?.displayName ?? ''}
+        imageSrc={chosen?.imageSrc}
+        detail={chosen?.detail}
         triggerOnClose={handleCloseModal}
       />
       <TeamSelection

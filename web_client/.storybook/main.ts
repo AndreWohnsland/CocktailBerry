@@ -16,5 +16,8 @@ const config: StorybookConfig = {
     // ArgTypes definitions.
     reactDocgen: false,
   },
+  // Page stories load pictures from the API root, so Storybook stands in for it with the shipped default images.
+  staticDirs: [{ from: '../../default_cocktail_images', to: '/api/static/default' }],
+  env: (env) => ({ ...env, VITE_APP_API_URL: '/api' }),
 };
 export default config;
