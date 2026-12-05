@@ -44,6 +44,8 @@ pi-hardware = [
   "hx711-rpi-py>=1.65.0 ; sys_platform == 'linux'",
   # gpiozero backend, required on Pi 5; needs liblgpio-dev to build on Python 3.13 (no cp313 wheels yet)
   "lgpio>=0.2.2 ; sys_platform == 'linux' and platform_machine == 'aarch64'",
+  # Blinka 10+ imports gpiod for `board` on every Pi; without it all I2C devices are disabled
+  "gpiod>=2.2.2,<3 ; sys_platform == 'linux' and platform_machine == 'aarch64'",
 ]
 dev = [
   "mkdocs-material>=9.7.7",
@@ -51,7 +53,7 @@ dev = [
   "pytest>=9.1.1",
   "pytest-cov>=7.1.0",
   "pre-commit>=4.6.2",
-  "ty==0.0.108",
+  "ty==1.0.0",
   "ruff>=0.16.2",
   "zensical>=0.0.59",
 ]
