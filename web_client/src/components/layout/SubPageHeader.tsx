@@ -23,7 +23,7 @@ const SubPageHeader: React.FC<SubPageHeaderProps> = ({ title, width }) => {
 
   return (
     <header
-      className={`sticky top-0 z-10 flex items-center gap-1 shrink-0 w-full h-14 pl-1.5 pr-4 bg-surface border-b border-border topbar:static topbar:gap-3 topbar:h-auto topbar:mx-auto topbar:px-3 topbar:pt-3 topbar:bg-transparent topbar:border-b-0 ${WIDTH_CLASS[width]}`}
+      className={`sticky top-0 z-10 flex items-center gap-1 shrink-0 w-full h-14 pl-1.5 pr-4 bg-surface border-b border-border topbar:static topbar:z-auto topbar:gap-3 topbar:h-auto topbar:mx-auto topbar:px-3 topbar:pt-3 topbar:bg-transparent topbar:border-b-0 ${WIDTH_CLASS[width]}`}
     >
       <Link
         to='..'
