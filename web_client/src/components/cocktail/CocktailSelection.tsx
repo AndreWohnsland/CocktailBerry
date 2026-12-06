@@ -136,7 +136,7 @@ const CocktailSelection: React.FC<CocktailModalProps> = ({
           {ingredients.map((ingredient) => (
             <li
               key={ingredient.id}
-              className='min-h-9 py-1 sm:min-h-11 sm:py-1.5 flex items-center justify-between gap-3 border-b border-border text-label'
+              className='min-h-9 py-1 sm:min-h-11 sm:py-1.5 flex items-center justify-between gap-3 border-b border-border last:border-b-0 text-label'
             >
               <span className='min-w-0 flex flex-wrap items-center gap-x-2 gap-y-1'>
                 {ingredient.name}
