@@ -12,7 +12,7 @@ interface EntryRowProps {
 /** One line of a log or event list: what kind of entry, when, and its text below. */
 const EntryRow = ({ chip, tone, meta, trailing, children }: EntryRowProps) => {
   return (
-    <div className='flex flex-col gap-1 py-2.5 border-b border-border'>
+    <div className='flex flex-col gap-1 py-2.5 border-b border-border last:border-b-0'>
       <div className='flex flex-wrap items-center gap-x-2 gap-y-1 text-caption text-muted'>
         <Chip tone={tone}>{chip}</Chip>
         <span>{meta}</span>

@@ -21,7 +21,7 @@ const levelTone = (level: string) => {
 const LogLine: React.FC<{ line: string }> = ({ line }) => {
   const match = LOG_LINE.exec(line);
   // the debug log holds raw tracebacks
-  if (!match) return <div className='py-2.5 border-b border-border wrap-anywhere'>{line}</div>;
+  if (!match) return <div className='py-2.5 border-b border-border last:border-b-0 wrap-anywhere'>{line}</div>;
   const [, level, message, count, latest] = match;
   return (
     <EntryRow chip={level} tone={levelTone(level)} meta={latest} trailing={count === '1' ? undefined : `${count}x`}>

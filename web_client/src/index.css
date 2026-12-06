@@ -195,6 +195,11 @@ body {
     appearance: base-select;
   }
 
+  /* base-select lays the button out as a flex row that stretches the label to the top */
+  .select-base {
+    align-items: center;
+  }
+
   .select-base::picker-icon {
     display: none;
   }
