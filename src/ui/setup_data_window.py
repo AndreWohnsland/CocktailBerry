@@ -2,11 +2,13 @@ from __future__ import annotations
 
 from PyQt6.QtWidgets import QGridLayout, QMainWindow
 
+from src.config.config_manager import CONFIG as cfg
 from src.data_utils import ALL_TIME, SINCE_RESET, generate_consume_data
 from src.database_commander import DB_COMMANDER as DBC
 from src.dialog_handler import UI_LANGUAGE
 from src.display_controller import DP_CONTROLLER
 from src.models import ConsumeData
+from src.number_format import format_cost, format_number, format_volume
 from src.save_handler import SAVE_HANDLER
 from src.ui.creation_utils import RowCounter, add_grid_header, add_grid_spacer, generate_grid_bar_chart
 from src.ui_elements import Ui_DataWindow
@@ -66,10 +68,11 @@ class DataWindow(QMainWindow, Ui_DataWindow):
         ingredient_data = consume_data.ingredients
         cost_data = consume_data.cost
         names, values = self._sort_extract_data(recipe_data)
+        language = cfg.UI_LANGUAGE
 
         self._clear_data()
         cocktail_label = UI_LANGUAGE.get_translation("cocktails_made", "data_window")
-        self.label_made_cocktails.setText(cocktail_label + str(sum(values)))
+        self.label_made_cocktails.setText(cocktail_label + format_number(sum(values), language))
         # regenerates the grid layout
         self.grid = QGridLayout()
         self.content_container.addLayout(self.grid)
@@ -79,30 +82,34 @@ class DataWindow(QMainWindow, Ui_DataWindow):
             return
 
         # first generate chart for recipe
-        generate_grid_bar_chart(self, self.grid, self.row_counter, names, values)
+        generate_grid_bar_chart(
+            self, self.grid, self.row_counter, names, values, lambda count: f"{format_number(count, language)}x"
+        )
         # generate data for ingredients
         names, values = self._sort_extract_data(ingredient_data)
         label = UI_LANGUAGE.get_translation("ingredient_volume", "data_window")
-        ingredient_label = f"{label}{sum(values) / 1000:.2f} l"
+        ingredient_label = f"{label}{format_volume(sum(values), language)}"
         # add empty line to get some space
         add_grid_spacer(self.grid, self.row_counter)
         add_grid_header(self.grid, self.row_counter, ingredient_label)
-        generate_grid_bar_chart(self, self.grid, self.row_counter, names, values, " ml")
+        generate_grid_bar_chart(
+            self, self.grid, self.row_counter, names, values, lambda ml: format_volume(ml, language)
+        )
         # generate cost at the end
         add_grid_spacer(self.grid, self.row_counter)
         cost_label = UI_LANGUAGE.get_translation("no_cost_data", "data_window")
         if cost_data is not None:
             total_cost = sum(cost_data.values())
             cost_label = UI_LANGUAGE.get_translation("cost_ingredients", "data_window")
-            cost_label = f"{cost_label}{total_cost / 100:.2f}"
+            cost_label = f"{cost_label}{format_cost(total_cost, language)}"
         add_grid_header(self.grid, self.row_counter, cost_label)
         # we stop here if there is no cost data
         if cost_data is None:
             return
         names, values = self._sort_extract_data(cost_data)
-        # need to convert values from cent or similar to euro
-        relative_values = [x / 100 for x in values]
-        generate_grid_bar_chart(self, self.grid, self.row_counter, names, relative_values, "")
+        generate_grid_bar_chart(
+            self, self.grid, self.row_counter, names, values, lambda cents: format_cost(cents, language)
+        )
 
     def _sort_extract_data(self, data: dict[str, int]) -> tuple[list[str], list[int]]:
         sorted_data = dict(sorted(data.items(), key=lambda i: -i[1]))

@@ -5,6 +5,7 @@ import type { IconType } from 'react-icons';
 import { FaCocktail, FaUndo } from 'react-icons/fa';
 import { FaCoins, FaLemon } from 'react-icons/fa6';
 import { resetDataInsights, useConsumeData } from '../../api/options';
+import { formatCost, formatNumber, formatVolume } from '../../numberFormat';
 import { confirmAndExecute } from '../../utils';
 import Button from '../common/Button';
 import DropDown from '../common/DropDown';
@@ -17,8 +18,8 @@ const ConsumeGroup: React.FC<{
   title: string;
   icon: IconType;
   data: Record<string, number>;
-  unit?: string;
-}> = ({ title, icon, data, unit = '' }) => {
+  format: (value: number) => string;
+}> = ({ title, icon, data, format }) => {
   const sortedEntries = Object.entries(data).sort((a, b) => b[1] - a[1]);
   const maxValue = Math.max(...Object.values(data));
   const sumValues = Object.values(data).reduce((acc, curr) => acc + curr, 0);
@@ -27,11 +28,11 @@ const ConsumeGroup: React.FC<{
     <ItemCard
       title={title}
       icon={icon}
-      actions={<span className='font-bold text-secondary-text'>{`${sumValues}${unit}`}</span>}
+      actions={<span className='font-bold text-secondary-text'>{format(sumValues)}</span>}
     >
       <div className='flex flex-col gap-1.5'>
         {sortedEntries.map(([key, value]) => (
-          <RowBar key={key} name={key} value={`${value}${unit}`} sharePercent={(value / maxValue) * 100} />
+          <RowBar key={key} name={key} value={format(value)} sharePercent={(value / maxValue) * 100} />
         ))}
       </div>
     </ItemCard>
@@ -42,7 +43,7 @@ const ConsumeWindow: React.FC = () => {
   const { data, isLoading, error, refetch } = useConsumeData();
   // Initialize with 'AT RESET' which is the default selection
   const [selectedDataType, setSelectedDataType] = useState<string>('AT RESET');
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
 
   if (isLoading) return <LoadingData />;
   if (error) return <ErrorComponent text={error.message} />;
@@ -101,9 +102,26 @@ const ConsumeWindow: React.FC = () => {
         />
       </div>
       <div className='grid items-start gap-4 md:grid-cols-2'>
-        <ConsumeGroup title={t('data.recipes')} icon={FaCocktail} data={selectedData.recipes} unit='x' />
-        <ConsumeGroup title={t('data.ingredients')} icon={FaLemon} data={selectedData.ingredients} unit=' ml' />
-        {selectedData.cost && <ConsumeGroup title={t('data.cost')} icon={FaCoins} data={selectedData.cost} />}
+        <ConsumeGroup
+          title={t('data.recipes')}
+          icon={FaCocktail}
+          data={selectedData.recipes}
+          format={(count) => `${formatNumber(count, i18n.language)}x`}
+        />
+        <ConsumeGroup
+          title={t('data.ingredients')}
+          icon={FaLemon}
+          data={selectedData.ingredients}
+          format={(ml) => formatVolume(ml, i18n.language)}
+        />
+        {selectedData.cost && (
+          <ConsumeGroup
+            title={t('data.cost')}
+            icon={FaCoins}
+            data={selectedData.cost}
+            format={(cents) => formatCost(cents, i18n.language)}
+          />
+        )}
       </div>
     </div>
   );
