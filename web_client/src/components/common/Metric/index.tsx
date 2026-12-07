@@ -1,5 +1,7 @@
 import type React from 'react';
+import { useTranslation } from 'react-i18next';
 import { FaExclamationTriangle } from 'react-icons/fa';
+import { formatNumber } from '../../../numberFormat';
 
 export interface MetricProps {
   name: string;
@@ -14,11 +16,6 @@ const resolveFractionDigits = (value: number, fractionDigits?: number) => {
   return value >= 100 ? 0 : 1;
 };
 
-const formatMetricValue = (value: number, unit = '', fractionDigits?: number) => {
-  const fd = resolveFractionDigits(value, fractionDigits);
-  return `${value.toLocaleString(undefined, { minimumFractionDigits: fd, maximumFractionDigits: fd })}${unit}`;
-};
-
 const Metric: React.FC<MetricProps> = ({
   name,
   value,
@@ -26,6 +23,7 @@ const Metric: React.FC<MetricProps> = ({
   fractionDigits,
   threshold = Number.POSITIVE_INFINITY,
 }) => {
+  const { i18n } = useTranslation();
   const exceeded = value > threshold;
   return (
     <div
@@ -36,7 +34,7 @@ const Metric: React.FC<MetricProps> = ({
       <span className='capitalize text-caption text-muted'>{name}</span>
       <span className='flex items-center gap-1.5 text-label font-bold'>
         {exceeded && <FaExclamationTriangle size={14} aria-hidden='true' />}
-        {formatMetricValue(value, unit, fractionDigits)}
+        {`${formatNumber(value, i18n.language, resolveFractionDigits(value, fractionDigits))}${unit}`}
       </span>
     </div>
   );

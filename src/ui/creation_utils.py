@@ -144,7 +144,7 @@ def generate_grid_bar_chart(
     row_counter: RowCounter,
     names: list,
     values: list,
-    quantifier: str = "x",
+    format_value: Callable[[float], str],
 ) -> None:
     """Generate one bar in the grid for each name/value and increment row."""
     if not values:
@@ -153,7 +153,7 @@ def generate_grid_bar_chart(
     for name, value in zip(names, values):
         grid.addWidget(create_label(f"{name} ", 20, False, True), row_counter.value, 0, 1, 1)
         grid.addWidget(
-            create_label(f" {value}{quantifier} ", 20, True, True, css_class="secondary"), row_counter.value, 1, 1, 1
+            create_label(f" {format_value(value)} ", 20, True, True, css_class="secondary"), row_counter.value, 1, 1, 1
         )
         displayed_bar = QProgressBar(parent)
         displayed_bar.setTextVisible(False)

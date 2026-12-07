@@ -58,7 +58,7 @@ class ResourceWindow(QMainWindow, Ui_ResourceWindow):
             self.row_counter,
             list(range(1, self.max_data_points + 1)),
             self._create_buckets(data.raw_ram, self.max_data_points),
-            "%",
+            lambda value: f"{value}%",
         )
         add_grid_spacer(self.grid, self.row_counter)
         add_grid_header(self.grid, self.row_counter, "CPU")
@@ -73,7 +73,7 @@ class ResourceWindow(QMainWindow, Ui_ResourceWindow):
             self.row_counter,
             list(range(1, self.max_data_points + 1)),
             self._create_buckets(data.raw_cpu, self.max_data_points),
-            "%",
+            lambda value: f"{value}%",
         )
 
     def _create_buckets(self, data: list[float], n: int) -> list[float]:
