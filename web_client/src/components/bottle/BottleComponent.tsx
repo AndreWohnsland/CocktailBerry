@@ -135,13 +135,13 @@ const BottleComponent: React.FC<BottleProps> = ({
       >
         <FaPen aria-hidden size={16} />
       </button>
-      {selectedIngredient && (
-        <div
-          aria-hidden
-          className={`level-bar basis-full h-1.5 mx-0.5 rounded-full ${fillPercent < LOW_BELOW_PERCENT ? '[--level-bar-color:var(--danger-text-color)]' : ''}`}
-          style={{ '--fill': `${fillPercent}%` } as React.CSSProperties}
-        />
-      )}
+      {/* kept in the layout for empty slots, so selecting an ingredient does not grow the card */}
+      <div
+        aria-hidden
+        className={`level-bar basis-full h-1.5 mx-0.5 rounded-full ${selectedIngredient ? '' : 'invisible'} ${fillPercent < LOW_BELOW_PERCENT ? '[--level-bar-color:var(--danger-text-color)]' : ''}`}
+        style={{ '--fill': `${fillPercent}%` } as React.CSSProperties}
+      />
+
       {selectedIngredient && (
         <BottleLevelSheet
           bottleNumber={bottle.number}
