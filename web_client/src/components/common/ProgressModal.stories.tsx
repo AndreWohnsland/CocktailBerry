@@ -39,6 +39,7 @@ const preparation = (viewport: string, status: CocktailStatus, config?: Partial<
 
 const started: CocktailStatus = { progress: 0, status: 'IN_PROGRESS' };
 const running: CocktailStatus = { progress: 64, status: 'IN_PROGRESS' };
+const full: CocktailStatus = { progress: 100, status: 'IN_PROGRESS' };
 const waitingForPayment: CocktailStatus = { progress: 0, status: 'WAITING_FOR_PAYMENT' };
 const done: CocktailStatus = {
   progress: 100,
@@ -75,6 +76,9 @@ export const PhoneRunning: Story = {
 export const TabletStarted: Story = preparation('tablet', started);
 
 export const TabletRunning: Story = preparation('tablet', running);
+
+// The widest value the percentage takes, on the narrowest screen that puts it beside the picture.
+export const TabletPortraitFull: Story = preparation('tabletPortrait', full);
 
 export const PhoneLandscapeRunning: Story = preparation('phoneLandscape', running);
 

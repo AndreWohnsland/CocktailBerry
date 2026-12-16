@@ -148,7 +148,7 @@ const ProgressModal: React.FC<ProgressModalProps> = ({
     </>
   );
   const percentage = (
-    <p className='text-7xl sm:text-8xl font-bold leading-none text-secondary-text'>{currentProgress} %</p>
+    <p className='text-7xl font-bold leading-none whitespace-nowrap text-secondary-text'>{currentProgress} %</p>
   );
   // cocktail already finalized; Finish just closes
   const finalize = (
