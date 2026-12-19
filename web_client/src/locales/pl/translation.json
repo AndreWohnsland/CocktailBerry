@@ -47,6 +47,7 @@
     "singleIngredient": "Pojedynczy składnik",
     "selectIngredient": "Wybierz składnik",
     "spendAmount": "Wydaj {{amount}} {{unit}} {{ingredient}}",
+    "manualAmount": "Ręcznie",
     "selectTeam": "Wybierz zespół",
     "randomCocktail": "Losowy koktajl",
     "alcoholContent": "{{percent}} % alkoholu",

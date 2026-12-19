@@ -47,6 +47,7 @@
     "singleIngredient": "Single Ingredient",
     "selectIngredient": "Select Ingredient",
     "spendAmount": "Spend {{amount}} {{unit}} {{ingredient}}",
+    "manualAmount": "Manual",
     "selectTeam": "Select Team",
     "randomCocktail": "Random Cocktail",
     "alcoholContent": "{{percent}} % alcohol",

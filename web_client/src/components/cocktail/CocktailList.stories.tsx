@@ -34,16 +34,59 @@ export const TabletPortrait: Story = page('tabletPortrait');
 
 export const Desktop: Story = page('desktop');
 
-const pickVodka: Story['play'] = async ({ canvas, canvasElement }) => {
+const openSingleIngredient = async ({ canvas, canvasElement }: Parameters<NonNullable<Story['play']>>[0]) => {
   await userEvent.click(await canvas.findByText('Single Ingredient'));
   const body = within(canvasElement.ownerDocument.body);
-  await userEvent.click(await body.findByRole('button', { name: 'Vodka' }));
-  await waitFor(() => expect(body.getByRole('button', { name: 'Spend 10 ml Vodka' })).toBeVisible());
+  // the modal fades in
+  await waitFor(async () => expect(await body.findByRole('button', { name: 'Vodka' })).toBeVisible());
+  return body;
 };
 
-export const PhoneSingleIngredient: Story = { ...page('phone'), play: pickVodka };
+const pickVodka = async (context: Parameters<NonNullable<Story['play']>>[0]) => {
+  const body = await openSingleIngredient(context);
+  await userEvent.click(body.getByRole('button', { name: 'Vodka' }));
+  await waitFor(() => expect(body.getByRole('button', { name: 'Spend 40 ml Vodka' })).toBeVisible());
+  return body;
+};
 
-export const TabletSingleIngredient: Story = { ...page('tablet'), play: pickVodka };
+const setManualAmount: Story['play'] = async (context) => {
+  const body = await pickVodka(context);
+  await userEvent.click(body.getByRole('button', { name: 'Manual' }));
+  await userEvent.click(body.getByRole('button', { name: 'Amount: Increase' }));
+  await expect(body.getByRole('button', { name: 'Spend 50 ml Vodka' })).toBeVisible();
+};
+
+export const PhoneSingleIngredient: Story = {
+  ...page('phone'),
+  play: async (context) => {
+    await openSingleIngredient(context);
+  },
+};
+
+export const TabletSingleIngredient: Story = {
+  ...page('tablet'),
+  play: async (context) => {
+    await openSingleIngredient(context);
+  },
+};
+
+export const PhoneSingleIngredientAmount: Story = {
+  ...page('phone'),
+  play: async (context) => {
+    await pickVodka(context);
+  },
+};
+
+export const TabletSingleIngredientAmount: Story = {
+  ...page('tablet'),
+  play: async (context) => {
+    await pickVodka(context);
+  },
+};
+
+export const PhoneSingleIngredientManual: Story = { ...page('phone'), play: setManualAmount };
+
+export const TabletSingleIngredientManual: Story = { ...page('tablet'), play: setManualAmount };
 
 export const PhoneLight: Story = {
   ...page('phone'),
