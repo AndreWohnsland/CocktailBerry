@@ -47,6 +47,7 @@
     "singleIngredient": "Einzelne Zutat",
     "selectIngredient": "Zutat auswählen",
     "spendAmount": "{{amount}} {{unit}} {{ingredient}} ausgeben",
+    "manualAmount": "Manuell",
     "selectTeam": "Team Auswählen",
     "randomCocktail": "Zufalls-Cocktail",
     "alcoholContent": "{{percent}} % Alkohol",
