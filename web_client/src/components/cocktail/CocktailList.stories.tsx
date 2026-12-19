@@ -58,22 +58,30 @@ const setManualAmount: Story['play'] = async (context) => {
 
 export const PhoneSingleIngredient: Story = {
   ...page('phone'),
-  play: async (context) => void (await openSingleIngredient(context)),
+  play: async (context) => {
+    await openSingleIngredient(context);
+  },
 };
 
 export const TabletSingleIngredient: Story = {
   ...page('tablet'),
-  play: async (context) => void (await openSingleIngredient(context)),
+  play: async (context) => {
+    await openSingleIngredient(context);
+  },
 };
 
 export const PhoneSingleIngredientAmount: Story = {
   ...page('phone'),
-  play: async (context) => void (await pickVodka(context)),
+  play: async (context) => {
+    await pickVodka(context);
+  },
 };
 
 export const TabletSingleIngredientAmount: Story = {
   ...page('tablet'),
-  play: async (context) => void (await pickVodka(context)),
+  play: async (context) => {
+    await pickVodka(context);
+  },
 };
 
 export const PhoneSingleIngredientManual: Story = { ...page('phone'), play: setManualAmount };
