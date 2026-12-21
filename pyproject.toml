@@ -9,7 +9,7 @@ requires-python = ">= 3.13"
 dependencies = [
     "gitpython>=3.2.1",
     "requests>=2.34.2",
-    "sumup==0.4.3",
+    "sumup==0.4.4",
     "pyyaml>=6.0.4",
     "typer>=0.29.3",
     "pyfiglet>=1.0.4",
@@ -52,7 +52,7 @@ dev = [
   "pytest>=9.2.0",
   "pytest-cov>=7.1.0",
   "pre-commit>=4.7.0",
-  "ty==1.0.0",
+  "ty==1.4.0",
   "ruff>=0.17.6",
   "zensical>=0.1.4",
 ]

@@ -128,16 +128,14 @@ class _SumupSdkClient:
         reader_id: str,
         value: int,
         currency: str,
-        minor_unit: int,
         description: str,
     ) -> str:
-        return self._client.readers.create_checkout(
+        return self._client.readers.checkouts.create(
             merchant_code=self._merchant_code,
             reader_id=reader_id,
             total_amount={
                 "value": value,
                 "currency": currency,
-                "minor_unit": minor_unit,
             },
             description=description,
             return_url=None,
@@ -146,7 +144,7 @@ class _SumupSdkClient:
     @run_catching
     @stamina.retry(on=APIError, attempts=3)
     def terminate_checkout(self, reader_id: str) -> None:
-        return self._client.readers.terminate_checkout(self._merchant_code, reader_id)
+        return self._client.readers.checkouts.terminate(self._merchant_code, reader_id)
 
     @run_catching
     def get_status(self, reader_id: str) -> StatusResponse:
@@ -205,7 +203,6 @@ class SumupPaymentService:
             reader_id=reader_id,
             value=value,
             currency="EUR",
-            minor_unit=2,
             description=description,
         )
 
