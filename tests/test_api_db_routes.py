@@ -86,6 +86,22 @@ def test_cocktail_servings_carry_the_charged_prices(
     ]
 
 
+def test_recipe_with_the_same_ingredient_twice_is_refused(client: TestClient) -> None:
+    body = {
+        "name": "Double Rum",
+        "enabled": True,
+        "virgin_available": False,
+        "price_per_100_ml": 1,
+        "ingredients": [{"id": 1, "amount": 40, "recipe_order": 1}, {"id": 1, "amount": 40, "recipe_order": 2}],
+    }
+    cocktails = client.get("/api/cocktails", params={"only_possible": False}).json()
+
+    for response in (client.post("/api/cocktails", json=body), client.put("/api/cocktails/1", json=body)):
+        assert response.status_code == 406
+        assert "White Rum" in response.json()["detail"]
+    assert client.get("/api/cocktails", params={"only_possible": False}).json() == cocktails
+
+
 def test_cocktail_detail_and_bottle_assignment(client: TestClient) -> None:
     cocktail = client.get("/api/cocktails/1").json()
     assert cocktail["name"] == "Cuba Libre"

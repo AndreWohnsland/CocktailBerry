@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import pytest
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from src.database_commander import (
@@ -163,6 +164,20 @@ class TestCocktail:
         """Test setting a recipe that does not exist."""
         with pytest.raises(ElementNotFoundError):
             db_commander.set_recipe(999, "Nonexistent", 0, 0, 1.0, False, False, [])
+
+    def test_set_recipe_to_existing_name_keeps_recipe(self, db_commander: DatabaseCommander):
+        """Test that renaming to the name of another recipe is refused and changes nothing."""
+        before = db_commander.get_cocktail(1)
+        with pytest.raises(ElementAlreadyExistsError):
+            db_commander.set_recipe(1, "Tequila Sunrise", 40, 80, 1.0, True, False, [(1, 80, 1)])
+        assert db_commander.get_cocktail(1) == before
+
+    def test_failing_set_recipe_keeps_recipe(self, db_commander: DatabaseCommander):
+        """Test that an update failing on the ingredients is rolled back as a whole."""
+        before = db_commander.get_cocktail(1)
+        with pytest.raises(IntegrityError):
+            db_commander.set_recipe(1, "Renamed", 40, 160, 1.0, True, False, [(1, 80, 1), (1, 80, 2)])
+        assert db_commander.get_cocktail(1) == before
 
     def test_increment_nonexistent_recipe_counter(self, db_commander: DatabaseCommander):
         """Test incrementing the counter of a recipe that does not exist."""

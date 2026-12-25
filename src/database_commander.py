@@ -411,6 +411,11 @@ class DatabaseCommander:
             ingredient = session.query(DbIngredient).filter(DbIngredient.id == ingredient_id).one_or_none()
             if ingredient is None:
                 raise ElementNotFoundError(f"Ingredient ID {ingredient_id}")
+            name_taken = session.query(DbIngredient).filter(
+                DbIngredient.name == ingredient_name, DbIngredient.id != ingredient_id
+            )
+            if name_taken.one_or_none() is not None:
+                raise ElementAlreadyExistsError(ingredient_name)
 
             ingredient.name = ingredient_name
             ingredient.alcohol = alcohol_level
@@ -479,11 +484,13 @@ class DatabaseCommander:
         ingredient_data: list[tuple[int, int, int]],
     ) -> Cocktail:
         """Update the given recipe id to new properties."""
-        self.delete_recipe_ingredient_data(recipe_id)
         with self.session_scope() as session:
             recipe = session.query(DbRecipe).filter(DbRecipe.id == recipe_id).one_or_none()
             if recipe is None:
                 raise ElementNotFoundError(f"Recipe ID {recipe_id}")
+            name_taken = session.query(DbRecipe).filter(DbRecipe.name == name, DbRecipe.id != recipe_id)
+            if name_taken.one_or_none() is not None:
+                raise ElementAlreadyExistsError(name)
 
             recipe.name = name
             recipe.alcohol = alcohol_level
@@ -492,8 +499,11 @@ class DatabaseCommander:
             recipe.virgin = virgin
             recipe.price = price
 
-            for _id, amount, order in ingredient_data:
-                self.insert_recipe_data(recipe_id, _id, amount, order)
+            # same transaction as the recipe, so a failing update never leaves it without ingredients
+            session.query(DbCocktailIngredient).filter(DbCocktailIngredient.cocktail_id == recipe_id).delete()
+            session.add_all(
+                DbCocktailIngredient(recipe_id, _id, amount, order) for _id, amount, order in ingredient_data
+            )
             session.commit()
             return self.get_cocktail(recipe_id)  # type: ignore
 

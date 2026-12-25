@@ -5,7 +5,7 @@ from fastapi import Depends, HTTPException, Request
 from src.api.models import Bottle, Cocktail, CocktailIngredient, CocktailInput, Ingredient, Serving
 from src.config.config_manager import CONFIG as cfg
 from src.database_commander import DB_COMMANDER as DBC
-from src.database_commander import ElementNotFoundError
+from src.database_commander import DatabaseTransactionError, ElementNotFoundError
 from src.filepath import DEFAULT_IMAGE_FOLDER
 from src.image_utils import find_cocktail_image, find_default_cocktail_image
 from src.models import Cocktail as DBCocktail
@@ -108,10 +108,14 @@ def map_bottles(ing: DBIngredient) -> Bottle:
 def calculate_cocktail_volume_and_concentration(cocktail: CocktailInput) -> tuple[int, int]:
     recipe_volume_concentration = 0
     recipe_volume = 0
+    used_ids: set[int] = set()
     for ing in cocktail.ingredients:
         db_ingredient = DBC.get_ingredient(ing.id)
         if db_ingredient is None:
             raise ElementNotFoundError(f"Ingredient Id {ing.id}")
+        if ing.id in used_ids:
+            raise DatabaseTransactionError("ingredient_double_usage", {"ingredient_name": db_ingredient.name})
+        used_ids.add(ing.id)
         recipe_volume_concentration += db_ingredient.alcohol * ing.amount
         recipe_volume += ing.amount
 
