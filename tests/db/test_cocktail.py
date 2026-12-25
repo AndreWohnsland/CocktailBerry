@@ -116,8 +116,8 @@ class TestCocktail:
         assert cocktail.name == "New Recipe"
         assert cocktail.price_per_100_ml == pytest.approx(8.5)
 
-    def test_insert_recipe_data(self, db_commander: DatabaseCommander):
-        """Test the insert_recipe_data method."""
+    def test_insert_new_recipe_ingredients(self, db_commander: DatabaseCommander):
+        """Test that a new recipe is stored with all its ingredients."""
         ingredient_data = [(1, 80, 1), (2, 100, 2), (3, 50, 3)]
         cocktail = db_commander.insert_new_recipe("New Recipe", 0, 250, 4.0, True, False, ingredient_data)
         assert cocktail is not None
@@ -138,13 +138,6 @@ class TestCocktail:
         cocktail = db_commander.get_cocktail("Cuba Libre")
         assert cocktail is None
 
-    def test_delete_recipe_ingredient_data(self, db_commander: DatabaseCommander):
-        """Test the delete_recipe_ingredient_data method."""
-        db_commander.delete_recipe_ingredient_data(1)
-        cocktail = db_commander.get_cocktail(1)
-        assert cocktail is not None
-        assert len(cocktail.ingredients) == 0
-
     def test_get_nonexistent_cocktail(self, db_commander: DatabaseCommander):
         """Test getting a cocktail that does not exist."""
         cocktail = db_commander.get_cocktail(999)
@@ -154,6 +147,13 @@ class TestCocktail:
         """Test inserting a recipe with a duplicate name."""
         with pytest.raises(ElementAlreadyExistsError):
             db_commander.insert_new_recipe("Cuba Libre", 11, 290, 5.0, True, False, [(1, 80, 1), (2, 210, 2)])
+
+    def test_failing_insert_new_recipe_leaves_no_recipe(self, db_commander: DatabaseCommander):
+        """Test that an insert failing on the ingredients is rolled back as a whole."""
+        before = db_commander.get_all_cocktails()
+        with pytest.raises(IntegrityError):
+            db_commander.insert_new_recipe("New Recipe", 40, 160, 1.0, True, False, [(1, 80, 1), (1, 80, 2)])
+        assert db_commander.get_all_cocktails() == before
 
     def test_delete_nonexistent_recipe(self, db_commander: DatabaseCommander):
         """Test deleting a recipe that does not exist."""
