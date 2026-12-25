@@ -204,6 +204,11 @@ class TestIngredient:
         with pytest.raises(ElementNotFoundError):
             db_commander.set_ingredient_data("Nonexistent", 0, 0, 0, False, 0, 999, 0, "ml")
 
+    def test_set_ingredient_to_existing_name(self, db_commander: DatabaseCommander):
+        """Test that renaming to the name of another ingredient is refused."""
+        with pytest.raises(ElementAlreadyExistsError):
+            db_commander.set_ingredient_data("Cola", 40, 1000, 800, False, 100, 1, 100, "ml")
+
     def test_increment_nonexistent_ingredient_consumption(self, db_commander: DatabaseCommander):
         """Test incrementing the consumption of an ingredient that does not exist."""
         with pytest.raises(ElementNotFoundError):

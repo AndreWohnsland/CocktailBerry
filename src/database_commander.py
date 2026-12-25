@@ -411,6 +411,11 @@ class DatabaseCommander:
             ingredient = session.query(DbIngredient).filter(DbIngredient.id == ingredient_id).one_or_none()
             if ingredient is None:
                 raise ElementNotFoundError(f"Ingredient ID {ingredient_id}")
+            name_taken = session.query(DbIngredient).filter(
+                DbIngredient.name == ingredient_name, DbIngredient.id != ingredient_id
+            )
+            if name_taken.one_or_none() is not None:
+                raise ElementAlreadyExistsError(ingredient_name)
 
             ingredient.name = ingredient_name
             ingredient.alcohol = alcohol_level
@@ -479,11 +484,13 @@ class DatabaseCommander:
         ingredient_data: list[tuple[int, int, int]],
     ) -> Cocktail:
         """Update the given recipe id to new properties."""
-        self.delete_recipe_ingredient_data(recipe_id)
         with self.session_scope() as session:
             recipe = session.query(DbRecipe).filter(DbRecipe.id == recipe_id).one_or_none()
             if recipe is None:
                 raise ElementNotFoundError(f"Recipe ID {recipe_id}")
+            name_taken = session.query(DbRecipe).filter(DbRecipe.name == name, DbRecipe.id != recipe_id)
+            if name_taken.one_or_none() is not None:
+                raise ElementAlreadyExistsError(name)
 
             recipe.name = name
             recipe.alcohol = alcohol_level
@@ -492,8 +499,11 @@ class DatabaseCommander:
             recipe.virgin = virgin
             recipe.price = price
 
-            for _id, amount, order in ingredient_data:
-                self.insert_recipe_data(recipe_id, _id, amount, order)
+            # same transaction as the recipe, so a failing update never leaves it without ingredients
+            session.query(DbCocktailIngredient).filter(DbCocktailIngredient.cocktail_id == recipe_id).delete()
+            session.add_all(
+                DbCocktailIngredient(recipe_id, _id, amount, order) for _id, amount, order in ingredient_data
+            )
             session.commit()
             return self.get_cocktail(recipe_id)  # type: ignore
 
@@ -552,41 +562,28 @@ class DatabaseCommander:
         ingredient_data: list[tuple[int, int, int]],
     ) -> Cocktail:
         """Insert a new recipe into the database."""
-        new_recipe = DbRecipe(
-            name=name,
-            alcohol=alcohol_level,
-            amount=volume,
-            price=price,
-            counter_lifetime=0,
-            counter=0,
-            enabled=enabled,
-            virgin=virgin,
-        )
         with self.session_scope() as session:
-            try:
-                session.add(new_recipe)
-                session.commit()
-            except Exception as e:
-                session.rollback()
-                if isinstance(e, sqlite3.IntegrityError | sqlalchemy.exc.IntegrityError):  # type: ignore
-                    raise ElementAlreadyExistsError(name)
-                raise e
+            if session.query(DbRecipe).filter(DbRecipe.name == name).one_or_none() is not None:
+                raise ElementAlreadyExistsError(name)
 
-            cocktail: Cocktail = self.get_cocktail(name)  # type: ignore
-            for _id, amount, order in ingredient_data:
-                self.insert_recipe_data(cocktail.id, _id, amount, order)
-            return self.get_cocktail(name)  # type: ignore
-
-    def insert_recipe_data(self, recipe_id: int, ingredient_id: int, ingredient_volume: int, order_number: int) -> None:
-        """Insert given data into the recipe_data table."""
-        with self.session_scope() as session:
-            new_cocktail_ingredient = DbCocktailIngredient(
-                cocktail_id=recipe_id,
-                ingredient_id=ingredient_id,
-                amount=ingredient_volume,
-                recipe_order=order_number,
+            new_recipe = DbRecipe(
+                name=name,
+                alcohol=alcohol_level,
+                amount=volume,
+                price=price,
+                counter_lifetime=0,
+                counter=0,
+                enabled=enabled,
+                virgin=virgin,
             )
-            session.add(new_cocktail_ingredient)
+            session.add(new_recipe)
+            # assigns the recipe id without a commit, so a failing ingredient also rolls back the recipe
+            session.flush()
+            session.add_all(
+                DbCocktailIngredient(new_recipe.id, _id, amount, order) for _id, amount, order in ingredient_data
+            )
+            session.commit()
+            return self.get_cocktail(new_recipe.id)  # type: ignore
 
     def insert_multiple_existing_handadd_ingredients(self, ingredient_list: list[str] | list[int]) -> None:
         """Insert the IDS of the given ingredient list into the available table."""
@@ -629,11 +626,6 @@ class DatabaseCommander:
             if recipe is None:
                 raise ElementNotFoundError(f"Recipe {recipe_name}")
             session.delete(recipe)
-
-    def delete_recipe_ingredient_data(self, recipe_id: int) -> None:
-        """Delete ingredient_data by given ID."""
-        with self.session_scope() as session:
-            session.query(DbCocktailIngredient).filter(DbCocktailIngredient.cocktail_id == recipe_id).delete()
 
     def delete_existing_handadd_ingredient(self) -> None:
         """Delete all ingredient in the available table."""
