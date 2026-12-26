@@ -28,7 +28,7 @@ jobs:
         env:
           PR_LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
         run: |
-          VALID_LABELS=$(yq -o=json -I=0 '[.categories[].labels[]]' .github/release-drafter.yml)
+          VALID_LABELS=$(yq -o=json -I=0 '[.categories[] | select(has("title")) | .when.labels[]]' .github/release-drafter.yml)
           if jq -e --argjson valid "$VALID_LABELS" 'any(.[]; IN($valid[]))' <<< "$PR_LABELS" > /dev/null; then
             echo "Valid label found: $PR_LABELS"
           else
