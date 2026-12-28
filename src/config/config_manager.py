@@ -366,7 +366,7 @@ class ConfigManager:
             "MAKER_NUMBER_BOTTLES": IntType([build_number_limiter(1, 999)]),
             "MAKER_PREPARE_VOLUME": ListType(IntType([build_number_limiter(25, 1000)], suffix="ml", default=100), 1),
             "MAKER_SIMULTANEOUSLY_PUMPS": IntType([build_number_limiter(1, 999)]),
-            "MAKER_CLEAN_TIME": IntType([build_number_limiter()], suffix="s"),
+            "MAKER_CLEAN_TIME": IntType([build_number_limiter(max_val=10000)], suffix="s"),
             "MAKER_ALCOHOL_FACTOR": IntType([build_number_limiter(10, 200)], suffix="%"),
             "MAKER_PUMP_REVERSION_CONFIG": DiscriminatedDictType(
                 "reversion_type",
