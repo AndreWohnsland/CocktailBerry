@@ -29,7 +29,7 @@ export const config: DefinedConfigData = {
   MAKER_SIMULTANEOUSLY_PUMPS: 2,
   MAKER_CLEAN_TIME: 20,
   MAKER_ALCOHOL_FACTOR: 100,
-  MAKER_PUMP_REVERSION_CONFIG: { reversion_type: 'Dispenser Controlled', enabled: false },
+  MAKER_PUMP_REVERSION_CONFIG: [],
   MAKER_SEARCH_UPDATES: false,
   MAKER_CHECK_BOTTLE: true,
   MAKER_THEME: 'default',

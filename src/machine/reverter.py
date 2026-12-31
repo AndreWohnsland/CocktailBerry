@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from collections.abc import Sequence
+
 from src.config.config_types import BaseReversionConfig, GlobalReversionConfig
 from src.logger_handler import LoggerHandler
 from src.machine.pin_controller import PinController
@@ -8,35 +10,38 @@ _logger = LoggerHandler("Reverter")
 
 
 class Reverter:
-    def __init__(self, pin_controller: PinController, config: GlobalReversionConfig) -> None:
-        self._pin_controller = pin_controller
-        self.revert_pin = config.pin_id
-        self.inverted = config.inverted
+    """Switches all global reversion pins together."""
 
-    def initialize_pin(self) -> None:
-        _logger.info(f"<i> Initializing Reversion Pin: {self.revert_pin}")
-        self._pin_controller.initialize_pin(self.revert_pin, invert_override=self.inverted)
+    def __init__(self, pin_controller: PinController, configs: Sequence[GlobalReversionConfig]) -> None:
+        self._pin_controller = pin_controller
+        self._configs = configs
+        self._pins = [config.pin_id for config in configs]
+
+    def initialize_pins(self) -> None:
+        _logger.info(f"<i> Initializing Reversion Pins: {self._pins}")
+        for config in self._configs:
+            self._pin_controller.initialize_pin(config.pin_id, invert_override=config.inverted)
 
     def revert_on(self) -> None:
-        """Reverts the pump to be inverted."""
-        self._pin_controller.activate_pin(self.revert_pin)
+        """Reverts the pumps to be inverted."""
+        self._pin_controller.activate_pin_list(self._pins)
 
     def revert_off(self) -> None:
-        """Disables the reversion pin."""
-        self._pin_controller.close_pin(self.revert_pin)
+        """Disables the reversion pins."""
+        self._pin_controller.close_pin_list(self._pins)
 
     def cleanup(self) -> None:
-        """Clean up the reversion pin."""
-        self._pin_controller.cleanup_pin(self.revert_pin)
+        """Clean up the reversion pins."""
+        self._pin_controller.cleanup_pin_list(self._pins)
 
 
-def create_reverter(config: BaseReversionConfig, pin_controller: PinController) -> Reverter | None:
-    """Create a Reverter from config, returning None when not active or not global.
+def create_reverter(configs: Sequence[BaseReversionConfig], pin_controller: PinController) -> Reverter | None:
+    """Create a Reverter for all enabled global configs, returning None when there are none.
 
-    Returns a Reverter only when the config is a GlobalReversionConfig with active=True.
-    DispenserControlledReversionConfig returns None because each dispenser
+    DispenserControlledReversionConfig entries are left out because each dispenser
     manages its own direction; nothing needs a shared reverter instance.
     """
-    if not config.enabled or not isinstance(config, GlobalReversionConfig):
+    global_configs = [config for config in configs if config.enabled and isinstance(config, GlobalReversionConfig)]
+    if not global_configs:
         return None
-    return Reverter(pin_controller, config)
+    return Reverter(pin_controller, global_configs)

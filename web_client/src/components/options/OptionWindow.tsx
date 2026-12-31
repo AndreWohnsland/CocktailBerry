@@ -87,7 +87,7 @@ const OptionWindow = () => {
 
   const cleanClick = async () => {
     const started = await confirmAndExecute(t('options.startCleaningProgram'), async () => {
-      const revertPumps = config.MAKER_PUMP_REVERSION_CONFIG?.enabled
+      const revertPumps = config.MAKER_PUMP_REVERSION_CONFIG?.some((reversion) => reversion.enabled)
         ? await askYesNo(t('options.useReversion'))
         : false;
       return cleanMachine(revertPumps);

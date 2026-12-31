@@ -168,7 +168,7 @@ export interface DefinedConfigData {
   MAKER_SIMULTANEOUSLY_PUMPS: number;
   MAKER_CLEAN_TIME: number;
   MAKER_ALCOHOL_FACTOR: number;
-  MAKER_PUMP_REVERSION_CONFIG: ReversionConfig;
+  MAKER_PUMP_REVERSION_CONFIG: ReversionConfig[];
   MAKER_SEARCH_UPDATES: boolean;
   MAKER_CHECK_BOTTLE: boolean;
   MAKER_THEME: string;
@@ -390,6 +390,7 @@ export type PossibleConfigValue =
   | LedConfig[]
   | RfidConfig
   | ReversionConfig
+  | ReversionConfig[]
   | ScaleConfig
   | CarriageConfig;
 

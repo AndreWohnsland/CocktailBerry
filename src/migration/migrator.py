@@ -147,6 +147,7 @@ class Migrator:
             "4.9.0": [_raise_nginx_upload_limit],
             "4.11.0": [migrate_watchtower_image],
             "5.0.1": [access_point.refresh_installation],
+            "5.1.0": [_migrate_reversion_to_list],
         }
 
         for version, actions in version_actions.items():
@@ -454,6 +455,20 @@ def _migrate_reversion_use_reversion_to_enabled() -> None:
     with CUSTOM_CONFIG_FILE.open("w", encoding="UTF-8") as stream:
         yaml.dump(configuration, stream, default_flow_style=False)
     _logger.info("Migrated MAKER_PUMP_REVERSION_CONFIG to discriminated shape")
+
+
+def _migrate_reversion_to_list() -> None:
+    """Wrap the single ``MAKER_PUMP_REVERSION_CONFIG`` entry into a list, to support multiple reversions."""
+    configuration = _get_local_config("MAKER_PUMP_REVERSION_CONFIG")
+    if configuration is None:
+        return
+    reversion_config = configuration.get("MAKER_PUMP_REVERSION_CONFIG")
+    if not isinstance(reversion_config, dict):
+        return
+    configuration["MAKER_PUMP_REVERSION_CONFIG"] = [reversion_config]
+    with CUSTOM_CONFIG_FILE.open("w", encoding="UTF-8") as stream:
+        yaml.dump(configuration, stream, default_flow_style=False)
+    _logger.info("Migrated MAKER_PUMP_REVERSION_CONFIG to a list")
 
 
 def _get_converted_value[T](new_type: Callable[[Any], T], default_value: T, local_config: Any) -> T:
