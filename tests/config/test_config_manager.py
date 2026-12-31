@@ -660,14 +660,17 @@ class TestConfigManagerSetConfig:
         with pytest.raises(ConfigError):
             config.set_config(
                 {
-                    "MAKER_PUMP_REVERSION_CONFIG": {
-                        "reversion_type": "Global over I2C",
-                        "enabled": True,
-                        "pin": 0,
-                        "pin_type": "MCP23017",
-                        "board_number": 2,
-                        "inverted": False,
-                    },
+                    "MAKER_PUMP_REVERSION_CONFIG": [
+                        {"reversion_type": "Global over GPIO", "enabled": True, "pin": 14, "inverted": False},
+                        {
+                            "reversion_type": "Global over I2C",
+                            "enabled": True,
+                            "pin": 0,
+                            "pin_type": "MCP23017",
+                            "board_number": 2,
+                            "inverted": False,
+                        },
+                    ],
                     "I2C_CONFIG": [],
                 },
                 validate=True,

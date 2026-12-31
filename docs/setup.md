@@ -76,7 +76,7 @@ They can be used at your own risk of CocktailBerry not working 100% properly.
     | `I2C_CONFIG`                  | Config for I2C GPIO expander (16 pins, 0-15)                                                                   |
     | `LED_CONFIG`                  | List of LED configs (discriminated by `led_type`: Normal or WSLED)                                             |
     | `RFID_CONFIG`                 | RFID/NFC reader configuration: driver type, enable/disable, [more info](troubleshooting.md#set-up-rfid-reader) |
-    | `MAKER_PUMP_REVERSION_CONFIG` | Enables reversion (direction) of pump during cleaning                                                          |
+    | `MAKER_PUMP_REVERSION_CONFIG` | List of pump reversions (direction) used during cleaning, one entry per reversion pin                          |
     | `SCALE_CONFIG`                | Scale hardware configuration: driver type, enable/disable and calibration factor                               |
     | `CARRIAGE_CONFIG`             | Carriage/slide configuration: enable/disable, home position, speed and cleaning behavior                       |
 

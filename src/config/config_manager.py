@@ -26,6 +26,7 @@ from src.config.config_types import (
     BaseCarriageConfig,
     BaseLedConfig,
     BasePumpConfig,
+    BaseReversionConfig,
     BaseRfidConfig,
     BoolType,
     ChooseOptions,
@@ -200,8 +201,8 @@ class ConfigManager:
     MAKER_CLEAN_TIME: int = 20
     # Base multiplier for alcohol in the recipe
     MAKER_ALCOHOL_FACTOR: int = 100
-    # Reversion for cleaning
-    MAKER_PUMP_REVERSION_CONFIG = GlobalGPIOReversionConfig(enabled=False, pin=0, inverted=False)
+    # List of reversions for cleaning (discriminated by ``reversion_type``)
+    MAKER_PUMP_REVERSION_CONFIG: ClassVar[list[BaseReversionConfig]] = []
     # If the maker should check automatically for updates
     MAKER_SEARCH_UPDATES: bool = True
     # If the maker should check if there is enough in the bottle before making a cocktail
@@ -368,35 +369,38 @@ class ConfigManager:
             "MAKER_SIMULTANEOUSLY_PUMPS": IntType([build_number_limiter(1, 999)]),
             "MAKER_CLEAN_TIME": IntType([build_number_limiter(max_val=10000)], suffix="s"),
             "MAKER_ALCOHOL_FACTOR": IntType([build_number_limiter(10, 200)], suffix="%"),
-            "MAKER_PUMP_REVERSION_CONFIG": DiscriminatedDictType(
-                "reversion_type",
-                {
-                    "Global over GPIO": DictType(
-                        {
-                            **SHARED_REVERSION_FIELDS,
-                            "pin": IntType([build_number_limiter(0)], default=0, prefix="Pin:"),
-                            "inverted": BoolType(check_name="Inverted", default=False),
-                        },
-                        GlobalGPIOReversionConfig,
-                    ),
-                    "Global over I2C": DictType(
-                        {
-                            **SHARED_REVERSION_FIELDS,
-                            "pin_type": ChooseOptions.i2c,
-                            "board_number": IntType([build_number_limiter(1, 99)], prefix="Board Nr.", default=1),
-                            "pin": IntType([build_number_limiter(0)], default=0, prefix="Pin:"),
-                            "inverted": BoolType(check_name="Inverted", default=False),
-                        },
-                        GlobalI2CReversionConfig,
-                    ),
-                    "Dispenser Controlled": DictType(
-                        {
-                            **SHARED_REVERSION_FIELDS,
-                        },
-                        DispenserControlledReversionConfig,
-                    ),
-                },
-                default_variant="Global over GPIO",
+            "MAKER_PUMP_REVERSION_CONFIG": ListType(
+                DiscriminatedDictType(
+                    "reversion_type",
+                    {
+                        "Global over GPIO": DictType(
+                            {
+                                **SHARED_REVERSION_FIELDS,
+                                "pin": IntType([build_number_limiter(0)], default=0, prefix="Pin:"),
+                                "inverted": BoolType(check_name="Inverted", default=False),
+                            },
+                            GlobalGPIOReversionConfig,
+                        ),
+                        "Global over I2C": DictType(
+                            {
+                                **SHARED_REVERSION_FIELDS,
+                                "pin_type": ChooseOptions.i2c,
+                                "board_number": IntType([build_number_limiter(1, 99)], prefix="Board Nr.", default=1),
+                                "pin": IntType([build_number_limiter(0)], default=0, prefix="Pin:"),
+                                "inverted": BoolType(check_name="Inverted", default=False),
+                            },
+                            GlobalI2CReversionConfig,
+                        ),
+                        "Dispenser Controlled": DictType(
+                            {
+                                **SHARED_REVERSION_FIELDS,
+                            },
+                            DispenserControlledReversionConfig,
+                        ),
+                    },
+                    default_variant="Global over GPIO",
+                ),
+                0,
             ),
             "MAKER_SEARCH_UPDATES": BoolType(check_name="Search for Updates"),
             "MAKER_CHECK_BOTTLE": BoolType(check_name="Check Bottle Volume"),
@@ -574,6 +578,11 @@ class ConfigManager:
         """Check if any NFC reader is enabled."""
         return self.RFID_CONFIG.enabled
 
+    @property
+    def pump_reversion_enabled(self) -> bool:
+        """Check if any pump reversion is enabled."""
+        return any(reversion.enabled for reversion in self.MAKER_PUMP_REVERSION_CONFIG)
+
     def mark_addon_configs_initialized(self) -> None:
         """Signal that addon-contributed config variants have been registered.
 
@@ -700,7 +709,7 @@ class ConfigManager:
         self._validate_waiter_payment(validate)
         self._validate_scale_config(validate)
 
-    def _validate_i2c_boards(self, validate: bool) -> None:
+    def _collect_i2c_pins(self) -> list[_I2CPinUsage]:
         # Collect all I2C pin usages from any config that routes through an I2C expander:
         # PUMP_CONFIG, MAKER_PUMP_REVERSION_CONFIG, LED_CONFIG. The variant subclasses
         # (DCI2CPumpConfig, GlobalI2CReversionConfig, NormalI2CLedConfig) are the only ones
@@ -709,12 +718,18 @@ class ConfigManager:
         for idx, pump in enumerate(self.PUMP_CONFIG, start=1):
             if isinstance(pump, DCI2CPumpConfig):
                 i2c_pins.append(_I2CPinUsage(f"pump {idx}", pump.pin_type, pump.board_number, pump.pin))
-        if isinstance(self.MAKER_PUMP_REVERSION_CONFIG, GlobalI2CReversionConfig):
-            reversion = self.MAKER_PUMP_REVERSION_CONFIG
-            i2c_pins.append(_I2CPinUsage("pump reversion", reversion.pin_type, reversion.board_number, reversion.pin))
+        for idx, reversion in enumerate(self.MAKER_PUMP_REVERSION_CONFIG, start=1):
+            if isinstance(reversion, GlobalI2CReversionConfig):
+                i2c_pins.append(
+                    _I2CPinUsage(f"pump reversion {idx}", reversion.pin_type, reversion.board_number, reversion.pin)
+                )
         for idx, led in enumerate(self.LED_CONFIG, start=1):
             if isinstance(led, NormalI2CLedConfig):
                 i2c_pins.append(_I2CPinUsage(f"LED {idx}", led.pin_type, led.board_number, led.pin))
+        return i2c_pins
+
+    def _validate_i2c_boards(self, validate: bool) -> None:
+        i2c_pins = self._collect_i2c_pins()
 
         # Get enabled I2C (device_type, board_number) pairs from I2C_CONFIG
         enabled_i2c_boards = {(cfg.device_type, cfg.board_number) for cfg in self.I2C_CONFIG if cfg.enabled}

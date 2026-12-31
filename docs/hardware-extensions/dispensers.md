@@ -80,7 +80,7 @@ Your generator just needs to: activate hardware, yield consumption updates in a 
 
 ### Per-Dispenser Reversion (Dispenser Controlled mode)
 
-When the machine is configured with `MAKER_PUMP_REVERSION_CONFIG` set to **Dispenser Controlled**, there is no global relay pin — each dispenser is responsible for reversing its own motor direction if requested during cleaning.
+When `MAKER_PUMP_REVERSION_CONFIG` contains an enabled **Dispenser Controlled** entry, this entry uses no global relay pin — each dispenser is responsible for reversing its own motor direction if requested during cleaning.
 
 To support this, override `_before_dispense` and `_after_dispense`. Both receive a `DispenseContext` object — currently it carries `revert: bool`, and future versions may add more fields with defaults without breaking your extension:
 

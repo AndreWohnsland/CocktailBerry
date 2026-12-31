@@ -123,8 +123,8 @@ class MachineController:
         """Clean the pumps for the defined time in the config.
 
         Activates all pumps for the given time. When reverting, ingredients
-        flagged as disallow_pump_back are skipped (single hardware reversion
-        pin flips all pumps, so disallowed slots cannot run forward in parallel).
+        flagged as disallow_pump_back are skipped (the shared reversion pins
+        flip all pumps, so disallowed slots cannot run forward in parallel).
         """
         shared.cocktail_status = CocktailStatus(0, status=PrepareResult.IN_PROGRESS)
         items = self._build_cleaning_items(revert=revert_pumps)
@@ -133,8 +133,6 @@ class MachineController:
         _logger.log_header("INFO", "Start Cleaning")
         revert_info = " reversion is active" if revert_pumps else ""
         _logger.info(f"Every pump will be cleaned for {cfg.MAKER_CLEAN_TIME} seconds{revert_info}")
-        if revert_pumps and self.hardware.reverter is not None:
-            self.hardware.reverter.revert_on()
         use_carriage = cfg.CARRIAGE_CONFIG.move_during_cleaning and not revert_pumps
         carriage = self.hardware.carriage if use_carriage else None
         scheduler = CleaningScheduler(cfg.MAKER_SIMULTANEOUSLY_PUMPS, carriage=carriage)
@@ -148,6 +146,8 @@ class MachineController:
             return shared.cocktail_status.status == PrepareResult.CANCELED
 
         try:
+            if revert_pumps and self.hardware.reverter is not None:
+                self.hardware.reverter.revert_on()
             scheduler.run(items, on_progress, is_cancelled)
         except Exception:
             self.close_all_pumps()
@@ -291,7 +291,7 @@ class MachineController:
             dispenser = create_dispenser(slot, pump_cfg, self.hardware)
             self.dispensers[slot] = dispenser
         if self.hardware.reverter is not None:
-            self.hardware.reverter.initialize_pin()
+            self.hardware.reverter.initialize_pins()
 
     def adjust_dispenser_volume_flow(self, slot: int, volume_flow: float) -> None:
         """Update the volume flow of a running dispenser without re-initializing hardware."""
@@ -318,7 +318,7 @@ class MachineController:
 
         When revert is True, slots whose ingredient is flagged as
         disallow_pump_back are excluded — they would otherwise be
-        force-reverted by the shared reversion pin.
+        force-reverted by the shared reversion pins.
         """
         skip_slots: set[int] = set()
         if revert:
