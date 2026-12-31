@@ -65,7 +65,7 @@ def build_distinct_validator(
         for item in data:
             key_tuple = tuple(_get_value(item, key) for key in keys)
             if key_tuple in seen:
-                readable = ", ".join(f"{key}={_get_value(item, key)}" for key in keys)
+                readable = ", ".join(f"{key}={value}" for key, value in zip(keys, key_tuple) if value != "undefined")
                 raise ConfigError(
                     f"{configname} has duplicate entries for ({readable}). "
                     f"Each combination of {', '.join(keys)} must be unique."

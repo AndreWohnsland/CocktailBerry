@@ -401,6 +401,7 @@ class ConfigManager:
                     default_variant="Global over GPIO",
                 ),
                 0,
+                [build_distinct_validator(["reversion_type", "pin_type", "board_number", "pin"])],
             ),
             "MAKER_SEARCH_UPDATES": BoolType(check_name="Search for Updates"),
             "MAKER_CHECK_BOTTLE": BoolType(check_name="Check Bottle Volume"),

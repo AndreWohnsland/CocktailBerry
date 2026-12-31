@@ -676,6 +676,32 @@ class TestConfigManagerSetConfig:
                 validate=True,
             )
 
+    @pytest.mark.parametrize(
+        "reversion",
+        [
+            {"reversion_type": "Dispenser Controlled", "enabled": True},
+            {"reversion_type": "Global over GPIO", "enabled": True, "pin": 14, "inverted": False},
+        ],
+    )
+    def test_set_config_rejects_duplicate_reversions(self, reversion: dict) -> None:
+        config = ConfigManager()
+        with pytest.raises(ConfigError, match="duplicate entries"):
+            config.set_config({"MAKER_PUMP_REVERSION_CONFIG": [reversion, reversion]}, validate=True)
+
+    def test_set_config_accepts_different_reversions(self) -> None:
+        config = ConfigManager()
+        config.set_config(
+            {
+                "MAKER_PUMP_REVERSION_CONFIG": [
+                    {"reversion_type": "Dispenser Controlled", "enabled": True},
+                    {"reversion_type": "Global over GPIO", "enabled": True, "pin": 14, "inverted": False},
+                    {"reversion_type": "Global over GPIO", "enabled": True, "pin": 15, "inverted": False},
+                ]
+            },
+            validate=True,
+        )
+        assert len(config.MAKER_PUMP_REVERSION_CONFIG) == 3
+
     def test_scale_for_hand_adds_without_scale_does_not_raise(self) -> None:
         """Scale-assisted hand adds without an enabled scale only warns, it must not block the config."""
         config = ConfigManager()
