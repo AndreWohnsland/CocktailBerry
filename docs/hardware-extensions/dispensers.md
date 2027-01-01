@@ -87,10 +87,12 @@ To support this, override `_before_dispense` and `_after_dispense`. Both receive
 ```python
 from src.machine.dispensers.base import DispenseContext
 
+
 def _before_dispense(self, ctx: DispenseContext) -> None:
     if ctx.revert:
         # Switch motor direction, e.g. flip H-bridge pins
         ...
+
 
 def _after_dispense(self, ctx: DispenseContext) -> None:
     if ctx.revert:
@@ -149,19 +151,19 @@ from collections.abc import Generator
 from typing import TYPE_CHECKING, Any
 
 from src import ConsumptionEstimationType
-from src.config.config_types import BasePumpConfig, ConfigInterface, StringType # (1)!
+from src.config.config_types import BasePumpConfig, ConfigInterface, StringType  # (1)!
 from src.logger_handler import LoggerHandler
-from src.machine.dispensers.base import BaseDispenser # (2)!
+from src.machine.dispensers.base import BaseDispenser  # (2)!
 
 if TYPE_CHECKING:
     from src.machine.hardware import HardwareContext
 
 
-EXTENSION_NAME = "Dummy" # (3)!
+EXTENSION_NAME = "Dummy"  # (3)!
 _logger = LoggerHandler("DummyDispenser")
 
 
-class ExtensionConfig(BasePumpConfig): # (4)!
+class ExtensionConfig(BasePumpConfig):  # (4)!
     """Dummy dispenser config with a custom label field."""
 
     label: str
@@ -174,7 +176,7 @@ class ExtensionConfig(BasePumpConfig): # (4)!
         tube_volume: int = 0,
         consumption_estimation: ConsumptionEstimationType = "time",
         carriage_position: float = 0.0,
-        **kwargs: Any, # (5)!
+        **kwargs: Any,  # (5)!
     ) -> None:
         super().__init__(
             pump_type=pump_type,
@@ -185,22 +187,25 @@ class ExtensionConfig(BasePumpConfig): # (4)!
         )
         self.label = label
 
-    def to_config(self) -> dict[str, Any]: # (6)!
+    def to_config(self) -> dict[str, Any]:  # (6)!
         config = super().to_config()
         config.update({"label": self.label})
         return config
 
 
-CONFIG_FIELDS: dict[str, ConfigInterface] = { # (7)!
+CONFIG_FIELDS: dict[str, ConfigInterface] = {  # (7)!
     "label": StringType(default="dummy"),
 }
 
 
-class Implementation(BaseDispenser): # (8)!
+class Implementation(BaseDispenser):  # (8)!
     """Dummy dispenser that simulates dispensing via sleep."""
 
     def __init__(
-        self, slot: int, config: ExtensionConfig, hardware: HardwareContext,
+        self,
+        slot: int,
+        config: ExtensionConfig,
+        hardware: HardwareContext,
     ) -> None:
         super().__init__(slot, config, hardware)
         self.label = config.label
@@ -208,39 +213,31 @@ class Implementation(BaseDispenser): # (8)!
         # Initialize your hardware here
         _logger.info(f"Dummy dispenser '{self.label}' slot {self.slot} initialized")
 
-    def _dispense_steps( # (9)!
+    def _dispense_steps(  # (9)!
         self, amount_ml: float, pump_speed: int
     ) -> Generator[float, None, None]:
         effective_flow = self.volume_flow * pump_speed / 100
         step_interval = 0.1
         elapsed = 0.0
 
-        _logger.info(
-            f"Dummy '{self.label}' slot {self.slot}: "
-            f"dispensing {amount_ml:.1f} ml"
-        )
+        _logger.info(f"Dummy '{self.label}' slot {self.slot}: dispensing {amount_ml:.1f} ml")
         consumption = 0.0
         try:
             # >>> Activate your hardware here <<<
-            while True: # (10)!
+            while True:  # (10)!
                 time.sleep(step_interval)
                 elapsed += step_interval
                 time_estimate = min(elapsed * effective_flow, amount_ml)
                 consumption = self._get_consumption(time_estimate)
-                yield consumption # (11)!
+                yield consumption  # (11)!
                 if consumption >= amount_ml:
                     return
         finally:
             # >>> Deactivate your hardware here <<< (12)!
-            _logger.info(
-                f"Dummy '{self.label}' slot {self.slot}: "
-                f"done, dispensed {consumption:.1f} ml"
-            )
+            _logger.info(f"Dummy '{self.label}' slot {self.slot}: done, dispensed {consumption:.1f} ml")
 
-    def cleanup(self) -> None: # (13)!
-        _logger.info(
-            f"Dummy dispenser '{self.label}' slot {self.slot} cleaned up"
-        )
+    def cleanup(self) -> None:  # (13)!
+        _logger.info(f"Dummy dispenser '{self.label}' slot {self.slot} cleaned up")
 ```
 
 1. Import `BasePumpConfig` for your config class and any config field types you need (here `StringType`).
